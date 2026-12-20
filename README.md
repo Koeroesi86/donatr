@@ -69,9 +69,13 @@ openssl rand -base64 48
 
 Changing it invalidates all issued tokens, so everyone has to log in again.
 
-**Test** (lint, type check and unit tests)
+**Test** (lint, type check, unit and integration tests)
 ```shell script
 npm test
 ```
+
+* **Unit** (`npm run test:unit`): next to the source in `src/`.
+* **Integration** (`npm run test:integration`): in `tests/integration/`, the API and the server rendering against a real database.
+* **End-to-end** (`npm run test:e2e`): in `tests/e2e/`, a browser against the built app on port 3100. Build it first with `npm run bundle`, and once run `npx playwright install chromium`.
 
 Jest runs through `npm run jest`, which enables Node's `--experimental-vm-modules`. Several dependencies are ESM-only and need it, so set `NODE_OPTIONS=--experimental-vm-modules` when running jest from an IDE.
