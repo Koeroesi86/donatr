@@ -12,7 +12,10 @@ export const accessRoutes = (provider: Provider) => {
     const { result } = await provider.getAccesses(event.queryStringParameters as AccessFilters);
     return createResponse(200, result);
   };
-  const show = async ({ params }: Context) => createResponse(200, (await provider.getAccess(params.id)).result);
+  const show = async ({ params }: Context) => {
+    const { result } = await provider.getAccess(params.id);
+    return result ? createResponse(200, result) : undefined;
+  };
 
   return group('/access', guard(canManage,
     post('/', async (context) => {

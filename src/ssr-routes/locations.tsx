@@ -14,6 +14,8 @@ const locationRoutes = (apiClient: ReturnType<typeof createApiClient>) => group(
       apiClient.one<'organisations'>('organisations', location.organisationId),
       apiClient.all<'needs'>('needs', { locationId: location.id }),
     ]);
+    if (!organisation) return undefined;
+
     return html(<SsrLocationPage {...page} organisation={organisation} location={location} needs={needs} />);
   }),
 );

@@ -1,7 +1,7 @@
 import {v4 as uuid} from "uuid";
 import {Provider} from "../types";
 import {hasAccess} from "../utils";
-import {cacheable, createResponse} from "../utils/responses";
+import {cacheable, createResponse, found} from "../utils/responses";
 import {allowIf, any, del, ensureId, group, guard, post, put, Context} from "./routes";
 
 const organisationRoutes = (provider: Provider) => {
@@ -9,7 +9,7 @@ const organisationRoutes = (provider: Provider) => {
   const canManage = allowIf((access, { params }) => hasAccess({ organisationId: params.id }, access));
 
   const list = async ({ event }: Context) => cacheable(event, await provider.getOrganisations());
-  const show = async ({ event, params }: Context) => cacheable(event, await provider.getOrganisation(params.id));
+  const show = async ({ event, params }: Context) => found(event, await provider.getOrganisation(params.id));
 
   return group('/organisations',
     guard(canCreate, post('/', async (context) => {

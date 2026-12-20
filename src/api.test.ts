@@ -173,6 +173,12 @@ describe('api', () => {
       expect(response.json.translations['site.name']).toBeTruthy();
     });
 
+    it.each(['organisations', 'locations', 'needs', 'access'])('answers 404 for a missing one of %s', async (resource) => {
+      const response = await call('GET', `/api/${resource}/missing`, { token: await tokenFor(fullAccess) });
+
+      expect(response.statusCode).toBe(404);
+    });
+
     it('answers 404 for unknown endpoints', async () => {
       expect((await call('GET', '/api/nope')).statusCode).toBe(404);
       expect((await call('GET', '/api/organisations/a/b/c')).statusCode).toBe(404);
