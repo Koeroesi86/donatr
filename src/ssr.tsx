@@ -1,19 +1,19 @@
 import React from "react";
-import {renderToString} from "react-dom/server";
 import {parseCookie} from "cookie";
 import acceptLanguage from "accept-language";
-import {sitemapBuilder} from "react-router-sitemap";
 import {Worker} from "./types";
 import SsrPage from "./components/ssr-page";
+import SsrMainPage from "./components/ssr-main-page";
 import createApiClient from "./utils/createApiClient";
-import SsrOrganisationPage from "./components/ssr-organisation-page";
-import SsrLocationPage from "./components/ssr-location-page";
 import createKeepAliveCallback from "./utils/createKeepAliveCallback";
 import createScheduleGC from "./utils/createScheduleGC";
 import ensureMode from "./utils/ensureMode";
 import routes from "./utils/routes";
-import SsrMainPage from "./components/ssr-main-page";
-import toRecordById from "./utils/toRecordById";
+import {createRouter} from "./utils/router";
+import {any, html} from "./ssr-routes/routes";
+import metaRoutes from "./ssr-routes/meta";
+import organisationRoutes from "./ssr-routes/organisations";
+import locationRoutes from "./ssr-routes/locations";
 
 const keepAliveCallback = createKeepAliveCallback(10 * 60 * 1000);
 
@@ -24,6 +24,15 @@ const publicUrl: string = process.env.PUBLIC_URL || '/';
 const apiClient = createApiClient(publicUrl);
 
 const definedRoutes = routes.filter(route => route.path && route.path !== '*').map(route => route.path);
+
+const router = createRouter(
+  metaRoutes(apiClient),
+  any('/', async ({ page }) => html(<SsrMainPage {...page} />)),
+  organisationRoutes(apiClient),
+  locationRoutes(apiClient),
+  any('/needs{/*}?', async ({ page }) => html(<SsrPage {...page} />)),
+  any('/edit{/*}?', async ({ page }) => html(<SsrPage {...page} />)),
+);
 
 const worker: Worker = async (event, callback): Promise<void> => {
   keepAliveCallback();
@@ -41,253 +50,31 @@ const worker: Worker = async (event, callback): Promise<void> => {
     if (!translation) {
       throw new Error(`Missing translation for ${detectedLanguage}`);
     }
-    const pageTitle = translation.translations['site.name'] || '';
-    const locale = translation.id;
 
-    if (event.path === '/manifest.json') {
-      callback({
-        statusCode: 200,
-        headers: {
-          'content-type': 'application/json; charset=utf-8'
-        },
-        body: JSON.stringify({
-          $schema: 'https://json.schemastore.org/web-manifest-combined.json',
-          short_name: pageTitle,
-          name: pageTitle,
-          start_url: '/',
-          display: 'standalone',
-          background_color: "#fff",
-        }, null, 2),
-      });
-      return;
-    }
+    const page = {
+      publicUrl,
+      path: event.path,
+      locale: translation.id,
+      title: translation.translations['site.name'] || '',
+      translationMessages: translation.translations,
+      initialMode: ensureMode(cookies.mode),
+    };
+    const response = await router(`/${event.pathFragments.join('/')}`, { event, page });
 
-    if (event.path === '/sitemap.xml') {
-      const [organisations, locations] = await Promise.all([
-        apiClient.all<'organisations'>('organisations'),
-        apiClient.all<'locations'>('locations'),
-      ]);
-      const sitemap = sitemapBuilder(publicUrl, [
-        ...routes.flatMap((r) => r.path && r.path !== '*' && r.path !== '/edit' ? [r.path] : []),
-        ...organisations.map((organisation) => `/organisations/${organisation.id}`),
-        ...locations.map((location) => `/locations/${location.id}`),
-      ]);
-      callback({
-        statusCode: 200,
-        headers: {
-          'content-type': 'application/xml; charset=utf-8'
-        },
-        body: sitemap.toString(),
-      });
-      return;
-    }
-
-    if (event.pathFragments.length === 0) {
-      callback({
-        statusCode: 200,
-        headers: {
-          'content-type': 'text/html; charset=utf-8'
-        },
-        body: '<!DOCTYPE html>' + renderToString(
-          <SsrMainPage
-            publicUrl={publicUrl}
-            path={event.path}
-            locale={locale}
-            title={pageTitle}
-            translationMessages={translation.translations}
-            initialMode={ensureMode(cookies.mode)}
-          />
-        ),
-      });
-      return;
-    }
-
-    if (event.pathFragments[0] === 'organisations') {
-      if (event.pathFragments.length === 1) {
-        const [organisations, locations] = await Promise.all([
-          apiClient.all<'organisations'>('organisations'),
-          apiClient.all<'locations'>('locations'),
-        ]);
-        callback({
-          statusCode: 200,
-          headers: {
-            'content-type': 'text/html; charset=utf-8'
-          },
-          body: '<!DOCTYPE html>' + renderToString(
-            <SsrPage
-              publicUrl={publicUrl}
-              path={event.path}
-              locale={locale}
-              title={pageTitle}
-              translationMessages={translation.translations}
-              initialMode={ensureMode(cookies.mode)}
-              initialState={{
-                organisations: toRecordById(organisations),
-                locations: toRecordById(locations),
-              }}
-            />
-          ),
-        });
-        return;
-      }
-      if (event.pathFragments.length === 2) {
-        const organisation = await apiClient.one<'organisations'>('organisations', event.pathFragments[1]);
-        if (organisation) {
-          const [locations, needs] = await Promise.all([
-            apiClient.all<'locations'>('locations', { organisationId: organisation.id }),
-            apiClient.all<'needs'>('needs'),
-          ]);
-          const locationIds = new Set(locations.map((location) => location.id));
-          callback({
-            statusCode: 200,
-            headers: {
-              'content-type': 'text/html; charset=utf-8'
-            },
-            body: '<!DOCTYPE html>' + renderToString(
-              <SsrOrganisationPage
-                publicUrl={publicUrl}
-                path={event.path}
-                locale={locale}
-                title={pageTitle}
-                organisation={organisation}
-                locations={locations}
-                needs={needs.filter((need) => locationIds.has(need.locationId))}
-                initialMode={ensureMode(cookies.mode)}
-                translationMessages={translation.translations}
-              />
-            ),
-          });
-          return;
-        }
-      }
-    }
-
-    if (event.pathFragments[0] === 'locations') {
-      if (event.pathFragments.length === 1) {
-        callback({
-          statusCode: 200,
-          headers: {
-            'content-type': 'text/html; charset=utf-8'
-          },
-          body: '<!DOCTYPE html>' + renderToString(
-            <SsrPage
-              publicUrl={publicUrl}
-              path={event.path}
-              locale={locale}
-              title={pageTitle}
-              translationMessages={translation.translations}
-              initialMode={ensureMode(cookies.mode)}
-            />
-          ),
-        });
-        return;
-      }
-
-      if (event.pathFragments.length === 2) {
-        const location = await apiClient.one<'locations'>('locations', event.pathFragments[1]);
-        if (location) {
-          const [organisation, needs] = await Promise.all([
-            apiClient.one<'organisations'>('organisations', location.organisationId),
-            apiClient.all<'needs'>('needs', { locationId: location.id }),
-          ]);
-          callback({
-            statusCode: 200,
-            headers: {
-              'content-type': 'text/html; charset=utf-8'
-            },
-            body: '<!DOCTYPE html>' + renderToString(
-              <SsrLocationPage
-                publicUrl={publicUrl}
-                path={event.path}
-                locale={locale}
-                title={pageTitle}
-                organisation={organisation}
-                location={location}
-                needs={needs}
-                initialMode={ensureMode(cookies.mode)}
-                translationMessages={translation.translations}
-              />
-            ),
-          });
-          return;
-        }
-      }
-    }
-
-    if (event.pathFragments[0] === 'needs') {
-      callback({
-        statusCode: 200,
-        headers: {
-          'content-type': 'text/html; charset=utf-8'
-        },
-        body: '<!DOCTYPE html>' + renderToString(
-          <SsrPage
-            publicUrl={publicUrl}
-            path={event.path}
-            locale={locale}
-            title={pageTitle}
-            translationMessages={translation.translations}
-            initialMode={ensureMode(cookies.mode)}
-          />
-        ),
-      });
-      return;
-    }
-
-    if (event.pathFragments[0] === 'edit') {
-      callback({
-        statusCode: 200,
-        headers: {
-          'content-type': 'text/html; charset=utf-8'
-        },
-        body: '<!DOCTYPE html>' + renderToString(
-          <SsrPage
-            publicUrl={publicUrl}
-            path={event.path}
-            locale={locale}
-            title={pageTitle}
-            translationMessages={translation.translations}
-            initialMode={ensureMode(cookies.mode)}
-          />
-        ),
-      });
-      return;
-    }
-
-    callback({
-      statusCode: definedRoutes.includes(event.path) ? 200 : 404,
-      headers: {
-        'content-type': 'text/html; charset=utf-8'
-      },
-      body: '<!DOCTYPE html>' + renderToString(
-        <SsrPage
-          publicUrl={publicUrl}
-          path={event.path}
-          locale={locale}
-          title={pageTitle}
-          translationMessages={translation.translations}
-          initialMode={ensureMode(cookies.mode)}
-        />
-      ),
-    });
+    callback(response ?? html(<SsrPage {...page} />, definedRoutes.includes(event.path) ? 200 : 404));
   } catch (e) {
     console.error(e.message);
-    callback({
-      statusCode: 400,
-      headers: {
-        'content-type': 'text/html; charset=utf-8'
-      },
-      body: '<!DOCTYPE html>' + renderToString(
-        <SsrPage
-          publicUrl={publicUrl}
-          path={event.path}
-          locale={'en'}
-          title={''}
-          translationMessages={{}}
-          initialMode={ensureMode()}
-        />
-      ),
-    });
+    callback(html(
+      <SsrPage
+        publicUrl={publicUrl}
+        path={event.path}
+        locale={'en'}
+        title={''}
+        translationMessages={{}}
+        initialMode={ensureMode()}
+      />,
+      400,
+    ));
   } finally {
     scheduleGC();
   }
