@@ -1,6 +1,6 @@
 import React, {FC} from "react";
 import {Link as RLink} from "react-router-dom";
-import {Box, ListItemButton, Typography} from "@mui/material";
+import {Box, ListItem, ListItemButton, Typography} from "@mui/material";
 import {FormattedNumber} from "react-intl";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
 import NotListedLocationIcon from '@mui/icons-material/NotListedLocation';
@@ -32,28 +32,30 @@ const LocationListItem: FC<LocationListItemProps> = ({ location, needs, organisa
     : [location.name, organisation.name];
 
   return (
-    <ListItemButton
-      component={RLink}
-      to={`/locations/${location.id}`}
-      onMouseEnter={() => onHighlight?.(true)}
-      onMouseLeave={() => onHighlight?.(false)}
-      onFocus={() => onHighlight?.(true)}
-      onBlur={() => onHighlight?.(false)}
-      divider
-      sx={{ gap: 1.75, px: 2.5, py: 2 }}
-    >
-      <IconTile>{icon}</IconTile>
-      <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-        <Typography sx={{ fontWeight: 800 }}>{primary}</Typography>
-        <Typography variant="body2" color="text.secondary">{secondary}</Typography>
-        <NeedCounts needs={needs} />
-      </Box>
-      {distanceInKm !== undefined && (
-        <Typography variant="body2" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
-          <FormattedNumber value={distanceInKm} style="unit" unit="kilometer" maximumFractionDigits={distanceInKm < 10 ? 1 : 0} />
-        </Typography>
-      )}
-    </ListItemButton>
+    <ListItem disablePadding>
+      <ListItemButton
+        component={RLink}
+        to={`/locations/${location.id}`}
+        onMouseEnter={() => onHighlight?.(true)}
+        onMouseLeave={() => onHighlight?.(false)}
+        onFocus={() => onHighlight?.(true)}
+        onBlur={() => onHighlight?.(false)}
+        divider
+        sx={{ gap: 1.75, px: 2.5, py: 2 }}
+      >
+        <IconTile>{icon}</IconTile>
+        <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+          <Typography sx={{ fontWeight: 800 }}>{primary}</Typography>
+          <Typography variant="body2" color="text.secondary">{secondary}</Typography>
+          <NeedCounts needs={needs} />
+        </Box>
+        {distanceInKm !== undefined && (
+          <Typography variant="body2" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+            <FormattedNumber value={distanceInKm} style="unit" unit="kilometer" maximumFractionDigits={distanceInKm < 10 ? 1 : 0} />
+          </Typography>
+        )}
+      </ListItemButton>
+    </ListItem>
   )
 }
 

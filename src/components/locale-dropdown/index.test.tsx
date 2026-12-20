@@ -44,7 +44,7 @@ describe('<LocaleDropdown />', () => {
   it('shows the flag and code of the current language on a button naming it', () => {
     renderDropdown('hu-HU', [english, hungarian]);
 
-    const button = screen.getByRole('button', { name: 'language.dropdown.label: Magyar (HU)' });
+    const button = screen.getByRole('button', { name: 'language.dropdown.label: Magyar, HU' });
 
     expect(button).toHaveTextContent('HU');
     expect(within(button).getByRole('presentation')).toHaveAttribute('src', 'https://flagcdn.com/hu.svg');

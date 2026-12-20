@@ -16,6 +16,7 @@
     "db:schema": "UPDATE_DB_SCHEMA=1 npm run jest -- providers/sqlite/schema"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@emotion/cache": "^11.14.0",
     "@emotion/react": "^11.14.0",
     "@emotion/server": "^11.11.0",
