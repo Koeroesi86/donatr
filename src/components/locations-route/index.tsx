@@ -3,7 +3,7 @@ import {LatLngExpression} from "leaflet";
 import {CircularProgress, Container, Link, List, Typography} from "@mui/material";
 import {Link as RLink} from "react-router-dom";
 import {FormattedMessage} from "react-intl";
-import {hasGeoLocation} from "../../utils";
+import {hasGeoLocation, sortByOrganisationNames} from "../../utils";
 import {SizedMapBlock} from "../map-block";
 import LocationListItem from "../location-list-item";
 import useLocations from "../../hooks/useLocations";
@@ -60,10 +60,11 @@ const LocationsRoute: FC = () => {
         }))}
       />
       <List>
-        {locations.map((loc) => (
+        {[...locations].sort(sortByOrganisationNames(organisations)).map((loc) => (
           <LocationListItem
             key={`location-list-item-${loc.id}`}
             location={loc}
+            organisationFirst
             needs={needs.filter((n) => n.locationId === loc.id)}
           />
         ))}
