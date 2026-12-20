@@ -1,17 +1,20 @@
 import React, {FC, ReactNode, useEffect, useRef, useState} from "react";
 import {createRoot} from "react-dom/client";
-import {MapContainer, Marker, Popup, TileLayer, useMapEvents} from "react-leaflet";
+import {MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents} from "react-leaflet";
 import {LatLngExpression, DomUtil, Control, Icon} from "leaflet";
 import {Box} from "@mui/material";
 import {styled} from "@mui/material/styles";
 import LocationIcon from '@mui/icons-material/GpsFixed';
+import {GeoPoint} from "../../types";
 
 interface MapBlockProps {
   center?: LatLngExpression;
   className?: string;
   zoom?: number;
   markers: { lat: number; lng: number; popup: ReactNode, key: string, highlighted?: boolean }[];
+  // replaces the map's own locating, when the parent tracks the position itself
   onLocate?: () => void;
+  focus?: { position: GeoPoint; nearby: GeoPoint[] };
 }
 
 const defaultIcon = new Icon.Default();
@@ -38,10 +41,7 @@ const LocationMarker: FC<Pick<MapBlockProps, 'onLocate'>> = ({ onLocate }) => {
       const div = DomUtil.create('div', '');
       createRoot(div).render(
         <Box
-          onClick={() => {
-            map.locate();
-            onLocateRef.current?.();
-          }}
+          onClick={() => onLocateRef.current ? onLocateRef.current() : map.locate()}
           sx={{
             width: '34px',
             height: '34px',
@@ -70,7 +70,25 @@ const LocationMarker: FC<Pick<MapBlockProps, 'onLocate'>> = ({ onLocate }) => {
   return null;
 };
 
-const MapBlock: FC<MapBlockProps> = ({ markers, className, center: initialCenter, zoom = 6, onLocate }) => {
+// zooms to the visitor and the places near them, once for each new position
+const FocusArea: FC<Pick<MapBlockProps, 'focus'>> = ({ focus }) => {
+  const map = useMap();
+  const focused = useRef<GeoPoint>(undefined);
+
+  useEffect(() => {
+    if (!focus || focused.current === focus.position) return;
+
+    focused.current = focus.position;
+    map.fitBounds(
+      [focus.position, ...focus.nearby].map(({ lat, lng }): [number, number] => [lat, lng]),
+      { padding: [32, 32], maxZoom: 14 },
+    );
+  }, [focus, map]);
+
+  return null;
+};
+
+const MapBlock: FC<MapBlockProps> = ({ markers, className, center: initialCenter, zoom = 6, onLocate, focus }) => {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [center] = useState(initialCenter);
 
@@ -85,6 +103,7 @@ const MapBlock: FC<MapBlockProps> = ({ markers, className, center: initialCenter
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
       <LocationMarker onLocate={onLocate} />
+      <FocusArea focus={focus} />
       {markers.map((marker) => (
         <Marker
           key={marker.key}
