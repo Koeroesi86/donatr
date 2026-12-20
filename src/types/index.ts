@@ -72,6 +72,13 @@ export interface NeedResource {
   id: string;
   locationId: string;
   name: string;
+  /** timestamp in milliseconds */
+  urgentUntil?: number;
+}
+
+/** What editors send, the server turns the flag into the end of the urgency */
+export interface NeedInput extends NeedResource {
+  urgent?: boolean;
 }
 
 export interface LocationResource {
@@ -121,7 +128,7 @@ export interface PathToType {
 export interface PathToResource {
   organisations: OrganisationResource;
   locations: LocationResource;
-  needs: NeedResource;
+  needs: NeedInput;
   translations: TranslationsResource;
   access: Access;
 }

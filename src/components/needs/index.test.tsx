@@ -47,6 +47,23 @@ describe('<Needs />', () => {
       .toEqual(['/locations/l2', '/locations/l1']);
   });
 
+  it('lists the urgent needs first in their own section, without those no longer urgent', async () => {
+    mockNeedsApi.all.mockResolvedValue([
+      { ...blankets, urgentUntil: Date.now() - 1000 },
+      { ...bread, urgentUntil: Date.now() + 60000 },
+    ]);
+    renderNeeds();
+
+    await screen.findByText('Blankets');
+
+    expect(screen.getAllByRole('heading').map((heading) => heading.textContent))
+      .toEqual(['page.needs.urgent.title', 'page.needs.other.title']);
+    expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'Fresh breadlocation',
+      'Blanketslocation',
+    ]);
+  });
+
   it('does not show a map while no search was made', async () => {
     renderNeeds();
 

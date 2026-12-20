@@ -1,7 +1,8 @@
 import React, {FC, useCallback, useMemo} from "react";
-import {Box, Button, TextField} from "@mui/material";
+import {Box, Button, Checkbox, FormControlLabel, TextField} from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
-import {Need, NeedResource} from "../../types";
+import {Need, NeedInput} from "../../types";
+import {isUrgent} from "../../utils/urgency";
 import {useIntl} from "react-intl";
 import debounce from "lodash.debounce";
 import useApiClient from "../../hooks/useApiClient";
@@ -15,13 +16,15 @@ interface EditNeedProps {
 const EditNeed: FC<EditNeedProps> = ({ need, onUpdate, onRemove }) => {
   const intl = useIntl();
   const api = useApiClient<'needs'>('needs');
-  const update = useCallback((data: NeedResource) => {
+  const update = useCallback((data: NeedInput) => {
     api.update(data).then(() => onUpdate());
   }, [api, onUpdate]);
   const debouncedUpdate = useMemo(() => debounce(
-    (data: NeedResource) => update(data),
+    (data: NeedInput) => update(data),
     2000
   ), [update]);
+  const setUrgent = (urgent: boolean) => update({ id: need.id, locationId: need.locationId, name: need.name, urgent });
+  const urgent = isUrgent(need);
   return (
     <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', py: 1 }}>
       <Box sx={{ flexGrow: 1, px: 1 }}>
@@ -45,6 +48,19 @@ const EditNeed: FC<EditNeedProps> = ({ need, onUpdate, onRemove }) => {
             }
           }}
         />
+      </Box>
+      <Box sx={{ display: 'flex', alignItems: 'center', px: 1 }}>
+        <FormControlLabel
+          control={<Checkbox checked={urgent} onChange={(e) => setUrgent(e.target.checked)} />}
+          label={urgent
+            ? intl.formatMessage({ id: 'input.need.urgent.until' }, { date: intl.formatDate(need.urgentUntil) })
+            : intl.formatMessage({ id: 'input.need.urgent' })}
+        />
+        {urgent && (
+          <Button onClick={() => setUrgent(true)}>
+            {intl.formatMessage({ id: 'input.need.urgent.renew' })}
+          </Button>
+        )}
       </Box>
       <Box>
         <Button

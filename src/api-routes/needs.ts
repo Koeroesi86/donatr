@@ -1,6 +1,7 @@
 import {v4 as uuid} from "uuid";
-import {NeedResource, Provider} from "../types";
+import {NeedInput, NeedResource, Provider} from "../types";
 import {hasAccess} from "../utils";
+import {nextUrgencyEnd} from "../utils/urgency";
 import {cacheable, createResponse, found} from "../utils/responses";
 import {allowIf, any, del, ensureId, group, guard, post, put, Context} from "./routes";
 
@@ -25,9 +26,17 @@ const needRoutes = (provider: Provider) => {
   const show = async ({ event, params }: Context) =>
     found(event, await provider.getNeed(params.id, event.headers['x-target-locale']));
 
+  // without the flag the urgency stays as it is, so renaming a need neither ends nor renews it
+  const save = async ({ urgent, ...need }: NeedInput) => {
+    const current = urgent === undefined ? await provider.getNeed(need.id) : undefined;
+    const marked = urgent === true ? nextUrgencyEnd() : undefined;
+
+    await provider.setNeed({ ...need, urgentUntil: current ? current.result?.urgentUntil : marked });
+  };
+
   return group('/needs',
     guard(canManageAt, post('/', async (context) => {
-      await provider.setNeed({ ...JSON.parse(context.body), id: uuid() });
+      await save({ ...JSON.parse(context.body), id: uuid() });
       return list(context);
     })),
     any('/', list),
@@ -35,7 +44,7 @@ const needRoutes = (provider: Provider) => {
       put('/:id', async (context) => {
         const content = JSON.parse(context.body);
         ensureId(context.params.id, content);
-        await provider.setNeed(content);
+        await save(content);
         return show(context);
       }),
       del('/:id', async ({ params }) => {
