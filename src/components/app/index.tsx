@@ -24,6 +24,7 @@ import ApiTokenProvider from "../api-token-provider";
 import TranslationsProvider from "../translations-provider";
 import {setCookie} from "../../utils/cookies";
 import routes from "../../utils/routes";
+import en from "../../providers/translations/en";
 import Brightness7Icon from "@mui/icons-material/Brightness7";
 import Brightness4Icon from "@mui/icons-material/Brightness4";
 
@@ -76,7 +77,7 @@ const App: FC<AppProps> = ({ initialLocale, initialTranslations = {}, initialMod
 
   return (
     <ThemeProvider theme={theme}>
-      <IntlProvider messages={messages} locale={locale} defaultLocale="en">
+      <IntlProvider messages={{ ...en, ...messages }} locale={locale} defaultLocale="en">
         <ApiTokenProvider>
           <TranslationsProvider>
             <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
@@ -114,6 +115,9 @@ const App: FC<AppProps> = ({ initialLocale, initialTranslations = {}, initialMod
                           </NavLink>
                           <NavLink to="/contact">
                             <FormattedMessage id="page.contact" />
+                          </NavLink>
+                          <NavLink to="/about">
+                            <FormattedMessage id="page.about" />
                           </NavLink>
                         </Box>
                       </Box>

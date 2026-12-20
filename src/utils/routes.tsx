@@ -11,6 +11,7 @@ import EditRouteProtected from "../components/edit-route-protected";
 import NotFoundRoute from "../components/not-found-route";
 import React from "react";
 import ContactRoute from "../components/contact-route";
+import AboutRoute from "../components/about-route";
 
 const routes: RouteObject[] = [
   { path: "/", element: <Home /> },
@@ -41,6 +42,7 @@ const routes: RouteObject[] = [
     path: "/contact",
     element: <ContactRoute />,
   },
+  { path: "/about", element: <AboutRoute /> },
   { path: "*", element: <NotFoundRoute /> }
 ];
 

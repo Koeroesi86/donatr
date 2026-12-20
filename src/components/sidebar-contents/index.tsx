@@ -8,6 +8,7 @@ import LocationOnIcon from '@mui/icons-material/LocationOn';
 import ListIcon from '@mui/icons-material/List';
 import EditIcon from '@mui/icons-material/Edit';
 import ContactPageIcon from '@mui/icons-material/EmailOutlined';
+import InfoIcon from '@mui/icons-material/InfoOutlined';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import Brightness7Icon from "@mui/icons-material/Brightness7";
@@ -77,6 +78,9 @@ const SidebarContents: FC<SidebarContentsProps> = ({ onClose, toggleThemeMode })
         </RouteLink>
         <RouteLink to="/contact" translation="page.contact" onClick={onClose}>
           <ContactPageIcon />
+        </RouteLink>
+        <RouteLink to="/about" translation="page.about" onClick={onClose}>
+          <InfoIcon />
         </RouteLink>
       </List>
       <Divider />

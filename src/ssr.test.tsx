@@ -69,6 +69,7 @@ describe('ssr', () => {
       expect(response.headers?.['content-type']).toContain('application/xml');
       expect(response.body).toContain('<loc>https://donatr.test/organisations</loc>');
       expect(response.body).toContain('<loc>https://donatr.test/needs</loc>');
+      expect(response.body).toContain('<loc>https://donatr.test/about</loc>');
       expect(response.body).not.toContain('/edit');
       expect(response.body).not.toContain('*');
     });
@@ -109,6 +110,16 @@ describe('ssr', () => {
       expect((await call('/contact')).statusCode).toBe(200);
       expect((await call('/edit')).statusCode).toBe(200);
       expect((await call('/this-does-not-exist')).statusCode).toBe(404);
+    });
+
+    it('renders the about page, in english for texts the language lacks', async () => {
+      const response = await call('/about', { 'accept-language': 'hu' });
+
+      expect(response.statusCode).toBe(200);
+      expect(response.body).toContain('lang="hu"');
+      expect(response.body).toContain('Donations for organisations go directly to them.');
+      expect(response.body).toContain('href="https://github.com/sponsors/Koeroesi86"');
+      expect(response.body).toContain('href="/about"');
     });
 
     it('renders an organisation page when the organisation exists', async () => {
