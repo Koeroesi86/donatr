@@ -39,7 +39,7 @@ const en: Translations = {
   'page.edit.organisations.title': 'Organisations',
   'page.edit.locations.title': 'Locations',
   'page.edit.translations.title': 'Translations',
-  'create.translation.id.dropdown.label': 'Language\nasd\nasdf',
+  'create.translation.id.dropdown.label': 'Language',
   'input.location.pick.location.label' : 'Pick location',
   'input.location.set.location.label' : 'Set location',
   'page.locations': 'Locations',
