@@ -71,6 +71,18 @@ describe('server rendering against the API', () => {
     expect(response.body).toContain(`<loc>${api.url}locations/loc-1</loc>`);
   });
 
+  it.each(['/', '/locations/loc-1', '/sitemap.xml', '/manifest.json', '/organisations/missing'])(
+    'sends the security headers with %s',
+    async (path) => {
+      expect((await render(path)).headers).toMatchObject({
+        'X-Content-Type-Options': 'nosniff',
+        'X-Frame-Options': 'SAMEORIGIN',
+        'Referrer-Policy': 'strict-origin-when-cross-origin',
+        'Content-Security-Policy': expect.stringContaining("frame-ancestors 'self'"),
+      });
+    },
+  );
+
   it('answers 404 for an organisation the API does not have', async () => {
     expect((await render('/organisations/missing')).statusCode).toBe(404);
   });

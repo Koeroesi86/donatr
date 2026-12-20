@@ -3,6 +3,7 @@ import {renderToString} from "react-dom/server";
 import {ResponseEvent} from "../types";
 import {createRoutes, Matched, RouteContext} from "../utils/router";
 import ensureMode from "../utils/ensureMode";
+import {securityHeaders} from "../utils/security-headers";
 
 export interface SsrContext extends RouteContext {
   // the props every page takes
@@ -23,6 +24,7 @@ export const {any, group} = createRoutes<SsrContext>();
 export const respond = (contentType: string, body: string, statusCode = 200): ResponseEvent => ({
   statusCode,
   headers: {
+    ...securityHeaders,
     'content-type': `${contentType}; charset=utf-8`
   },
   body,
