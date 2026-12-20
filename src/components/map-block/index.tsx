@@ -11,12 +11,19 @@ interface MapBlockProps {
   className?: string;
   zoom?: number;
   markers: { lat: number; lng: number; popup: ReactNode, key: string, highlighted?: boolean }[];
+  onLocate?: () => void;
 }
 
 const defaultIcon = new Icon.Default();
 const highlightedIcon = new Icon.Default({ className: 'marker-highlighted' });
 
-const LocationMarker: FC = () => {
+const LocationMarker: FC<Pick<MapBlockProps, 'onLocate'>> = ({ onLocate }) => {
+  // the control is rendered once, outside of this tree, so it reads the latest callback from here
+  const onLocateRef = useRef(onLocate);
+  useEffect(() => {
+    onLocateRef.current = onLocate;
+  });
+
   const map = useMapEvents({
     locationfound(e) {
       const zoom = map.getZoom();
@@ -31,7 +38,10 @@ const LocationMarker: FC = () => {
       const div = DomUtil.create('div', '');
       createRoot(div).render(
         <Box
-          onClick={() => map.locate()}
+          onClick={() => {
+            map.locate();
+            onLocateRef.current?.();
+          }}
           sx={{
             width: '34px',
             height: '34px',
@@ -60,7 +70,7 @@ const LocationMarker: FC = () => {
   return null;
 };
 
-const MapBlock: FC<MapBlockProps> = ({ markers, className, center: initialCenter, zoom = 6 }) => {
+const MapBlock: FC<MapBlockProps> = ({ markers, className, center: initialCenter, zoom = 6, onLocate }) => {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [center] = useState(initialCenter);
 
@@ -74,7 +84,7 @@ const MapBlock: FC<MapBlockProps> = ({ markers, className, center: initialCenter
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
-      <LocationMarker />
+      <LocationMarker onLocate={onLocate} />
       {markers.map((marker) => (
         <Marker
           key={marker.key}

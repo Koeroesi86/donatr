@@ -28,6 +28,8 @@ export interface PickedLocation {
   text: string;
 }
 
+export type GeoPoint = Pick<PickedLocation, 'lat' | 'lng'>;
+
 export interface Translations {
   [k: string]: string;
 }
