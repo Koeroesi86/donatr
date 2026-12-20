@@ -1,4 +1,5 @@
-import {createTheme, PaletteMode} from "@mui/material";
+import {createTheme, PaletteMode, Theme} from "@mui/material";
+import {alpha} from "@mui/material/styles";
 
 export const brandColors = {
   deep: '#08403C',
@@ -42,6 +43,12 @@ const dividerByMode: Record<PaletteMode, string> = {
 const backgroundByMode: Record<PaletteMode, { default: string; paper: string }> = {
   light: {default: brandColors.mist, paper: brandColors.white},
   dark: {default: '#081F1E', paper: '#0F302E'},
+};
+
+/** The coral tint of whatever is urgent */
+export const urgentSx = {
+  bgcolor: alpha(brandColors.coral, 0.16),
+  color: (theme: Theme) => theme.palette.mode === 'dark' ? brandColors.coral : brandColors.coralText,
 };
 
 export const createBrandTheme = (mode: PaletteMode) => createTheme({

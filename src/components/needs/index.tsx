@@ -1,13 +1,12 @@
 import React, {FC, useEffect, useMemo, useRef, useState} from "react";
 import debounce from "lodash.debounce";
 import {Box, Link, Typography} from "@mui/material";
-import {alpha} from "@mui/material/styles";
 import {Link as RLink, useSearchParams} from "react-router-dom";
 import {FormattedMessage, useIntl} from "react-intl";
 import {LatLngExpression} from "leaflet";
 import {NeedResource} from "../../types";
 import {hasGeoLocation, sortByNames} from "../../utils";
-import {brandColors} from "../../utils/brand-theme";
+import {urgentSx} from "../../utils/brand-theme";
 import {isUrgent} from "../../utils/urgency";
 import placeName from "../../utils/place-name";
 import {NeedCategory, needCategories} from "../../utils/need-categories";
@@ -112,8 +111,7 @@ const Needs: FC = () => {
                   px: 1.5,
                   py: 0.5,
                   fontWeight: 800,
-                  bgcolor: alpha(brandColors.coral, 0.16),
-                  color: (theme) => theme.palette.mode === 'dark' ? brandColors.coral : brandColors.coralText,
+                  ...urgentSx,
                 }}
               >
                 <FormattedMessage id="page.needs.urgent.title" />
