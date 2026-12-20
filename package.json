@@ -75,6 +75,10 @@
   "overrides": {
     "react-router-sitemap": {
       "react": "$react"
+    },
+    "glob": "^14.0.9",
+    "test-exclude": {
+      "minimatch": "^11.0.19"
     }
   },
   "engines": {
