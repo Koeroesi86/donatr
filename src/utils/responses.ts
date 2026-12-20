@@ -54,6 +54,10 @@ const createCacheableResponse = (
 export const cacheable = (event: RequestEvent, { result, modified }: ProviderResult<unknown>): ResponseEvent =>
   createCacheableResponse(event, 200, result, new Date(modified));
 
+// undefined for a missing resource, so the router goes on to report it as not found
+export const found = (event: RequestEvent, resource: ProviderResult<unknown>): ResponseEvent | undefined =>
+  resource.result ? cacheable(event, resource) : undefined;
+
 export const notFound = (event: RequestEvent): ResponseEvent =>
   createCacheableResponse(event, 404, { message: 'no endpoint like this.' }, new Date());
 

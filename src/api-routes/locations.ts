@@ -1,7 +1,7 @@
 import {v4 as uuid} from "uuid";
 import {LocationResource, Provider} from "../types";
 import {hasAccess} from "../utils";
-import {cacheable, createResponse} from "../utils/responses";
+import {cacheable, createResponse, found} from "../utils/responses";
 import {allowIf, any, del, ensureId, group, guard, post, put, Context} from "./routes";
 
 const locationRoutes = (provider: Provider) => {
@@ -16,7 +16,7 @@ const locationRoutes = (provider: Provider) => {
     organisationId: event.queryStringParameters.organisationId,
   }));
   const show = async ({ event, params }: Context) =>
-    cacheable(event, await provider.getLocation(params.id, event.headers['x-target-locale']));
+    found(event, await provider.getLocation(params.id, event.headers['x-target-locale']));
 
   return group('/locations',
     guard(canCreate, post('/', async (context) => {
