@@ -1,7 +1,7 @@
 import React, {FC, ReactNode, useEffect, useRef, useState} from "react";
 import {createRoot} from "react-dom/client";
 import {MapContainer, Marker, Popup, TileLayer, useMapEvents} from "react-leaflet";
-import {LatLngExpression, DomUtil, Control} from "leaflet";
+import {LatLngExpression, DomUtil, Control, Icon} from "leaflet";
 import {Box} from "@mui/material";
 import {styled} from "@mui/material/styles";
 import LocationIcon from '@mui/icons-material/GpsFixed';
@@ -10,8 +10,11 @@ interface MapBlockProps {
   center?: LatLngExpression;
   className?: string;
   zoom?: number;
-  markers: { lat: number; lng: number; popup: ReactNode, key: string }[];
+  markers: { lat: number; lng: number; popup: ReactNode, key: string, highlighted?: boolean }[];
 }
+
+const defaultIcon = new Icon.Default();
+const highlightedIcon = new Icon.Default({ className: 'marker-highlighted' });
 
 const LocationMarker: FC = () => {
   const map = useMapEvents({
@@ -76,6 +79,8 @@ const MapBlock: FC<MapBlockProps> = ({ markers, className, center: initialCenter
         <Marker
           key={marker.key}
           position={{lat: marker.lat, lng: marker.lng}}
+          icon={marker.highlighted ? highlightedIcon : defaultIcon}
+          zIndexOffset={marker.highlighted ? 1000 : 0}
           ref={m => {
             if (markers.length === 1 && m && m.openPopup) {
               timer.current = setTimeout(() => m.openPopup(), 10);
@@ -96,6 +101,15 @@ export const SizedMapBlock = styled(MapBlock)({
   width: '100%',
   minWidth: '200px',
   boxSizing: 'border-box',
+});
+
+// fills its parent, and recolours the highlighted pin
+export const FillMapBlock = styled(MapBlock)({
+  height: '100%',
+  width: '100%',
+  '& .leaflet-marker-icon.marker-highlighted': {
+    filter: 'hue-rotate(140deg) saturate(2)',
+  },
 });
 
 export default MapBlock;

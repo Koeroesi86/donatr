@@ -1,5 +1,6 @@
 import React from "react";
 import {screen} from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import LocationsRoute from "./index";
 import {renderWithProviders} from "../../test/renderWithProviders";
 import {Location, Organisation} from "../../types";
@@ -16,12 +17,14 @@ jest.mock('../../hooks/useApiClient', () => ({
 }));
 jest.mock('../map-block', () => ({
   __esModule: true,
-  SizedMapBlock: () => <div />,
+  FillMapBlock: ({ markers }: { markers: { key: string; highlighted: boolean }[] }) => (
+    <div>highlighted: {markers.filter((m) => m.highlighted).map((m) => m.key).join()}</div>
+  ),
 }));
 
 const organisations: Organisation[] = [{ id: 'o1', name: 'Zebra Aid' }, { id: 'o2', name: 'Acorn Help' }];
 const locations: Location[] = [
-  { id: 'l1', organisationId: 'o1', name: 'Alpha Street' },
+  { id: 'l1', organisationId: 'o1', name: 'Alpha Street', location: { lat: 47, lng: 19, text: 'Budapest' } },
   { id: 'l2', organisationId: 'o2', name: 'Delta Street' },
   { id: 'l3', organisationId: 'o2', name: 'Bravo Street' },
 ];
@@ -43,5 +46,22 @@ describe('<LocationsRoute />', () => {
       'Acorn HelpDelta Street',
       'Zebra AidAlpha Street',
     ]);
+  });
+
+  it('highlights the pin of the hovered or focused location', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<LocationsRoute />);
+    const item = (await screen.findByText('Alpha Street')).closest('a') as HTMLAnchorElement;
+
+    await user.hover(item);
+    expect(screen.getByText('highlighted: l1-marker')).toBeInTheDocument();
+
+    await user.unhover(item);
+    expect(screen.getByText('highlighted:')).toBeInTheDocument();
+
+    await user.tab();
+    await user.tab();
+    await user.tab();
+    expect(screen.getByText('highlighted: l1-marker')).toBeInTheDocument();
   });
 });
