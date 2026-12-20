@@ -170,7 +170,7 @@ describe('api', () => {
       const response = await call('GET', '/api/translations/en');
 
       expect(response.statusCode).toBe(200);
-      expect(response.json.translations['site.name']).toBeTruthy();
+      expect(response.json.translations['site.tagline']).toBeTruthy();
     });
 
     it.each(['organisations', 'locations', 'needs', 'access'])('answers 404 for a missing one of %s', async (resource) => {

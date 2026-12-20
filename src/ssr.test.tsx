@@ -15,8 +15,8 @@ jest.mock('leaflet', () => jest.requireActual('./components/ssr-react-leaflet'))
 jest.mock('react-leaflet', () => jest.requireActual('./components/ssr-react-leaflet'));
 jest.mock('leaflet-control-geocoder', () => jest.requireActual('./components/ssr-react-leaflet'));
 
-const english: TranslationsResource = { id: 'en', translations: { 'site.name': 'Help Ukraine', 'page.home': 'Home' } };
-const hungarian: TranslationsResource = { id: 'hu', translations: { 'site.name': 'Segítsünk Ukrajnán', 'page.home': 'Főoldal' } };
+const english: TranslationsResource = { id: 'en', translations: { 'site.tagline': 'Give what is needed', 'page.home': 'Home' } };
+const hungarian: TranslationsResource = { id: 'hu', translations: { 'site.tagline': 'Adj, ahol kell', 'page.home': 'Főoldal' } };
 
 const request = (path: string, headers: RequestEvent['headers'] = {}): RequestEvent => ({
   httpMethod: 'GET',
@@ -55,13 +55,13 @@ describe('ssr', () => {
   });
 
   describe('manifest', () => {
-    it('uses the translated site name', async () => {
+    it('names the app by the brand, whatever the language', async () => {
       const response = await call('/manifest.json', { 'accept-language': 'hu' });
       const manifest = JSON.parse(response.body ?? '{}');
 
       expect(response.statusCode).toBe(200);
       expect(response.headers?.['content-type']).toContain('application/json');
-      expect(manifest).toMatchObject({ name: 'Segítsünk Ukrajnán', short_name: 'Segítsünk Ukrajnán', start_url: '/' });
+      expect(manifest).toMatchObject({ name: 'donatr', short_name: 'donatr', start_url: '/' });
     });
 
     it('carries the brand colour and icons', async () => {
@@ -86,6 +86,7 @@ describe('ssr', () => {
       expect(response.body).toContain('<loc>https://donatr.test/needs</loc>');
       expect(response.body).toContain('<loc>https://donatr.test/about</loc>');
       expect(response.body).not.toContain('/edit');
+      expect(response.body).not.toContain('/style-guide');
       expect(response.body).not.toContain('*');
     });
 
@@ -126,12 +127,15 @@ describe('ssr', () => {
       expect(response.statusCode).toBe(200);
       expect(response.headers?.['content-type']).toBe('text/html; charset=utf-8');
       expect(response.body?.startsWith('<!DOCTYPE html>')).toBe(true);
-      expect(response.body).toContain('Help Ukraine');
+      expect(response.body).toContain('<title>donatr – Give what is needed</title>');
+      expect(response.body).toContain('/static/fonts/nunito/index.css');
+      expect(response.body).not.toContain('fonts.googleapis.com');
     });
 
     it('renders known routes with 200 and unknown routes with 404', async () => {
       expect((await call('/needs')).statusCode).toBe(200);
       expect((await call('/contact')).statusCode).toBe(200);
+      expect((await call('/style-guide')).statusCode).toBe(200);
       expect((await call('/edit')).statusCode).toBe(200);
       expect((await call('/this-does-not-exist')).statusCode).toBe(404);
     });
@@ -167,7 +171,7 @@ describe('ssr', () => {
       const head = new DOMParser().parseFromString(body, 'text/html').head;
       const structuredData = JSON.parse(head.querySelector('script[type="application/ld+json"]')?.textContent ?? '{}');
 
-      expect(head.querySelector('title')?.textContent).toBe('Red Cross | Help Ukraine');
+      expect(head.querySelector('title')?.textContent).toBe('Red Cross | donatr');
       expect(head.querySelector('meta[name="description"]')?.getAttribute('content')).toBe('Blankets </script> wanted');
       expect(head.querySelector('meta[property="og:url"]')?.getAttribute('content'))
         .toBe('https://donatr.test/organisations/org-1');
@@ -279,7 +283,7 @@ describe('ssr', () => {
   describe('inline script', () => {
     it('does not let a translation close the script tag', async () => {
       const text = '</script><script>alert(1)</script>';
-      mockApi.all.mockResolvedValue([{ id: 'en', translations: { 'site.name': 'Help', 'page.home': text } }]);
+      mockApi.all.mockResolvedValue([{ id: 'en', translations: { 'site.tagline': 'Help', 'page.home': text } }]);
 
       const { body = '' } = await call('/');
       const scripts = Array.from(new DOMParser().parseFromString(body, 'text/html').scripts);

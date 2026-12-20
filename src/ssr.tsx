@@ -9,6 +9,7 @@ import createKeepAliveCallback from "./utils/createKeepAliveCallback";
 import createScheduleGC from "./utils/createScheduleGC";
 import ensureMode from "./utils/ensureMode";
 import routes from "./utils/routes";
+import {brandName} from "./utils/brand-theme";
 import {createRouter} from "./utils/router";
 import {any, html} from "./ssr-routes/routes";
 import metaRoutes from "./ssr-routes/meta";
@@ -55,7 +56,7 @@ const worker: Worker = async (event, callback): Promise<void> => {
       publicUrl,
       path: event.path,
       locale: translation.id,
-      title: translation.translations['site.name'] || '',
+      title: brandName,
       translationMessages: translation.translations,
       initialMode: ensureMode(cookies.mode),
     };

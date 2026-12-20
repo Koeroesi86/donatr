@@ -25,7 +25,7 @@ const metaRoutes = (apiClient: ReturnType<typeof createApiClient>) => [
       apiClient.all<'locations'>('locations'),
     ]);
     const sitemap = sitemapBuilder(page.publicUrl, [
-      ...routes.flatMap((r) => r.path && r.path !== '*' && r.path !== '/edit' ? [r.path] : []),
+      ...routes.flatMap((r) => r.path && r.path !== '*' && !['/edit', '/style-guide'].includes(r.path) ? [r.path] : []),
       ...organisations.map((organisation) => `/organisations/${organisation.id}`),
       ...locations.map((location) => `/locations/${location.id}`),
     ]);

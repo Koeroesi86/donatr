@@ -1,5 +1,6 @@
 import React from "react";
 import {renderToString} from "react-dom/server";
+import {brandFontPath, brandName} from "../../utils/brand-theme";
 import SsrIcons from "../../components/ssr-icons";
 
 const Default = (): string => {
@@ -12,10 +13,10 @@ const Default = (): string => {
       <meta name="viewport" content="width=device-width, initial-scale=1"/>
       <link rel="manifest" href={`${publicUrl}manifest.json`}/>
       <SsrIcons publicUrl={publicUrl ?? '/'}/>
-      <title>Help Ukraine</title>
+      <title>{brandName}</title>
       <link
         rel="stylesheet"
-        href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&display=swap"
+        href={`/${brandFontPath}`}
       />
       <link
         rel="stylesheet"
