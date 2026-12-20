@@ -66,6 +66,14 @@ describe.each([
       expect((await provider.getNeeds({ locationId: 'loc-1' })).result.map((n) => n.id)).toEqual(['need-1']);
     });
 
+    it('searches needs regardless of letter case', async () => {
+      expect((await provider.getNeeds({ search: 'BREAD' })).result.map((n) => n.id).sort()).toEqual(['need-1', 'need-3']);
+
+      await provider.setNeed({ id: 'need-4', locationId: 'loc-1', name: 'Ковдри' });
+
+      expect((await provider.getNeeds({ search: 'ковдри' })).result.map((n) => n.id)).toEqual(['need-4']);
+    });
+
     it('gets a single need with its original name', async () => {
       expect((await provider.getNeed('need-1')).result).toEqual({
         id: 'need-1', locationId: 'loc-1', name: 'Fresh bread', originalName: 'Fresh bread',

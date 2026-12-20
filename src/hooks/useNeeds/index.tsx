@@ -1,7 +1,7 @@
 import useApiClient from "../useApiClient";
 import {useEffect} from "react";
 import {NeedsFilters} from "../../types";
-import {sortByNames} from "../../utils";
+import {matchesSearch, sortByNames} from "../../utils";
 import {useAppDispatch, useAppSelector} from "../../redux";
 import {getNeeds} from "../../redux/selectors";
 import needsReducer from "../../redux/needsReducer";
@@ -19,7 +19,7 @@ const useNeeds = (filter?: NeedsFilters) => {
   }, [api, dispatch]);
 
   return needs
-    .filter(n => filter && filter.search ? n.name.includes(filter.search) : true)
+    .filter(n => matchesSearch(n.name, filter?.search))
     .filter(n => filter && filter.locationId ? n.locationId === filter.locationId : true)
     .sort(sortByNames);
 }

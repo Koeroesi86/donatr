@@ -14,6 +14,7 @@ import {
 } from "../../types";
 import * as translations from "../translations";
 import translate from "../translate";
+import {matchesSearch} from "../../utils";
 import openDatabase, {DatabaseOptions} from "./open-database";
 import {
   insertionOrder,
@@ -121,7 +122,7 @@ export default class SqliteProvider implements Provider {
 
     return {
       // searched here rather than in SQL, as it has to match the translated name
-      result: needs.filter((need) => filters?.search ? need.name.includes(filters.search) : true),
+      result: needs.filter((need) => matchesSearch(need.name, filters?.search)),
       modified: await this.lastModified('need'),
     };
   };

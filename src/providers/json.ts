@@ -15,6 +15,7 @@ import {
 import * as translations from "./translations";
 import JsonResource from "./jsonResource";
 import translate from "./translate";
+import {matchesSearch} from "../utils";
 
 export default class JsonProvider implements Provider {
   private readonly basePath: string;
@@ -83,7 +84,7 @@ export default class JsonProvider implements Provider {
 
     return {
       result: data
-        .filter(n => filters && filters.search ? n.name.includes(filters.search) : true)
+        .filter(n => matchesSearch(n.name, filters?.search))
         .filter(n => filters && filters.locationId ? n.locationId === filters.locationId : true),
       modified: allNeeds.modified,
     };
