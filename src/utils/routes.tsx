@@ -12,6 +12,7 @@ import NotFoundRoute from "../components/not-found-route";
 import React from "react";
 import ContactRoute from "../components/contact-route";
 import AboutRoute from "../components/about-route";
+import StyleGuideRoute from "../components/style-guide-route";
 
 const routes: RouteObject[] = [
   { path: "/", element: <Home /> },
@@ -43,6 +44,7 @@ const routes: RouteObject[] = [
     element: <ContactRoute />,
   },
   { path: "/about", element: <AboutRoute /> },
+  { path: "/style-guide", element: <StyleGuideRoute /> },
   { path: "*", element: <NotFoundRoute /> }
 ];
 

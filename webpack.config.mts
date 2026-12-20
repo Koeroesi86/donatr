@@ -85,6 +85,19 @@ const createConfig = (_env: unknown, { mode = 'production' }: Argv = {}): Config
               to: path.resolve('./build/public/static/images'),
             },
             {
+              from: path.resolve('./node_modules/@fontsource-variable/nunito/wght.css'),
+              to: path.resolve('./build/public/static/fonts/nunito/index.css'),
+            },
+            {
+              from: '*-wght-normal.woff2',
+              context: path.resolve('./node_modules/@fontsource-variable/nunito/files'),
+              to: path.resolve('./build/public/static/fonts/nunito/files'),
+            },
+            {
+              from: path.resolve('./node_modules/@fontsource-variable/nunito/LICENSE'),
+              to: path.resolve('./build/public/static/fonts/nunito/LICENSE'),
+            },
+            {
               from: path.resolve('./node_modules/leaflet/dist/leaflet.css'),
               to: path.resolve('./build/public/static/leaflet.css'),
             },

@@ -10,6 +10,7 @@ import {Translations} from "../../types";
 import createInitialState from "../../redux/createInitialState";
 import {AppState, createStore} from "../../redux/store";
 import toScriptJson from "../../utils/toScriptJson";
+import {brandFontPath} from "../../utils/brand-theme";
 import SsrIcons from "../ssr-icons";
 
 interface SsrPageProps {
@@ -46,7 +47,7 @@ const SsrPage: FC<SsrPageProps> = ({ headers, initialMode, initialState = {}, lo
       <title>{title}</title>
       <link
         rel="stylesheet"
-        href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&display=swap"
+        href={`${publicUrl}${brandFontPath}`}
       />
       <link rel="stylesheet" href={`${publicUrl}static/leaflet.css`}/>
       <script async src="https://www.googletagmanager.com/gtag/js?id=G-2X3EB64WTX"/>
