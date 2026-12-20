@@ -19,4 +19,14 @@ describe('<LocationListItem />', () => {
 
     expect(screen.getByRole('link')).toHaveTextContent(/^Red CrossNorth Branch$/);
   });
+
+  it('counts the needs, and those still urgent', () => {
+    const need = { id: 'n1', name: 'Bread', originalName: 'Bread', locationId: 'l1' };
+    renderWithProviders(
+      <LocationListItem location={location} needs={[need, { ...need, id: 'n2', urgentUntil: Date.now() + 60000 }]} />,
+      { state },
+    );
+
+    expect(screen.getByRole('link')).toHaveTextContent(/page\.locations\.needs\.countpage\.locations\.urgent\.count$/);
+  });
 });

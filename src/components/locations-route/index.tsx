@@ -1,9 +1,12 @@
 import React, {FC, useState} from 'react';
 import {LatLngExpression} from "leaflet";
-import {Alert, Box, CircularProgress, Link, List, MenuItem, TextField, Typography} from "@mui/material";
+import {Alert, Box, Chip, CircularProgress, Link, List, Typography} from "@mui/material";
 import {Link as RLink} from "react-router-dom";
 import {FormattedMessage, useIntl} from "react-intl";
-import {getDistanceInKm, hasGeoLocation, sortByDistance, sortByOrganisationNames} from "../../utils";
+import NearMeIcon from "@mui/icons-material/NearMe";
+import {getDistanceInKm, hasGeoLocation, matchesSearch, sortByDistance, sortByOrganisationNames} from "../../utils";
+import {isUrgent} from "../../utils/urgency";
+import SearchField from "../search-field";
 import {FillMapBlock} from "../map-block";
 import LocationListItem from "../location-list-item";
 import useLocations from "../../hooks/useLocations";
@@ -23,6 +26,8 @@ const LocationsRoute: FC = () => {
   const organisations = useOrganisations();
   const [highlightedId, setHighlightedId] = useState<string>();
   const [chosenOrder, setChosenOrder] = useState<SortOrder>();
+  const [term, setTerm] = useState('');
+  const [urgentOnly, setUrgentOnly] = useState(false);
   const { position, isUnavailable, request } = useGeoPosition();
   const intl = useIntl();
 
@@ -30,7 +35,15 @@ const LocationsRoute: FC = () => {
     return <CircularProgress />;
   }
 
-  const locationsWithGeo = locations.filter(hasGeoLocation);
+  const needsOf = (locationId: string) => needs.filter((need) => need.locationId === locationId);
+  const visible = locations
+    .filter((location) => !urgentOnly || needsOf(location.id).some(isUrgent))
+    .filter((location) => [
+      location.name,
+      location.location?.text,
+      organisations.find(({ id }) => id === location.organisationId)?.name,
+    ].some((text = '') => matchesSearch(text, term)));
+  const locationsWithGeo = visible.filter(hasGeoLocation);
 
   // distance needs a position, and is the default once there is one
   const order: SortOrder = position ? chosenOrder ?? 'distance' : 'name';
@@ -51,38 +64,59 @@ const LocationsRoute: FC = () => {
         minHeight: 480,
       }}
     >
-      <Box sx={{ flex: { xs: 1, md: '0 0 400px' }, minHeight: 0, overflowY: 'auto' }}>
-        <Typography variant="h4" component="h1" sx={{ m: 2 }}>
-          <FormattedMessage id="page.locations" />
-        </Typography>
-        <TextField
-          select
-          size="small"
-          label={intl.formatMessage({ id: 'input.locations.sort.label' })}
-          value={order}
-          onChange={(e) => e.target.value === 'distance' ? sortByNearest() : setChosenOrder('name')}
-          sx={{ mx: 2, minWidth: 160 }}
-        >
-          <MenuItem value="distance">
-            <FormattedMessage id="input.locations.sort.distance" />
-          </MenuItem>
-          <MenuItem value="name">
-            <FormattedMessage id="input.locations.sort.name" />
-          </MenuItem>
-        </TextField>
+      <Box sx={{ flex: { xs: 1, md: '0 0 440px' }, minHeight: 0, overflowY: 'auto', bgcolor: 'background.paper' }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, p: 2.5 }}>
+          <Typography variant="h4" component="h1">
+            <FormattedMessage id="page.locations" />
+          </Typography>
+          <SearchField
+            label={intl.formatMessage({ id: 'input.locations.search.label' })}
+            placeholder={intl.formatMessage({ id: 'input.locations.search.placeholder' })}
+            value={term}
+            onChange={setTerm}
+          />
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+            <Box role="group" aria-label={intl.formatMessage({ id: 'input.locations.sort.label' })} sx={{ display: 'contents' }}>
+              <Chip
+                icon={<NearMeIcon />}
+                label={intl.formatMessage({ id: 'input.locations.sort.distance' })}
+                color={order === 'distance' ? 'primary' : 'default'}
+                aria-pressed={order === 'distance'}
+                onClick={sortByNearest}
+              />
+              <Chip
+                label={intl.formatMessage({ id: 'input.locations.sort.name' })}
+                color={order === 'name' ? 'primary' : 'default'}
+                aria-pressed={order === 'name'}
+                onClick={() => setChosenOrder('name')}
+              />
+            </Box>
+            <Chip
+              label={intl.formatMessage({ id: 'input.locations.filter.urgent' })}
+              color={urgentOnly ? 'primary' : 'default'}
+              aria-pressed={urgentOnly}
+              onClick={() => setUrgentOnly(!urgentOnly)}
+            />
+          </Box>
+        </Box>
         {isUnavailable && !position && (
           <Alert severity="info" sx={{ mx: 2, mt: 2 }}>
             <FormattedMessage id="page.locations.position.unavailable" />
           </Alert>
         )}
-        <List>
-          {[...locations].sort(position && order === 'distance' ? sortByDistance(position, byName) : byName).map((loc) => (
+        {!visible.length && (
+          <Typography color="text.secondary" sx={{ px: 2.5 }}>
+            <FormattedMessage id="page.locations.search.empty" />
+          </Typography>
+        )}
+        <List disablePadding>
+          {[...visible].sort(position && order === 'distance' ? sortByDistance(position, byName) : byName).map((loc) => (
             <LocationListItem
               key={`location-list-item-${loc.id}`}
               location={loc}
               organisationFirst
               distanceInKm={position && loc.location && getDistanceInKm(position, loc.location)}
-              needs={needs.filter((n) => n.locationId === loc.id)}
+              needs={needsOf(loc.id)}
               onHighlight={(highlighted) => setHighlightedId(highlighted ? loc.id : undefined)}
             />
           ))}

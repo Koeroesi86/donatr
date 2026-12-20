@@ -31,6 +31,7 @@ const grantPosition = (latitude: number, longitude: number) =>
 const denyPosition = () => getCurrentPosition.mockImplementation((_, failure) => failure({ code: 1 }));
 
 const names = () => screen.getAllByRole('link').map((item) => item.textContent);
+const chip = (id: string) => screen.getByRole('button', { name: id });
 
 const organisations: Organisation[] = [{ id: 'o1', name: 'Zebra Aid' }, { id: 'o2', name: 'Acorn Help' }];
 const locations: Location[] = [
@@ -86,7 +87,7 @@ describe('<LocationsRoute />', () => {
       expect.stringMatching(/^Zebra AidAlpha Street236 km$/),
       'Acorn HelpBravo Street',
     ]);
-    expect(screen.getByRole('combobox')).toHaveTextContent('input.locations.sort.distance');
+    expect(chip('input.locations.sort.distance')).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('can be switched back to sorting by name', async () => {
@@ -95,8 +96,7 @@ describe('<LocationsRoute />', () => {
     renderWithProviders(<LocationsRoute />);
     await screen.findByText('Alpha Street');
 
-    await user.click(screen.getByRole('combobox'));
-    await user.click(screen.getByRole('option', { name: 'input.locations.sort.name' }));
+    await user.click(chip('input.locations.sort.name'));
 
     expect(names()[0]).toMatch(/^Acorn HelpBravo Street/);
     expect(names()[2]).toMatch(/^Zebra AidAlpha Street/);
@@ -119,8 +119,7 @@ describe('<LocationsRoute />', () => {
     await screen.findByText('Alpha Street');
     grantPosition(47, 19);
 
-    await user.click(screen.getByRole('combobox'));
-    await user.click(screen.getByRole('option', { name: 'input.locations.sort.distance' }));
+    await user.click(chip('input.locations.sort.distance'));
 
     expect(names()[0]).toMatch(/^Zebra AidAlpha Street/);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
@@ -146,5 +145,41 @@ describe('<LocationsRoute />', () => {
 
     expect(names()[0]).toBe('Acorn HelpBravo Street');
     expect(screen.getByRole('alert')).toBeInTheDocument();
+  });
+
+  it('narrows the list by organisation, location or address', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<LocationsRoute />);
+    await screen.findByText('Alpha Street');
+    const search = screen.getByRole('searchbox', { name: 'input.locations.search.label' });
+
+    await user.type(search, 'vienna');
+    expect(names()).toEqual(['Acorn HelpDelta Street']);
+
+    await user.clear(search);
+    await user.type(search, 'zebra');
+    expect(names()).toEqual(['Zebra AidAlpha Street']);
+
+    await user.clear(search);
+    await user.type(search, 'bravo');
+    expect(names()).toEqual(['Acorn HelpBravo Street']);
+
+    await user.type(search, 'x');
+    expect(screen.getByText('page.locations.search.empty')).toBeInTheDocument();
+  });
+
+  it('can show only the locations with an urgent need', async () => {
+    const user = userEvent.setup();
+    mockApis.needs.all.mockResolvedValue([
+      { id: 'n1', name: 'Bread', locationId: 'l1', urgentUntil: Date.now() + 60000 },
+      { id: 'n2', name: 'Soap', locationId: 'l2' },
+    ]);
+    renderWithProviders(<LocationsRoute />);
+    await screen.findByText('Alpha Street');
+
+    await user.click(chip('input.locations.filter.urgent'));
+
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+    expect(screen.getByRole('link')).toHaveTextContent('Alpha Street');
   });
 });

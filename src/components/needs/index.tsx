@@ -1,12 +1,10 @@
 import React, {FC, useEffect, useMemo, useRef, useState} from "react";
 import debounce from "lodash.debounce";
-import {Box, IconButton, InputBase, Link, Paper, Typography} from "@mui/material";
+import {Box, Link, Typography} from "@mui/material";
 import {alpha} from "@mui/material/styles";
 import {Link as RLink, useSearchParams} from "react-router-dom";
 import {FormattedMessage, useIntl} from "react-intl";
 import {LatLngExpression} from "leaflet";
-import ClearIcon from '@mui/icons-material/Clear';
-import SearchIcon from '@mui/icons-material/Search';
 import {NeedResource} from "../../types";
 import {hasGeoLocation, sortByNames} from "../../utils";
 import {brandColors} from "../../utils/brand-theme";
@@ -14,6 +12,7 @@ import {isUrgent} from "../../utils/urgency";
 import placeName from "../../utils/place-name";
 import {NeedCategory, needCategories} from "../../utils/need-categories";
 import NeedCard from "../need-card";
+import SearchField from "../search-field";
 import NeedsCategoryFilter from "../needs-category-filter";
 import {SizedMapBlock} from "../map-block";
 import useApiClient from "../../hooks/useApiClient";
@@ -94,24 +93,7 @@ const Needs: FC = () => {
       <Typography variant="h1" sx={{ fontSize: { xs: '2rem', md: '2.5rem' } }}>
         <FormattedMessage id="page.needs.heading" />
       </Typography>
-      <Paper
-        variant="outlined"
-        sx={{ display: 'flex', alignItems: 'center', gap: 1, borderRadius: 999, borderWidth: 2, p: 0.5, pl: 2 }}
-      >
-        <SearchIcon color="action" />
-        <InputBase
-          type="search"
-          value={term}
-          onChange={(e) => setTerm(e.target.value)}
-          placeholder={intl.formatMessage({ id: 'input.needs.search.label' })}
-          slotProps={{ input: { 'aria-label': intl.formatMessage({ id: 'input.needs.search.label' }) } }}
-          // the clear button below replaces the browser's own
-          sx={{ flexGrow: 1, minWidth: 0, minHeight: 44, '& input::-webkit-search-cancel-button': { display: 'none' } }}
-        />
-        <IconButton aria-label={intl.formatMessage({ id: 'input.needs.search.clear' })} onClick={() => setTerm('')}>
-          <ClearIcon />
-        </IconButton>
-      </Paper>
+      <SearchField label={intl.formatMessage({ id: 'input.needs.search.label' })} value={term} onChange={setTerm} />
       <Box sx={{
         display: 'grid',
         gap: 4,
