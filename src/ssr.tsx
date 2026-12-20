@@ -124,7 +124,11 @@ const worker: Worker = async (event, callback): Promise<void> => {
       if (event.pathFragments.length === 2) {
         const organisation = await apiClient.one<'organisations'>('organisations', event.pathFragments[1]);
         if (organisation) {
-          const locations = await apiClient.all<'locations'>('locations', { organisationId: organisation.id });
+          const [locations, needs] = await Promise.all([
+            apiClient.all<'locations'>('locations', { organisationId: organisation.id }),
+            apiClient.all<'needs'>('needs'),
+          ]);
+          const locationIds = new Set(locations.map((location) => location.id));
           callback({
             statusCode: 200,
             headers: {
@@ -138,6 +142,8 @@ const worker: Worker = async (event, callback): Promise<void> => {
                 title={pageTitle}
                 organisation={organisation}
                 locations={locations}
+                needs={needs.filter((need) => locationIds.has(need.locationId))}
+                initialMode={ensureMode(cookies.mode)}
                 translationMessages={translation.translations}
               />
             ),
@@ -189,6 +195,7 @@ const worker: Worker = async (event, callback): Promise<void> => {
                 organisation={organisation}
                 location={location}
                 needs={needs}
+                initialMode={ensureMode(cookies.mode)}
                 translationMessages={translation.translations}
               />
             ),

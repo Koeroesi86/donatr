@@ -11,11 +11,12 @@ const useLocations = (filter?: LocationsFilters) => {
   const locations = useAppSelector(getLocations());
   const dispatch = useAppDispatch();
 
+  // the store can hold only the records of the server-rendered page, so it is always refreshed
   useEffect(() => {
-    if (locations.length === 0) {
-      api.all().then((l) => dispatch(locationsReducer.actions.setLocations(l))).catch(console.error);
-    }
-  }, [api, dispatch, locations.length]);
+    api.all()
+      .then((l) => dispatch(locationsReducer.actions.setLocations(l)))
+      .catch(console.error);
+  }, [api, dispatch]);
 
   return locations
     .filter(l => filter && filter.organisationId ? l.organisationId === filter.organisationId : true)

@@ -1,4 +1,5 @@
 import React, {FC} from "react";
+import toScriptJson from "../../utils/toScriptJson";
 
 interface SsrMetaProps {
   publicUrl: string;
@@ -31,8 +32,7 @@ const SsrMeta: FC<SsrMetaProps> = ({ description, locale, path, publicUrl, struc
       {structuredData && (
         <script
           type="application/ld+json"
-          // the data is user content, so it must not be able to close the script tag
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }}
+          dangerouslySetInnerHTML={{ __html: toScriptJson(structuredData) }}
         />
       )}
     </>

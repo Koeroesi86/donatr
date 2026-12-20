@@ -4,13 +4,13 @@ import {BrowserRouter} from "react-router-dom";
 import App from './components/app';
 import {getCookie} from "./utils/cookies";
 import {Translations} from "./types";
-import {AppState, store} from "./redux";
+import {AppState, createStore} from "./redux";
 import {Provider} from "react-redux";
 
 declare global {
   interface Window {
     initialTranslations: Translations;
-    initialState: AppState;
+    initialState?: Partial<AppState>;
   }
 }
 
@@ -24,7 +24,7 @@ if (typeof window !== 'undefined') {
   const initialMode = getCookie('mode');
   createRoot(document.getElementById('root') ?? document.body).render(
     <BrowserRouter>
-      <Provider store={store}>
+      <Provider store={createStore(window.initialState)}>
         <App
           initialLocale={getCookie('language') || navigator.language}
           initialTranslations={window.initialTranslations}

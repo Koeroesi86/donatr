@@ -16,9 +16,7 @@ const reducer = {
 export const createStore = (preloadedState?: Partial<StateFromReducersMapObject<typeof reducer>>) =>
   configureStore({ reducer, preloadedState });
 
-const store = createStore();
+type AppStore = ReturnType<typeof createStore>;
 
-export type AppState = ReturnType<typeof store.getState>;
-export type AppDispatch = typeof store.dispatch;
-
-export default store;
+export type AppState = ReturnType<AppStore['getState']>;
+export type AppDispatch = AppStore['dispatch'];

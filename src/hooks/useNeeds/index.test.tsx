@@ -26,10 +26,12 @@ describe('useNeeds', () => {
     await waitFor(() => expect(result.current).toHaveLength(3));
   });
 
-  it('does not fetch when the store already has needs', () => {
-    renderHookWithStore(() => useNeeds(), state);
+  it('returns the stored needs at once and then refreshes them', async () => {
+    mockApi.all.mockResolvedValue(needs);
+    const { result } = renderHookWithStore(() => useNeeds(), state);
 
-    expect(mockApi.all).not.toHaveBeenCalled();
+    expect(result.current).toEqual(expect.arrayContaining(needs));
+    await waitFor(() => expect(result.current).toHaveLength(needs.length));
   });
 
   it('sorts by name', () => {

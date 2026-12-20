@@ -15,4 +15,4 @@ export const actions = {
   needs: needsReducer.actions,
 };
 
-export {default as store, AppDispatch, AppState} from './store';
+export {createStore, AppDispatch, AppState} from './store';

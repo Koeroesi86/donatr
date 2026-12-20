@@ -11,13 +11,12 @@ const useNeeds = (filter?: NeedsFilters) => {
   const needs = useAppSelector(getNeeds());
   const dispatch = useAppDispatch();
 
+  // the store can hold only the records of the server-rendered page, so it is always refreshed
   useEffect(() => {
-    if (needs.length === 0) {
-      api.all()
-        .then((n) => dispatch(needsReducer.actions.setNeeds(n)))
-        .catch(console.error);
-    }
-  }, [api, dispatch, needs.length]);
+    api.all()
+      .then((n) => dispatch(needsReducer.actions.setNeeds(n)))
+      .catch(console.error);
+  }, [api, dispatch]);
 
   return needs
     .filter(n => filter && filter.search ? n.name.includes(filter.search) : true)

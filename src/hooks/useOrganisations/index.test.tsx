@@ -24,9 +24,11 @@ describe('useOrganisations', () => {
     await waitFor(() => expect(result.current.map((o) => o.name)).toEqual(['Alpha', 'Zeta']));
   });
 
-  it('does not fetch when the store already has organisations', () => {
-    renderHookWithStore(() => useOrganisations(), { organisations: { o1: organisations[1] } });
+  it('returns the stored organisations at once and then refreshes them', async () => {
+    mockApi.all.mockResolvedValue(organisations);
+    const { result } = renderHookWithStore(() => useOrganisations(), { organisations: { o1: organisations[1] } });
 
-    expect(mockApi.all).not.toHaveBeenCalled();
+    expect(result.current).toEqual([organisations[1]]);
+    await waitFor(() => expect(result.current).toHaveLength(organisations.length));
   });
 });
