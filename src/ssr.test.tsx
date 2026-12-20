@@ -207,6 +207,20 @@ describe('ssr', () => {
     });
   });
 
+  describe('inline script', () => {
+    it('does not let a translation close the script tag', async () => {
+      const text = '</script><script>alert(1)</script>';
+      mockApi.all.mockResolvedValue([{ id: 'en', translations: { 'site.name': 'Help', 'page.home': text } }]);
+
+      const { body = '' } = await call('/');
+      const scripts = Array.from(new DOMParser().parseFromString(body, 'text/html').scripts);
+      const inline = scripts.find((s) => s.textContent?.includes('window.initialTranslations'))?.textContent ?? '';
+
+      expect(scripts.map((s) => s.textContent)).not.toContain('alert(1)');
+      expect(JSON.parse(inline.split('window.initialTranslations = ')[1])['page.home']).toBe(text);
+    });
+  });
+
   describe('failures', () => {
     it('answers 400 with an empty page when the translations cannot be loaded', async () => {
       mockApi.all.mockRejectedValue(new Error('api down'));

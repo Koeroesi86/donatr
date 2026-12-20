@@ -9,6 +9,7 @@ import {configureStore} from "@reduxjs/toolkit";
 import App from "../app";
 import {Translations} from "../../types";
 import createInitialState from "../../redux/createInitialState";
+import toScriptJson from "../../utils/toScriptJson";
 
 interface SsrPageProps {
   publicUrl: string;
@@ -70,7 +71,7 @@ const SsrPage: FC<SsrPageProps> = ({ headers, initialMode, locale, path, publicU
               gtag('js', new Date());
               gtag('config', 'G-2X3EB64WTX');
               
-              window.initialTranslations = ${JSON.stringify(translationMessages)}
+              window.initialTranslations = ${toScriptJson(translationMessages)}
             `
       }}/>
       <script defer src={`${publicUrl}static/bundle.js`}/>
