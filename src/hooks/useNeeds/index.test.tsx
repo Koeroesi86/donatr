@@ -40,10 +40,10 @@ describe('useNeeds', () => {
     expect(result.current.map((n) => n.id)).toEqual(['n2', 'n3', 'n1']);
   });
 
-  it('filters by search term', () => {
+  it('filters by search term regardless of letter case', () => {
     const { result } = renderHookWithStore(() => useNeeds({ search: 'Bread' }), state);
 
-    expect(result.current.map((n) => n.id)).toEqual(['n3']);
+    expect(result.current.map((n) => n.id)).toEqual(['n3', 'n1']);
   });
 
   it('filters by location', () => {
