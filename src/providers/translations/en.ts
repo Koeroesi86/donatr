@@ -35,6 +35,7 @@ const en: Translations = {
   'input.organisations.search.clear': 'Clear search',
   'edit.translations.title': 'Translations',
   'edit.translations.new.title': 'Create translation',
+  'input.new.translation.submit': 'Create',
   'page.edit.organisations.title': 'Organisations',
   'page.edit.locations.title': 'Locations',
   'page.edit.translations.title': 'Translations',
