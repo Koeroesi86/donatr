@@ -1,14 +1,13 @@
 import React, {FC} from "react";
 import {Link as RLink} from "react-router-dom";
 import {Box, Chip, ListItemButton, Typography} from "@mui/material";
-import {alpha} from "@mui/material/styles";
 import {FormattedMessage, FormattedNumber} from "react-intl";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
 import NotListedLocationIcon from '@mui/icons-material/NotListedLocation';
 import {LocationResource, Need} from "../../types";
 import {useAppSelector} from "../../redux";
 import {getOrganisation} from "../../redux/selectors";
-import {brandColors} from "../../utils/brand-theme";
+import {urgentSx} from "../../utils/brand-theme";
 import {isUrgent} from "../../utils/urgency";
 import IconTile from "../icon-tile";
 
@@ -58,8 +57,7 @@ const LocationListItem: FC<LocationListItemProps> = ({ location, needs, organisa
                 label={<FormattedMessage id="page.locations.urgent.count" values={{ count: urgentCount }} />}
                 sx={{
                   fontWeight: 700,
-                  bgcolor: alpha(brandColors.coral, 0.16),
-                  color: (theme) => theme.palette.mode === 'dark' ? brandColors.coral : brandColors.coralText,
+                  ...urgentSx,
                 }}
               />
             )}
