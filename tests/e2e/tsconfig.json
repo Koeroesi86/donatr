@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.node.json",
+  "compilerOptions": {
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "lib": ["es2023", "dom"]
+  },
+  "include": ["./*.ts", "./*.mts", "../../playwright.config.mts"]
+}

@@ -4,7 +4,8 @@ React (SSR) + MUI front end and a JSON API, both run as workers by `@koeroesi86/
 
 ## Commands
 
-- `npm test` runs lint, type check and Jest. Single suite: `npm run jest -- <path part>`.
+- `npm test` runs lint, type check, unit and integration tests. Single suite: `npm run jest -- <path part>`.
+- `npm run test:e2e` runs Playwright against `./build`, so run `npm run bundle` first. First time: `npx playwright install chromium`.
 - `npm start` serves http://localhost:3000 from `./build`, with data in `./.data`.
 - `npm run db:schema` regenerates `src/providers/sqlite/schema.generated.ts` after adding a migration.
 - Node comes from `.nvmrc`. A SessionStart hook puts it on `PATH`, so don't source `nvm.sh` in each command.
@@ -14,6 +15,7 @@ React (SSR) + MUI front end and a JSON API, both run as workers by `@koeroesi86/
 - `api.ts`, `api-routes/`: REST API under `/api`. Route and access helpers are in `api-routes/routes.ts`.
 - `ssr.tsx`, `ssr-routes/`, `components/ssr-*`: server rendering. `client.tsx`, `serviceWorker.tsx`: browser.
 - `utils/routes.tsx`: client routes. `utils/router.ts`: the router behind API and SSR.
+- Tests: unit tests next to the source in `src/`. `tests/integration/` (Jest, node): workers against a real database. `tests/e2e/` (Playwright): the built app in a browser, data in `tests/e2e/seed.mts`.
 - `components/<kebab-name>/index.tsx` with `index.test.tsx` next to it. `hooks/`, `redux/`: data fetching and state.
 - `providers/sqlite/`: storage, `migrations/`, and row schemas in `records.ts`.
 - `types/index.ts`: shared types. `test/renderWithProviders.tsx`: component test setup, messages render as their ids.

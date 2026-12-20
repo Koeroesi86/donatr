@@ -1,4 +1,4 @@
-import {Translations} from "../../types";
+import type {Translations} from "../../types";
 
 const en: Translations = {
   'site.tagline': 'Give what is needed, where it is needed.',

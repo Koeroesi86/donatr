@@ -1,15 +1,15 @@
 /**
  * @jest-environment node
  */
-import fs from "node:fs";
 import path from "node:path";
 import {Readable} from "node:stream";
-import {Access, RequestEvent, ResponseEvent} from "./types";
-import {createTempDir, removeDir} from "./test/createTempDir";
-import SqliteProvider from "./providers/sqlite";
+import {Access, RequestEvent, ResponseEvent} from "../../src/types";
+import {createTempDir, removeDir} from "../../src/test/createTempDir";
+import SqliteProvider from "../../src/providers/sqlite";
+import {writeSeed} from "./support/seed";
 
-jest.mock('./utils/createKeepAliveCallback', () => () => jest.fn());
-jest.mock('./utils/createScheduleGC', () => () => jest.fn());
+jest.mock('../../src/utils/createKeepAliveCallback', () => () => jest.fn());
+jest.mock('../../src/utils/createScheduleGC', () => () => jest.fn());
 
 const fullAccess: Access = { id: 'a-full', code: 'full-code', all: true, translations: true };
 const orgAccess: Access = { id: 'a-org', code: 'org-code', organisationIds: ['org-1'], translations: false };
@@ -72,15 +72,11 @@ describe('api', () => {
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
     jest.spyOn(console, 'log').mockImplementation(() => undefined);
     dir = createTempDir();
-    Object.entries(seedData).forEach(([kind, items]) => {
-      fs.mkdirSync(path.join(dir, kind), { recursive: true });
-      Object.entries(items).forEach(([id, item]) =>
-        fs.writeFileSync(path.join(dir, kind, `${id}.json`), JSON.stringify(item)));
-    });
+    writeSeed(dir, seedData);
     process.env.DATA_BASE_PATH = dir;
 
-    const { default: worker } = await import('./api');
-    const token = await import('./utils/token');
+    const { default: worker } = await import('../../src/api');
+    const token = await import('../../src/utils/token');
     tokenFor = token.serialize;
     call = (httpMethod, url, { body, token: accessToken, query = {}, headers = {} } = {}) =>
       new Promise((resolve) => {
@@ -470,7 +466,7 @@ describe('api', () => {
   describe('resolving access', () => {
     it('exchanges a valid code for the access and a token carrying it', async () => {
       const response = await call('GET', '/api/resolve-access/org-code');
-      const { deserialize } = await import('./utils/token');
+      const { deserialize } = await import('../../src/utils/token');
 
       expect(response.statusCode).toBe(200);
       expect(response.json).toEqual(orgAccess);

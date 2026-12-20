@@ -8,6 +8,12 @@ module.exports = tseslint.config(
   { ignores: ['build/', '.cache/', 'node_modules/'] },
   js.configs.recommended,
   tseslint.configs.recommended,
+  {
+    // the web server loads its configuration with require
+    files: ['tests/e2e/server.config.js'],
+    languageOptions: { sourceType: 'commonjs', globals: globals.node },
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
   { ...react.configs.flat.recommended, files: ['src/**/*.{ts,tsx}'] },
   {
     files: ['src/**/*.{ts,tsx}'],
