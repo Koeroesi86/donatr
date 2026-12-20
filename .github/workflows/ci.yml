@@ -19,7 +19,19 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm run test:unit
+      - run: npm run test:unit -- --coverage --coverageReporters=text --coverageReporters=lcov --coverageDirectory=.cache/coverage/unit | tee coverage-unit.txt
+        shell: bash
+      - name: Coverage summary
+        if: always()
+        run: |
+          { echo '### Unit test coverage'; echo '```'; grep -E '^(File|All files)' coverage-unit.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: coverage-unit
+          path: .cache/coverage/unit
+          include-hidden-files: true
+          if-no-files-found: ignore
 
   integration:
     name: Integration tests
