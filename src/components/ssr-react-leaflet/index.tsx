@@ -24,3 +24,6 @@ export const DomUtil = {
 export const geocoders = {
   Nominatim: class {}
 };
+export const Icon = {
+  Default: class {},
+};

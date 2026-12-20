@@ -11,9 +11,10 @@ interface LocationListItemProps {
   location: LocationResource;
   needs: Need[];
   organisationFirst?: boolean;
+  onHighlight?: (highlighted: boolean) => void;
 }
 
-const LocationListItem: FC<LocationListItemProps> = ({ location, needs, organisationFirst = false }) => {
+const LocationListItem: FC<LocationListItemProps> = ({ location, needs, organisationFirst = false, onHighlight }) => {
   const organisation = useAppSelector(getOrganisation(location.organisationId));
 
   if (!organisation) {
@@ -27,7 +28,14 @@ const LocationListItem: FC<LocationListItemProps> = ({ location, needs, organisa
     : [location.name, organisation.name];
 
   return (
-    <ListItemButton component={RLink} to={`/locations/${location.id}`}>
+    <ListItemButton
+      component={RLink}
+      to={`/locations/${location.id}`}
+      onMouseEnter={() => onHighlight?.(true)}
+      onMouseLeave={() => onHighlight?.(false)}
+      onFocus={() => onHighlight?.(true)}
+      onBlur={() => onHighlight?.(false)}
+    >
       <ListItemIcon>
         {needs.length ? (
           <Badge badgeContent={needs.length} color="primary">
