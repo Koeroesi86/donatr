@@ -12,8 +12,12 @@ const shared = {
 
 module.exports = {
   collectCoverageFrom: [
-    "src/**/*.{js,jsx,ts,tsx}"
+    "src/**/*.{js,jsx,ts,tsx}",
+    "!src/**/*.d.ts",
+    "!src/**/*.test.{ts,tsx}",
+    "!src/test/**"
   ],
+  coverageDirectory: "<rootDir>/.cache/coverage",
   projects: [
     {
       ...shared,

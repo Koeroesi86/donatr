@@ -3,9 +3,9 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import SqliteProvider from ".";
-import {createTempDir, removeDir} from "../../test/createTempDir";
-import {en} from "../translations";
+import SqliteProvider from "../../../../src/providers/sqlite";
+import {createTempDir, removeDir} from "../../../../src/test/createTempDir";
+import {en} from "../../../../src/providers/translations";
 
 describe('SqliteProvider', () => {
   let dir: string;

@@ -37,6 +37,8 @@ describe('<Needs />', () => {
     mockOrganisationsApi.all.mockReset().mockResolvedValue([{ id: 'o1', name: 'Red Cross' }]);
   });
 
+  afterEach(() => jest.useRealTimers());
+
   it('lists the needs sorted by name, each linking to the place asking for it', async () => {
     renderNeeds();
 
@@ -108,7 +110,8 @@ describe('<Needs />', () => {
   });
 
   it('searches as the visitor types', async () => {
-    const user = userEvent.setup();
+    jest.useFakeTimers();
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     mockNeedsApi.all.mockImplementation(async ({ search }: { search: string }) => search ? [bread] : [blankets, bread]);
     renderNeeds();
     await screen.findByText('Blankets');
@@ -137,7 +140,8 @@ describe('<Needs />', () => {
   });
 
   it('clears the search', async () => {
-    const user = userEvent.setup();
+    jest.useFakeTimers();
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     renderNeeds('/needs?s=flour');
     await screen.findByText('Blankets');
 

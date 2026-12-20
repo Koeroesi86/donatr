@@ -1,11 +1,11 @@
 /**
  * @jest-environment node
  */
-import JsonProvider from "./json";
-import SqliteProvider from "./sqlite";
-import * as translations from "./translations";
-import {Provider} from "../types";
-import {createTempDir, removeDir} from "../test/createTempDir";
+import JsonProvider from "../../../src/providers/json";
+import SqliteProvider from "../../../src/providers/sqlite";
+import * as translations from "../../../src/providers/translations";
+import {Provider} from "../../../src/types";
+import {createTempDir, removeDir} from "../../../src/test/createTempDir";
 
 describe.each([
   ['JsonProvider', (dir: string): Provider => new JsonProvider({ basePath: dir })],

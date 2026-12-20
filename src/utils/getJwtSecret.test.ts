@@ -1,27 +1,32 @@
 import fs from "node:fs";
-import path from "node:path";
 import getJwtSecret from "./getJwtSecret";
-import {createTempDir, removeDir} from "../test/createTempDir";
 
 describe('getJwtSecret', () => {
   const originalEnv = { ...process.env };
   const strongSecret = 'a'.repeat(32);
   let warn: jest.SpyInstance;
-  let dir: string;
+  const envFile = '/srv/donatr/.env';
+  const readFileSync = fs.readFileSync;
+  let envContent: string | undefined;
 
-  const writeEnvFile = (secret: string) => fs.writeFileSync(path.join(dir, '.env'), `JWT_SECRET=${secret}\n`);
+  // the .env file sits next to the data folder
+  const writeEnvFile = (secret: string) => {
+    envContent = `JWT_SECRET=${secret}\n`;
+  };
 
   beforeEach(() => {
     delete process.env.JWT_SECRET;
-    dir = createTempDir();
-    process.env.DATA_BASE_PATH = path.join(dir, 'data');
+    process.env.DATA_BASE_PATH = '/srv/donatr/data';
+    envContent = undefined;
+    // only the .env file is faked, jest reads sources through the same function
+    jest.spyOn(fs, 'existsSync').mockImplementation((file) => file === envFile && envContent !== undefined);
+    jest.spyOn(fs, 'readFileSync').mockImplementation((...args) => args[0] === envFile ? envContent ?? '' : readFileSync(...args));
     warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
   });
 
   afterEach(() => {
     process.env = { ...originalEnv };
     jest.restoreAllMocks();
-    removeDir(dir);
   });
 
   it('returns the configured secret', () => {

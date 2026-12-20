@@ -3,9 +3,9 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import JsonResource from "./index";
-import {watchers} from "../../test/mocks/chokidar";
-import {createTempDir, removeDir} from "../../test/createTempDir";
+import JsonResource from "../../../../src/providers/jsonResource";
+import {watchers} from "../../../../src/test/mocks/chokidar";
+import {createTempDir, removeDir} from "../../../../src/test/createTempDir";
 
 interface Item {
   id: string;

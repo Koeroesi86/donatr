@@ -3,9 +3,9 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import generateSchema from "./generate-schema";
+import generateSchema from "../../../../src/providers/sqlite/generate-schema";
 
-const file = path.resolve(__dirname, './schema.generated.ts');
+const file = path.resolve(__dirname, '../../../../src/providers/sqlite/schema.generated.ts');
 
 describe('database schema', () => {
   it('is up to date with the migrations, run `npm run db:schema` if not', async () => {
