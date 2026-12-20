@@ -22,10 +22,13 @@ interface RouteLinkProps {
 const RouteLink: FC<PropsWithChildren<RouteLinkProps>> = ({ children, onClick, to, translation }) => {
   const intl = useIntl();
   const resolved = useResolvedPath(to);
-  const match = useMatch({ path: resolved.pathname, end: true });
+  // the home page would otherwise be marked everywhere
+  const match = useMatch({ path: resolved.pathname, end: to === '/' });
 
   return (
-    <ListItemButton component={Link} to={to} selected={!!match} sx={{ pr: 4 }} onClick={onClick}>
+    <ListItemButton component={Link} to={to} selected={!!match} aria-current={match ? 'page' : undefined}
+      sx={{ mx: 1, pr: 4, borderRadius: 999, '& .MuiListItemText-primary': { fontWeight: 700 }, '&.Mui-selected, &.Mui-selected .MuiListItemIcon-root': { color: 'primary.main' } }}
+      onClick={onClick}>
       <ListItemIcon>
         {children}
       </ListItemIcon>
@@ -41,6 +44,7 @@ interface SidebarContentsProps {
 
 const SidebarContents: FC<SidebarContentsProps> = ({ onClose, toggleThemeMode }) => {
   const theme = useTheme();
+  const intl = useIntl();
   return (
     <Box>
       <Box
@@ -52,13 +56,20 @@ const SidebarContents: FC<SidebarContentsProps> = ({ onClose, toggleThemeMode })
           justifyContent: 'space-between',
         }}
       >
+        <Box
+          component="img"
+          src={`/static/images/logo/${theme.palette.mode === 'dark' ? 'logo-dark' : 'logo'}.svg`}
+          alt="donatr"
+          sx={{ height: 32, ml: 1, mr: 'auto' }}
+        />
         <IconButton
           onClick={toggleThemeMode}
           color="inherit"
+          aria-label={intl.formatMessage({ id: 'theme.toggle' })}
         >
           {theme.palette.mode === 'dark' ? <Brightness7Icon /> : <Brightness4Icon />}
         </IconButton>
-        <IconButton onClick={onClose}>
+        <IconButton onClick={onClose} aria-label={intl.formatMessage({ id: 'input.close' })}>
           {theme.direction === 'ltr' ? <ChevronLeftIcon /> : <ChevronRightIcon />}
         </IconButton>
       </Box>

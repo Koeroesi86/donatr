@@ -11,4 +11,10 @@ describe('<SiteFooter />', () => {
     expect(screen.getByRole('link', { name: 'page.style-guide' })).toHaveAttribute('href', '/style-guide');
     expect(screen.getByRole('link', { name: 'Github' })).toHaveAttribute('href', 'https://github.com/Koeroesi86/donatr');
   });
+
+  it.each(['needs', 'locations', 'organisations', 'about', 'contact', 'edit'])('links to the %s page', (id) => {
+    renderWithProviders(<SiteFooter />);
+
+    expect(screen.getByRole('link', { name: `page.${id}` })).toHaveAttribute('href', `/${id}`);
+  });
 });

@@ -22,6 +22,7 @@ const en: Translations = {
   'input.add': 'Add',
   'input.delete': 'Delete {name}',
   'page.contact': 'Contact',
+  'site.footer.navigation': 'Pages',
   'page.about': 'About',
   'page.about.maintainer': 'Donatr is an open source platform, run by its maintainer, Koeroesi86.',
   'page.about.donations': 'Donations for organisations go directly to them. They never pass through Donatr, and Donatr takes no fee from them.',

@@ -26,6 +26,12 @@ describe('<SiteHeader />', () => {
     expect(screen.getByRole('link', { name: 'page.about' })).not.toHaveAttribute('aria-current');
   });
 
+  it('marks the section of a page below it', () => {
+    renderHeader('/locations/l1');
+
+    expect(screen.getByRole('link', { name: 'page.locations' })).toHaveAttribute('aria-current', 'page');
+  });
+
   it('opens the menu and switches the theme', async () => {
     const user = userEvent.setup();
     renderHeader();

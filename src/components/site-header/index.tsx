@@ -12,7 +12,8 @@ const navigation = ['needs', 'locations', 'organisations', 'contact', 'about'];
 
 const NavLink: FC<{ id: string }> = ({ id }) => {
   const resolved = useResolvedPath(`/${id}`);
-  const match = useMatch({path: resolved.pathname, end: true});
+  // the page of a single location or organisation belongs to its list
+  const match = useMatch({path: resolved.pathname, end: false});
 
   return (
     <Button
@@ -20,7 +21,7 @@ const NavLink: FC<{ id: string }> = ({ id }) => {
       to={`/${id}`}
       color="inherit"
       aria-current={match ? 'page' : undefined}
-      sx={{ px: 1.75, bgcolor: match ? (theme) => alpha(theme.palette.primary.main, 0.14) : 'transparent' }}
+      sx={{ px: 1.75, minHeight: 40, whiteSpace: 'nowrap', bgcolor: match ? (theme) => alpha(theme.palette.primary.main, 0.14) : 'transparent' }}
     >
       <FormattedMessage id={`page.${id}`} />
     </Button>
@@ -40,12 +41,13 @@ const SiteHeader: FC<SiteHeaderProps> = ({ onMenuClick, onToggleMode, localeDrop
 
   return (
     <AppBar
-      position="static"
+      position="sticky"
       elevation={0}
       color="inherit"
       sx={{ bgcolor: 'background.paper', backgroundImage: 'none', boxShadow: `inset 0 -1px 0 ${theme.palette.divider}` }}
     >
-      <Toolbar sx={{ gap: 1 }}>
+      {/* as wide as the pages, so the logo and the buttons line up with their content */}
+      <Toolbar disableGutters sx={{ gap: 1, width: '100%', maxWidth: 1280, mx: 'auto', boxSizing: 'border-box', px: { xs: 2, md: 8 } }}>
         <IconButton
           size="large"
           edge="start"
@@ -73,7 +75,7 @@ const SiteHeader: FC<SiteHeaderProps> = ({ onMenuClick, onToggleMode, localeDrop
           onClick={onToggleMode}
           color="inherit"
           aria-label={intl.formatMessage({ id: 'theme.toggle' })}
-          sx={{ display: { xs: 'none', lg: 'inline-flex' }, border: 1, borderColor: 'divider' }}
+          sx={{ display: { xs: 'none', lg: 'inline-flex' }, width: 40, height: 40, border: 1, borderColor: 'divider' }}
         >
           {theme.palette.mode === 'dark' ? <Brightness7Icon /> : <Brightness4Icon />}
         </IconButton>
@@ -83,7 +85,7 @@ const SiteHeader: FC<SiteHeaderProps> = ({ onMenuClick, onToggleMode, localeDrop
           to="/edit"
           variant="outlined"
           startIcon={<KeyIcon />}
-          sx={{ display: { xs: 'none', lg: 'inline-flex' } }}
+          sx={{ display: { xs: 'none', lg: 'inline-flex' }, minHeight: 40, whiteSpace: 'nowrap' }}
         >
           <FormattedMessage id="page.edit" />
         </Button>
