@@ -1,4 +1,5 @@
 import type { Readable } from 'node:stream';
+import type { NeedCategory } from '../utils/need-categories';
 
 export interface RequestEvent {
   httpMethod: 'POST' | 'PUT'| 'GET' | 'DELETE' | 'OPTIONS';
@@ -74,11 +75,14 @@ export interface NeedResource {
   name: string;
   /** timestamp in milliseconds */
   urgentUntil?: number;
+  category?: NeedCategory;
 }
 
 /** What editors send, the server turns the flag into the end of the urgency */
-export interface NeedInput extends NeedResource {
+export interface NeedInput extends Omit<NeedResource, 'category'> {
   urgent?: boolean;
+  /** left out it stays as it is, null removes it */
+  category?: NeedCategory | null;
 }
 
 export interface LocationResource {

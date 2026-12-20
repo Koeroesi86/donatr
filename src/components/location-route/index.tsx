@@ -14,11 +14,11 @@ import {
   ListItemText,
   Typography
 } from "@mui/material";
-import ShoppingBagIcon from "@mui/icons-material/ShoppingBag";
 import {LocationResource, NeedsFilters} from "../../types";
 import {SizedMapBlock} from "../map-block";
 import useApiClient from "../../hooks/useApiClient";
 import useNeeds from "../../hooks/useNeeds";
+import NeedIcon from "../need-icon";
 import {useAppDispatch, useAppSelector} from "../../redux";
 import locationsReducer from "../../redux/locationsReducer";
 import organisationsReducer from "../../redux/organisationsReducer";
@@ -113,7 +113,7 @@ const LocationRoute: FC = () => {
               {needs.map((need) => (
                 <ListItem key={`location-${location.id}-need-${need.id}`}>
                   <ListItemIcon>
-                    <ShoppingBagIcon />
+                    <NeedIcon category={need.category} />
                   </ListItemIcon>
                   <ListItemText primary={need.name} />
                 </ListItem>
