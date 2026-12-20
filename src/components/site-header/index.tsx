@@ -5,14 +5,14 @@ import {AppBar, Box, Button, IconButton, Toolbar, useTheme} from "@mui/material"
 import {alpha} from "@mui/material/styles";
 import MenuIcon from '@mui/icons-material/Menu';
 import KeyIcon from '@mui/icons-material/VpnKeyOutlined';
-import Brightness7Icon from "@mui/icons-material/Brightness7";
-import Brightness4Icon from "@mui/icons-material/Brightness4";
+import ThemeModeIcon from "../theme-mode-icon";
 
 const navigation = ['needs', 'locations', 'organisations', 'contact', 'about'];
 
 const NavLink: FC<{ id: string }> = ({ id }) => {
   const resolved = useResolvedPath(`/${id}`);
-  const match = useMatch({path: resolved.pathname, end: true});
+  // the page of a single location or organisation belongs to its list
+  const match = useMatch({path: resolved.pathname, end: false});
 
   return (
     <Button
@@ -20,7 +20,13 @@ const NavLink: FC<{ id: string }> = ({ id }) => {
       to={`/${id}`}
       color="inherit"
       aria-current={match ? 'page' : undefined}
-      sx={{ px: 1.75, bgcolor: match ? (theme) => alpha(theme.palette.primary.main, 0.14) : 'transparent' }}
+      sx={{
+        px: 1.75,
+        minHeight: 40,
+        whiteSpace: 'nowrap',
+        bgcolor: match ? (theme) => alpha(theme.palette.primary.main, 0.14) : 'transparent',
+        '&:hover': { color: 'primary.main', bgcolor: (theme) => alpha(theme.palette.primary.main, match ? 0.2 : 0.08) },
+      }}
     >
       <FormattedMessage id={`page.${id}`} />
     </Button>
@@ -40,12 +46,13 @@ const SiteHeader: FC<SiteHeaderProps> = ({ onMenuClick, onToggleMode, localeDrop
 
   return (
     <AppBar
-      position="static"
+      position="sticky"
       elevation={0}
       color="inherit"
       sx={{ bgcolor: 'background.paper', backgroundImage: 'none', boxShadow: `inset 0 -1px 0 ${theme.palette.divider}` }}
     >
-      <Toolbar sx={{ gap: 1 }}>
+      {/* as wide as the pages, so the logo and the buttons line up with their content */}
+      <Toolbar disableGutters sx={{ gap: 1, width: '100%', maxWidth: 1280, mx: 'auto', boxSizing: 'border-box', px: { xs: 2, md: 8 } }}>
         <IconButton
           size="large"
           edge="start"
@@ -69,21 +76,26 @@ const SiteHeader: FC<SiteHeaderProps> = ({ onMenuClick, onToggleMode, localeDrop
             {navigation.map((id) => <NavLink key={id} id={id} />)}
           </Box>
         </Box>
-        <IconButton
-          onClick={onToggleMode}
-          color="inherit"
-          aria-label={intl.formatMessage({ id: 'theme.toggle' })}
-          sx={{ display: { xs: 'none', lg: 'inline-flex' }, border: 1, borderColor: 'divider' }}
-        >
-          {theme.palette.mode === 'dark' ? <Brightness7Icon /> : <Brightness4Icon />}
-        </IconButton>
-        {localeDropdown}
+        {/* the display settings share one pill, so they read as a set next to the Edit action */}
+        <Box sx={{ display: 'flex', alignItems: 'center', flexShrink: 0, gap: 0.25, height: 40, boxSizing: 'border-box', p: 0.375, border: 1, borderColor: 'divider', borderRadius: 999 }}>
+          <IconButton
+            size="small"
+            onClick={onToggleMode}
+            color="inherit"
+            aria-label={intl.formatMessage({ id: 'theme.toggle' })}
+            sx={{ display: { xs: 'none', lg: 'inline-flex' }, width: 32, height: 32 }}
+          >
+            <ThemeModeIcon fontSize="small" />
+          </IconButton>
+          {localeDropdown}
+        </Box>
         <Button
           component={RLink}
           to="/edit"
-          variant="outlined"
+          variant="contained"
+          disableElevation
           startIcon={<KeyIcon />}
-          sx={{ display: { xs: 'none', lg: 'inline-flex' } }}
+          sx={{ display: { xs: 'none', lg: 'inline-flex' }, height: 40, px: 2.5, ml: 0.5, whiteSpace: 'nowrap' }}
         >
           <FormattedMessage id="page.edit" />
         </Button>
