@@ -10,6 +10,7 @@ import {Translations} from "../../types";
 import createInitialState from "../../redux/createInitialState";
 import {AppState, createStore} from "../../redux/store";
 import toScriptJson from "../../utils/toScriptJson";
+import SsrIcons from "../ssr-icons";
 
 interface SsrPageProps {
   publicUrl: string;
@@ -41,6 +42,7 @@ const SsrPage: FC<SsrPageProps> = ({ headers, initialMode, initialState = {}, lo
       <meta charSet="utf-8"/>
       <meta name="viewport" content="width=device-width, initial-scale=1"/>
       <link rel="manifest" href={`${publicUrl}manifest.json`}/>
+      <SsrIcons publicUrl={publicUrl}/>
       <title>{title}</title>
       <link
         rel="stylesheet"
