@@ -141,7 +141,7 @@ describe('<Needs />', () => {
     renderNeeds('/needs?s=flour');
     await screen.findByText('Blankets');
 
-    await user.click(screen.getByRole('button', { name: 'input.needs.search.clear' }));
+    await user.click(screen.getByRole('button', { name: 'input.search.clear' }));
 
     expect(screen.getByLabelText('Search needs')).toHaveValue('');
     await waitFor(() => expect(mockNeedsApi.all).toHaveBeenLastCalledWith({ search: '' }));
