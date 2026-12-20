@@ -30,6 +30,15 @@ const createResponse = (statusCode: number, data: unknown, headers: ResponseEven
   });
 };
 
+// an ETag, when sent, decides alone: the modification date can stay the same while the content changes
+const isNotModified = (currentEtag: string, ifModifiedSince: Date, lastEtag?: string, lastModified?: string) => {
+  if (lastEtag) return lastEtag === currentEtag;
+
+  if (!lastModified) return false;
+
+  return ifModifiedSince.toUTCString() === new Date(lastModified).toUTCString();
+};
+
 const createCacheableResponse = (
   statusCode: number,
   data: unknown,
@@ -41,19 +50,10 @@ const createCacheableResponse = (
   const body = [201, 304].includes(statusCode) ? '' : JSON.stringify(data, null, 2);
   const byteLength = Buffer.byteLength(body, 'utf8');
 
-  let isModified = true;
   const currentEtag = createEtag(body, byteLength);
-
-  if (lastEtag === currentEtag) {
-    isModified = false;
-  } else if (lastModified) {
-    const lastModifiedSince = new Date(lastModified);
-    if (ifModifiedSince.toUTCString() === lastModifiedSince.toUTCString()) {
-      isModified = false;
-    }
-  }
-
-  const actualStatusCode = 200 === statusCode && !isModified ? 304 : statusCode;
+  const actualStatusCode = 200 === statusCode && isNotModified(currentEtag, ifModifiedSince, lastEtag, lastModified)
+    ? 304
+    : statusCode;
   const actualBody = actualStatusCode === 304 ? '' : body;
 
   return createResponse(actualStatusCode, actualBody, {
@@ -62,6 +62,7 @@ const createCacheableResponse = (
     'Content-Length': byteLength.toString(),
     'ETag': currentEtag,
     'Last-Modified': ifModifiedSince.toUTCString(),
+    'Vary': 'x-target-locale',
   });
 }
 

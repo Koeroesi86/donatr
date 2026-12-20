@@ -126,6 +126,30 @@ describe('api', () => {
       expect(second.body).toBe('');
     });
 
+    it('does not answer 304 for a changed list with an unchanged modification date', async () => {
+      const first = await call('GET', '/api/organisations');
+      const lastModified = first.headers?.['Last-Modified'] ?? '';
+      const second = await call('GET', '/api/organisations', {
+        headers: { 'if-none-match': '"outdated"', 'if-modified-since': lastModified },
+      });
+
+      expect(second.statusCode).toBe(200);
+      expect(second.json).toHaveLength(2);
+    });
+
+    it('answers 304 to a matching modification date when no etag is sent', async () => {
+      const first = await call('GET', '/api/organisations');
+      const second = await call('GET', '/api/organisations', {
+        headers: { 'if-modified-since': first.headers?.['Last-Modified'] ?? '' },
+      });
+
+      expect(second.statusCode).toBe(304);
+    });
+
+    it('varies responses by the target locale', async () => {
+      expect((await call('GET', '/api/needs')).headers?.Vary).toBe('x-target-locale');
+    });
+
     it('filters locations by organisation and needs by search and location', async () => {
       const locations = await call('GET', '/api/locations', { query: { organisationId: 'org-1' } });
       const needs = await call('GET', '/api/needs', { query: { locationId: 'loc-2' } });
