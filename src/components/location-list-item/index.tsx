@@ -1,6 +1,7 @@
 import React, {FC} from "react";
 import {Link as RLink} from "react-router-dom";
-import {Badge, ListItemButton, ListItemIcon, ListItemText} from "@mui/material";
+import {Badge, ListItemButton, ListItemIcon, ListItemText, Typography} from "@mui/material";
+import {FormattedNumber} from "react-intl";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
 import NotListedLocationIcon from '@mui/icons-material/NotListedLocation';
 import {LocationResource, Need} from "../../types";
@@ -11,10 +12,11 @@ interface LocationListItemProps {
   location: LocationResource;
   needs: Need[];
   organisationFirst?: boolean;
+  distanceInKm?: number;
   onHighlight?: (highlighted: boolean) => void;
 }
 
-const LocationListItem: FC<LocationListItemProps> = ({ location, needs, organisationFirst = false, onHighlight }) => {
+const LocationListItem: FC<LocationListItemProps> = ({ location, needs, organisationFirst = false, distanceInKm, onHighlight }) => {
   const organisation = useAppSelector(getOrganisation(location.organisationId));
 
   if (!organisation) {
@@ -46,6 +48,11 @@ const LocationListItem: FC<LocationListItemProps> = ({ location, needs, organisa
         )}
       </ListItemIcon>
       <ListItemText primary={primary} secondary={secondary} />
+      {distanceInKm !== undefined && (
+        <Typography variant="body2" color="text.secondary" sx={{ ml: 1, whiteSpace: 'nowrap' }}>
+          <FormattedNumber value={distanceInKm} style="unit" unit="kilometer" maximumFractionDigits={distanceInKm < 10 ? 1 : 0} />
+        </Typography>
+      )}
     </ListItemButton>
   )
 }
