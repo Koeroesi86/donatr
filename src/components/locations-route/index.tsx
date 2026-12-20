@@ -93,6 +93,10 @@ const LocationsRoute: FC = () => {
           center={center}
           zoom={6}
           onLocate={sortByNearest}
+          focus={position && {
+            position,
+            nearby: [...locationsWithGeo].sort(sortByDistance(position, byName)).slice(0, 5).map((loc) => loc.location),
+          }}
           markers={locationsWithGeo.map((loc) => ({
             lat: loc.location.lat,
             lng: loc.location.lng,
