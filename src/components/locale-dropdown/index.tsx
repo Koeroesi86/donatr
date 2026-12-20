@@ -3,6 +3,7 @@ import {Box, Button, Menu, MenuItem, Tooltip} from "@mui/material";
 import {useIntl} from "react-intl";
 import getCountryCode from "../../utils/getCountryCode";
 import getLanguageName from "../../utils/get-language-name";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import CountryFlag from "../country-flag";
 import {TranslationsContext} from "../translations-provider";
 import {TranslationsResource} from "../../types";
@@ -54,7 +55,18 @@ const LocaleDropdown: FC<LocaleDropdownProps> = ({ locale, setLocale }) => {
           color="inherit"
           size="small"
           startIcon={<CountryFlag code={getCountryCode(locale)} width="30" alt="" />}
-          sx={{ ml: { md: 2 }, flexShrink: 0 }}
+          endIcon={<ExpandMoreIcon />}
+          // a round flag the size of the icons around it
+          sx={{
+            height: 32,
+            minWidth: 0,
+            pl: 0.75,
+            pr: 0.5,
+            flexShrink: 0,
+            '& .MuiButton-startIcon': { ml: 0, mr: 0.75 },
+            '& .MuiButton-startIcon img': { width: 20, height: 20, borderRadius: '50%', objectFit: 'cover' },
+            '& .MuiButton-endIcon': { ml: 0.25, mr: 0, color: 'text.secondary' },
+          }}
           aria-controls={open ? 'locales-menu' : undefined}
           aria-haspopup="true"
           aria-expanded={open ? 'true' : undefined}

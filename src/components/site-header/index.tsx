@@ -71,21 +71,26 @@ const SiteHeader: FC<SiteHeaderProps> = ({ onMenuClick, onToggleMode, localeDrop
             {navigation.map((id) => <NavLink key={id} id={id} />)}
           </Box>
         </Box>
-        <IconButton
-          onClick={onToggleMode}
-          color="inherit"
-          aria-label={intl.formatMessage({ id: 'theme.toggle' })}
-          sx={{ display: { xs: 'none', lg: 'inline-flex' }, width: 40, height: 40, border: 1, borderColor: 'divider' }}
-        >
-          {theme.palette.mode === 'dark' ? <Brightness7Icon /> : <Brightness4Icon />}
-        </IconButton>
-        {localeDropdown}
+        {/* the display settings share one pill, so they read as a set next to the Edit action */}
+        <Box sx={{ display: 'flex', alignItems: 'center', flexShrink: 0, gap: 0.25, height: 40, boxSizing: 'border-box', p: 0.375, border: 1, borderColor: 'divider', borderRadius: 999 }}>
+          <IconButton
+            size="small"
+            onClick={onToggleMode}
+            color="inherit"
+            aria-label={intl.formatMessage({ id: 'theme.toggle' })}
+            sx={{ display: { xs: 'none', lg: 'inline-flex' }, width: 32, height: 32 }}
+          >
+            {theme.palette.mode === 'dark' ? <Brightness7Icon fontSize="small" /> : <Brightness4Icon fontSize="small" />}
+          </IconButton>
+          {localeDropdown}
+        </Box>
         <Button
           component={RLink}
           to="/edit"
-          variant="outlined"
+          variant="contained"
+          disableElevation
           startIcon={<KeyIcon />}
-          sx={{ display: { xs: 'none', lg: 'inline-flex' }, minHeight: 40, whiteSpace: 'nowrap' }}
+          sx={{ display: { xs: 'none', lg: 'inline-flex' }, height: 40, px: 2.5, ml: 0.5, whiteSpace: 'nowrap' }}
         >
           <FormattedMessage id="page.edit" />
         </Button>
