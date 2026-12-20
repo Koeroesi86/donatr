@@ -9,6 +9,21 @@ permissions:
   contents: read
   actions: read
 jobs:
+  # A newer build replaces older deploys still waiting for approval. A deploy that already started is left to finish.
+  supersede:
+    name: Cancel pending deploys
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh run list --workflow deploy.yml --limit 100 --json databaseId,status \
+            --jq '.[] | select(.databaseId < (env.GITHUB_RUN_ID | tonumber) and (.status == "waiting" or .status == "pending")) | .databaseId' |
+            xargs -r -n1 gh run cancel
   deploy:
     name: Deploy
     if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
