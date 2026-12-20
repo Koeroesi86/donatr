@@ -20,7 +20,12 @@ export const locationSchema = z.object({
   location: z.object({ lat: z.number(), lng: z.number(), text: z.string() }).optional(),
 });
 
-export const needSchema = z.object({ id: z.string(), locationId: z.string(), name: z.string() });
+export const needSchema = z.object({
+  id: z.string(),
+  locationId: z.string(),
+  name: z.string(),
+  urgentUntil: z.number().optional(),
+});
 
 export const translationSchema = z.object({ id: z.string(), translations: z.record(z.string(), z.string()) });
 
@@ -45,9 +50,9 @@ export const toLocation = (row: unknown): LocationResource => {
 };
 
 export const toNeed = (row: unknown): NeedResource => {
-  const { id, location_id, name } = tableSchemas.need.parse(row);
+  const { id, location_id, name, urgent_until } = tableSchemas.need.parse(row);
 
-  return { id, locationId: location_id, name };
+  return { id, locationId: location_id, name, ...(urgent_until !== null && { urgentUntil: urgent_until }) };
 };
 
 export const toAccess = (row: unknown, organisationIds: string[], locationIds: string[]): Access => {
@@ -89,7 +94,13 @@ export const saveLocation = async (db: Kysely<Database>, location: LocationResou
 };
 
 export const saveNeed = async (db: Kysely<Database>, need: NeedResource, modified: number) => {
-  const row = tableSchemas.need.parse({ id: need.id, location_id: need.locationId, name: need.name, modified });
+  const row = tableSchemas.need.parse({
+    id: need.id,
+    location_id: need.locationId,
+    name: need.name,
+    urgent_until: need.urgentUntil ?? null,
+    modified,
+  });
 
   await db.insertInto('need').values(row).onConflict((c) => c.column('id').doUpdateSet(row)).execute();
 };

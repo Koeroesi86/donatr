@@ -31,6 +31,7 @@ export const tableSchemas = {
     location_id: z.string(),
     name: z.string(),
     modified: z.number(),
+    urgent_until: z.number().nullable(),
   }),
   organisation: z.object({
     id: z.string(),

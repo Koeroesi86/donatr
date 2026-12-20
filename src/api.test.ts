@@ -366,6 +366,26 @@ describe('api', () => {
       expect(await ids('need')).toHaveLength(2);
     });
 
+    it('marks a need urgent for 30 days, keeps that on rename and ends it on request', async () => {
+      const token = await tokenFor(locationAccess);
+      const month = 30 * 24 * 60 * 60 * 1000;
+      const need = { id: 'need-1', locationId: 'loc-1', name: 'Bread' };
+      const before = Date.now();
+
+      const marked = await call('PUT', '/api/needs/need-1', { token, body: { ...need, urgent: true } });
+
+      expect(marked.json.urgentUntil).toBeGreaterThanOrEqual(before + month);
+      expect(marked.json.urgentUntil).toBeLessThanOrEqual(Date.now() + month);
+
+      const renamed = await call('PUT', '/api/needs/need-1', { token, body: { ...need, name: 'Rye bread', urgentUntil: 1 } });
+
+      expect(renamed.json).toMatchObject({ name: 'Rye bread', urgentUntil: marked.json.urgentUntil });
+
+      await call('PUT', '/api/needs/need-1', { token, body: { ...need, urgent: false } });
+
+      expect(await record('need', 'need-1')).not.toHaveProperty('urgentUntil');
+    });
+
     it('updates and deletes needs of the own location only', async () => {
       const token = await tokenFor(locationAccess);
 

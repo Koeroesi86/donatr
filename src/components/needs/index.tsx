@@ -5,19 +5,17 @@ import {
   IconButton,
   InputAdornment,
   Link,
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemText,
-  TextField
+  TextField,
+  Typography
 } from "@mui/material";
-import ShoppingBagIcon from "@mui/icons-material/ShoppingBag";
 import {Link as RLink, useSearchParams} from "react-router-dom";
 import {FormattedMessage, useIntl} from "react-intl";
 import {LatLngExpression} from "leaflet";
 import ClearIcon from '@mui/icons-material/Clear';
 import {GeoLocationResource, NeedResource} from "../../types";
 import {hasGeoLocation, sortByNames} from "../../utils";
+import {isUrgent} from "../../utils/urgency";
+import NeedList from "../need-list";
 import {SizedMapBlock} from "../map-block";
 import useApiClient from "../../hooks/useApiClient";
 
@@ -65,6 +63,9 @@ const Needs: FC = () => {
     search(term);
   }, [term, search]);
 
+  const urgent = listing.filter(isUrgent);
+  const other = listing.filter((need) => !isUrgent(need));
+
   return (
     <Container maxWidth="lg">
       <TextField
@@ -89,19 +90,20 @@ const Needs: FC = () => {
           )
         } }}
       />
-      <List sx={{ maxHeight: 400, overflow: 'auto', mb: 2 }}>
-        {listing.map(need => (
-          <ListItem key={`need-${need.id}`}>
-            <ListItemIcon>
-              <ShoppingBagIcon />
-            </ListItemIcon>
-            <ListItemText primary={need.name} />
-            <Link to={`/locations/${need.locationId}`} component={RLink} color="inherit">
-              <FormattedMessage id="page.needs.location.link" />
-            </Link>
-          </ListItem>
-        ))}
-      </List>
+      {urgent.length > 0 && (
+        <>
+          <Typography variant="h5" component="h2">
+            <FormattedMessage id="page.needs.urgent.title" />
+          </Typography>
+          <NeedList needs={urgent} />
+          {other.length > 0 && (
+            <Typography variant="h5" component="h2">
+              <FormattedMessage id="page.needs.other.title" />
+            </Typography>
+          )}
+        </>
+      )}
+      <NeedList needs={other} />
       {locations.length > 0 && (
         <SizedMapBlock
           center={center}
