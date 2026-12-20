@@ -6,6 +6,7 @@ import path from "node:path";
 import {Readable} from "node:stream";
 import {Access, RequestEvent, ResponseEvent} from "./types";
 import {createTempDir, removeDir} from "./test/createTempDir";
+import SqliteProvider from "./providers/sqlite";
 
 jest.mock('./utils/createKeepAliveCallback', () => () => jest.fn());
 jest.mock('./utils/createScheduleGC', () => () => jest.fn());
@@ -31,6 +32,14 @@ const seedData: Record<string, Record<string, object>> = {
   access: Object.fromEntries([fullAccess, orgAccess, locationAccess, translatorAccess].map((a) => [a.id, a])),
 };
 
+const readers = {
+  organisation: (p: SqliteProvider) => p.getOrganisations(),
+  location: (p: SqliteProvider) => p.getLocations(),
+  need: (p: SqliteProvider) => p.getNeeds(),
+  access: (p: SqliteProvider) => p.getAccesses(),
+  translation: (p: SqliteProvider) => p.getTranslations(),
+};
+
 interface Call {
   body?: unknown;
   token?: string;
@@ -47,13 +56,21 @@ describe('api', () => {
   let call: Api;
   let tokenFor: (access: Access) => Promise<string>;
 
-  const readJson = (kind: string, id: string) =>
-    JSON.parse(fs.readFileSync(path.join(dir, kind, `${id}.json`), 'utf8'));
-  const exists = (kind: string, id: string) => fs.existsSync(path.join(dir, kind, `${id}.json`));
+  // a second connection to the database the api writes to
+  const stored = async (kind: keyof typeof readers) => {
+    const provider = new SqliteProvider({ file: path.join(dir, 'donatr.db'), importPath: dir });
+    const { result } = await readers[kind](provider);
+    await provider.close();
+    return result;
+  };
+  const ids = async (kind: keyof typeof readers) => (await stored(kind)).map((r) => r.id).sort();
+  const record = async (kind: keyof typeof readers, id: string) => (await stored(kind)).find((r) => r.id === id);
+  const exists = async (kind: keyof typeof readers, id: string) => Boolean(await record(kind, id));
 
   beforeEach(async () => {
     jest.resetModules();
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    jest.spyOn(console, 'log').mockImplementation(() => undefined);
     dir = createTempDir();
     Object.entries(seedData).forEach(([kind, items]) => {
       fs.mkdirSync(path.join(dir, kind), { recursive: true });
@@ -146,8 +163,8 @@ describe('api', () => {
       });
 
       expect(created.statusCode).toBe(200);
-      expect(exists('organisation', 'chosen-by-client')).toBe(false);
-      expect(readJson('organisation', 'id-1')).toEqual({ id: 'id-1', name: 'New Org' });
+      expect(await exists('organisation', 'chosen-by-client')).toBe(false);
+      expect(await record('organisation', 'id-1')).toEqual({ id: 'id-1', name: 'New Org' });
     });
 
     it('rejects creating an organisation with restricted access', async () => {
@@ -157,14 +174,14 @@ describe('api', () => {
       });
 
       expect(response.statusCode).toBe(401);
-      expect(fs.readdirSync(path.join(dir, 'organisation')).sort()).toEqual(['org-1.json', 'org-2.json']);
+      expect(await ids('organisation')).toEqual(['org-1', 'org-2']);
     });
 
     it('rejects creating an organisation without a token', async () => {
       const response = await call('POST', '/api/organisations', { body: { name: 'Anonymous' } });
 
       expect(response.statusCode).toBeGreaterThanOrEqual(400);
-      expect(fs.readdirSync(path.join(dir, 'organisation'))).toHaveLength(2);
+      expect(await ids('organisation')).toHaveLength(2);
     });
 
     it('rejects a forged token', async () => {
@@ -174,7 +191,7 @@ describe('api', () => {
       const response = await call('POST', '/api/organisations', { token: forged, body: { name: 'Forged' } });
 
       expect(response.statusCode).toBeGreaterThanOrEqual(400);
-      expect(fs.readdirSync(path.join(dir, 'organisation'))).toHaveLength(2);
+      expect(await ids('organisation')).toHaveLength(2);
     });
 
     it('lets the owner update its organisation but not another one', async () => {
@@ -184,9 +201,9 @@ describe('api', () => {
       const other = await call('PUT', '/api/organisations/org-2', { token, body: { id: 'org-2', name: 'Hijacked' } });
 
       expect(own.statusCode).toBe(200);
-      expect(readJson('organisation', 'org-1').name).toBe('Renamed');
+      expect(await record('organisation', 'org-1')).toMatchObject({ name: 'Renamed' });
       expect(other.statusCode).toBe(401);
-      expect(readJson('organisation', 'org-2').name).toBe('Food Bank');
+      expect(await record('organisation', 'org-2')).toMatchObject({ name: 'Food Bank' });
     });
 
     it('rejects an update whose body id differs from the url id', async () => {
@@ -197,32 +214,32 @@ describe('api', () => {
 
       expect(response.statusCode).toBe(400);
       expect(response.json.message).toBe('Invalid ID');
-      expect(readJson('organisation', 'org-2').name).toBe('Food Bank');
+      expect(await record('organisation', 'org-2')).toMatchObject({ name: 'Food Bank' });
     });
 
     it('lets the owner delete its organisation together with its locations and needs', async () => {
       const response = await call('DELETE', '/api/organisations/org-1', { token: await tokenFor(orgAccess) });
 
       expect(response.statusCode).toBe(200);
-      expect(exists('organisation', 'org-1')).toBe(false);
-      expect(exists('location', 'loc-1')).toBe(false);
-      expect(exists('need', 'need-1')).toBe(false);
-      expect(exists('organisation', 'org-2')).toBe(true);
-      expect(exists('location', 'loc-2')).toBe(true);
+      expect(await exists('organisation', 'org-1')).toBe(false);
+      expect(await exists('location', 'loc-1')).toBe(false);
+      expect(await exists('need', 'need-1')).toBe(false);
+      expect(await exists('organisation', 'org-2')).toBe(true);
+      expect(await exists('location', 'loc-2')).toBe(true);
     });
 
     it('rejects deleting another organisation', async () => {
       const response = await call('DELETE', '/api/organisations/org-2', { token: await tokenFor(orgAccess) });
 
       expect(response.statusCode).toBe(401);
-      expect(exists('organisation', 'org-2')).toBe(true);
+      expect(await exists('organisation', 'org-2')).toBe(true);
     });
 
     it('rejects deleting an organisation with location access', async () => {
       const response = await call('DELETE', '/api/organisations/org-1', { token: await tokenFor(locationAccess) });
 
       expect(response.statusCode).toBe(401);
-      expect(exists('organisation', 'org-1')).toBe(true);
+      expect(await exists('organisation', 'org-1')).toBe(true);
     });
   });
 
@@ -234,7 +251,7 @@ describe('api', () => {
       });
 
       expect(response.statusCode).toBe(200);
-      expect(readJson('location', 'id-1')).toEqual({ id: 'id-1', organisationId: 'org-1', name: 'West' });
+      expect(await record('location', 'id-1')).toEqual({ id: 'id-1', organisationId: 'org-1', name: 'West' });
     });
 
     it('rejects creating a location in someone elses organisation', async () => {
@@ -244,7 +261,7 @@ describe('api', () => {
       });
 
       expect(response.statusCode).toBe(401);
-      expect(fs.readdirSync(path.join(dir, 'location'))).toHaveLength(2);
+      expect(await ids('location')).toHaveLength(2);
     });
 
     it('rejects creating a location with location-only access', async () => {
@@ -269,23 +286,23 @@ describe('api', () => {
       });
 
       expect(response.statusCode).toBe(status);
-      expect(readJson('location', locationId).name).toBe(status === 200 ? 'Updated' : (seedData.location[locationId] as { name: string }).name);
+      expect(await record('location', locationId)).toMatchObject({ name: status === 200 ? 'Updated' : (seedData.location[locationId] as { name: string }).name });
     });
 
     it('deletes a location with its needs when allowed', async () => {
       const response = await call('DELETE', '/api/locations/loc-1', { token: await tokenFor(locationAccess) });
 
       expect(response.statusCode).toBe(200);
-      expect(exists('location', 'loc-1')).toBe(false);
-      expect(exists('need', 'need-1')).toBe(false);
-      expect(exists('need', 'need-2')).toBe(true);
+      expect(await exists('location', 'loc-1')).toBe(false);
+      expect(await exists('need', 'need-1')).toBe(false);
+      expect(await exists('need', 'need-2')).toBe(true);
     });
 
     it('does not delete a location when not allowed', async () => {
       const response = await call('DELETE', '/api/locations/loc-2', { token: await tokenFor(locationAccess) });
 
       expect(response.statusCode).toBe(401);
-      expect(exists('location', 'loc-2')).toBe(true);
+      expect(await exists('location', 'loc-2')).toBe(true);
     });
   });
 
@@ -297,7 +314,7 @@ describe('api', () => {
       });
 
       expect(response.statusCode).toBe(200);
-      expect(readJson('need', 'id-1')).toEqual({ id: 'id-1', locationId: 'loc-1', name: 'Water' });
+      expect(await record('need', 'id-1')).toMatchObject({ id: 'id-1', locationId: 'loc-1', name: 'Water' });
     });
 
     it('lets organisation access create a need in a location of its organisation', async () => {
@@ -316,7 +333,7 @@ describe('api', () => {
       });
 
       expect(response.statusCode).toBe(401);
-      expect(fs.readdirSync(path.join(dir, 'need'))).toHaveLength(2);
+      expect(await ids('need')).toHaveLength(2);
     });
 
     it('updates and deletes needs of the own location only', async () => {
@@ -331,8 +348,8 @@ describe('api', () => {
       expect(foreign.statusCode).toBe(401);
       expect(foreignDelete.statusCode).toBe(401);
       expect(ownDelete.statusCode).toBe(200);
-      expect(readJson('need', 'need-2').name).toBe('Blankets');
-      expect(exists('need', 'need-1')).toBe(false);
+      expect(await record('need', 'need-2')).toMatchObject({ name: 'Blankets' });
+      expect(await exists('need', 'need-1')).toBe(false);
     });
   });
 
@@ -345,7 +362,7 @@ describe('api', () => {
 
       expect(denied.statusCode).toBe(401);
       expect(allowed.statusCode).toBe(200);
-      expect(readJson('translation', 'hu').translations['site.name']).toBe('Segítsünk');
+      expect(await record('translation', 'hu')).toMatchObject({ translations: { 'site.name': 'Segítsünk' } });
     });
   });
 
@@ -375,9 +392,9 @@ describe('api', () => {
       expect(list.json).toHaveLength(4);
       expect(created.json.map((a: Access) => a.id)).toContain('id-1');
       expect(updated.statusCode).toBe(200);
-      expect(readJson('access', 'a-org').code).toBe('changed');
+      expect(await record('access', 'a-org')).toMatchObject({ code: 'changed' });
       expect(removed.statusCode).toBe(200);
-      expect(exists('access', 'a-loc')).toBe(false);
+      expect(await exists('access', 'a-loc')).toBe(false);
     });
   });
 
@@ -411,7 +428,7 @@ describe('api', () => {
 
       expect(response.statusCode).toBe(400);
       expect(response.json.message).toContain('JSON');
-      expect(readJson('organisation', 'org-1').name).toBe('Red Cross');
+      expect(await record('organisation', 'org-1')).toMatchObject({ name: 'Red Cross' });
     });
   });
 });

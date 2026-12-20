@@ -1,6 +1,6 @@
 import React, {FC} from "react";
 import {Box, Card, CardContent, Checkbox, FormControlLabel, TextField} from "@mui/material";
-import {Access, OrganisationResource, OrganisationsAccess} from "../../types";
+import {Access, LocationsAccess, OrganisationResource, OrganisationsAccess} from "../../types";
 import {useIntl} from "react-intl";
 import useLocations from "../../hooks/useLocations";
 
@@ -92,16 +92,16 @@ const EditAccessForm: FC<EditAccessFormProps> = ({ access, onChange, organisatio
                         checked={"locationIds" in access && access.locationIds.includes(loc.id)}
                         indeterminate={"organisationIds" in access && access.organisationIds.includes(loc.organisationId)}
                         onChange={(e) => {
-                          const a: OrganisationsAccess = {
+                          const a: LocationsAccess = {
                             id: access.id,
                             code: access.code,
                             translations: access.translations ?? false,
-                            organisationIds: "locationIds" in access ? access.locationIds : []
+                            locationIds: "locationIds" in access ? [...access.locationIds] : []
                           };
                           if (e.target.checked) {
-                            a.organisationIds.push(loc.id);
+                            a.locationIds.push(loc.id);
                           } else {
-                            a.organisationIds.splice(a.organisationIds.indexOf(loc.id), 1);
+                            a.locationIds.splice(a.locationIds.indexOf(loc.id), 1);
                           }
                           onChange(a);
                         }}
