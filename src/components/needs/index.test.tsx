@@ -6,11 +6,13 @@ import {renderWithProviders} from "../../test/renderWithProviders";
 import {Location, Need} from "../../types";
 
 const mockNeedsApi = { all: jest.fn() };
-const mockLocationsApi = { one: jest.fn() };
+const mockLocationsApi = { all: jest.fn() };
+const mockOrganisationsApi = { all: jest.fn() };
+const mockClients = { needs: mockNeedsApi, locations: mockLocationsApi, organisations: mockOrganisationsApi };
 
 jest.mock('../../hooks/useApiClient', () => ({
   __esModule: true,
-  default: (resource: string) => resource === 'needs' ? mockNeedsApi : mockLocationsApi,
+  default: (resource: keyof typeof mockClients) => mockClients[resource],
 }));
 jest.mock('../map-block', () => ({
   __esModule: true,
@@ -25,26 +27,27 @@ const withoutGeo: Location = { id: 'l2', organisationId: 'o1', name: 'South' };
 
 const renderNeeds = (route = '/needs') => renderWithProviders(<Needs />, {
   route,
-  messages: { 'input.needs.search.label': 'Search needs', 'page.needs.location.link': 'location' },
+  messages: { 'input.needs.search.label': 'Search needs' },
 });
 
 describe('<Needs />', () => {
   beforeEach(() => {
     mockNeedsApi.all.mockReset().mockResolvedValue([blankets, bread]);
-    mockLocationsApi.one.mockReset().mockImplementation(async (id: string) => id === 'l1' ? withGeo : withoutGeo);
+    mockLocationsApi.all.mockReset().mockResolvedValue([withGeo, withoutGeo]);
+    mockOrganisationsApi.all.mockReset().mockResolvedValue([{ id: 'o1', name: 'Red Cross' }]);
   });
 
-  it('lists the needs sorted by name, each linking to its location', async () => {
+  it('lists the needs sorted by name, each linking to the place asking for it', async () => {
     renderNeeds();
 
-    await screen.findByText('Blankets');
+    await screen.findByText('Red Cross, South');
 
     expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
-      'Blanketslocation',
-      'Fresh breadlocation',
+      'BlanketsRed Cross, South',
+      'Fresh breadRed Cross, North',
     ]);
-    expect(screen.getAllByRole('link', { name: 'location' }).map((link) => link.getAttribute('href')))
-      .toEqual(['/locations/l2', '/locations/l1']);
+    expect(screen.getByRole('link', { name: /Blankets/ })).toHaveAttribute('href', '/locations/l2');
+    expect(screen.getByRole('link', { name: /Fresh bread/ })).toHaveAttribute('href', '/locations/l1');
   });
 
   it('lists the urgent needs first in their own section, without those no longer urgent', async () => {
@@ -54,13 +57,17 @@ describe('<Needs />', () => {
     ]);
     renderNeeds();
 
-    await screen.findByText('Blankets');
+    await screen.findByText('Red Cross, South');
 
-    expect(screen.getAllByRole('heading').map((heading) => heading.textContent))
-      .toEqual(['page.needs.urgent.title', 'page.needs.other.title']);
+    expect(screen.getAllByRole('heading').map((heading) => heading.textContent)).toEqual([
+      'page.needs.heading',
+      'page.needs.category.heading',
+      'page.needs.urgent.title',
+      'page.needs.other.title',
+    ]);
     expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
-      'Fresh breadlocation',
-      'Blanketslocation',
+      'Fresh breadRed Cross, Northinput.need.urgent',
+      'BlanketsRed Cross, South',
     ]);
   });
 
@@ -68,16 +75,16 @@ describe('<Needs />', () => {
     const user = userEvent.setup();
     mockNeedsApi.all.mockResolvedValue([blankets, { ...bread, category: 'food' }]);
     renderNeeds('/needs?s=b');
-    await screen.findByText('Blankets');
+    await screen.findByText('Red Cross, North');
     expect(await screen.findByText('map with 1 markers')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'need.category.food' }));
+    await user.click(screen.getByRole('button', { name: 'need.category.food 1' }));
 
-    expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual(['need.category.foodFresh breadlocation']);
-    expect(screen.getByRole('button', { name: 'need.category.food' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual(['need.category.foodFresh breadRed Cross, North']);
+    expect(screen.getByRole('button', { name: 'need.category.food 1' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByLabelText('Search needs')).toHaveValue('b');
 
-    await user.click(screen.getByRole('button', { name: 'input.needs.category.all' }));
+    await user.click(screen.getByRole('button', { name: 'input.needs.category.all 2' }));
 
     expect(screen.getAllByRole('listitem')).toHaveLength(2);
   });
@@ -90,19 +97,17 @@ describe('<Needs />', () => {
     await waitFor(() => expect(mockNeedsApi.all).toHaveBeenCalled());
 
     expect(screen.queryByText('Blankets')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'need.category.food' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'need.category.food 1' })).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it('does not show a map while no search was made', async () => {
+  it('marks the locations of the listed needs on the map, without those lacking coordinates', async () => {
     renderNeeds();
 
-    await screen.findByText('Blankets');
-
-    expect(screen.queryByText(/map with/)).not.toBeInTheDocument();
-    expect(mockLocationsApi.one).not.toHaveBeenCalled();
+    expect(await screen.findByText('map with 1 markers')).toBeInTheDocument();
+    expect(screen.getByText('page.needs.map.caption')).toBeInTheDocument();
   });
 
-  it('searches as the visitor types and marks the matching locations on the map', async () => {
+  it('searches as the visitor types', async () => {
     const user = userEvent.setup();
     mockNeedsApi.all.mockImplementation(async ({ search }: { search: string }) => search ? [bread] : [blankets, bread]);
     renderNeeds();
@@ -113,15 +118,13 @@ describe('<Needs />', () => {
     await waitFor(() => expect(mockNeedsApi.all).toHaveBeenLastCalledWith({ search: 'bread' }));
     await waitFor(() => expect(screen.queryByText('Blankets')).not.toBeInTheDocument());
     expect(screen.getByText('Fresh bread')).toBeInTheDocument();
-    expect(mockLocationsApi.one).toHaveBeenCalledWith('l1');
-    expect(await screen.findByText('map with 1 markers')).toBeInTheDocument();
   });
 
-  it('leaves locations without coordinates off the map', async () => {
+  it('shows no map when none of the listed needs has coordinates', async () => {
     mockNeedsApi.all.mockResolvedValue([blankets]);
-    renderNeeds('/needs?s=blankets');
+    renderNeeds();
 
-    await waitFor(() => expect(mockLocationsApi.one).toHaveBeenCalledWith('l2'));
+    await screen.findByText('Red Cross, South');
 
     expect(screen.queryByText(/map with/)).not.toBeInTheDocument();
   });
@@ -138,10 +141,9 @@ describe('<Needs />', () => {
     renderNeeds('/needs?s=flour');
     await screen.findByText('Blankets');
 
-    await user.click(screen.getByRole('button', { name: 'toggle password visibility' }));
+    await user.click(screen.getByRole('button', { name: 'input.needs.search.clear' }));
 
     expect(screen.getByLabelText('Search needs')).toHaveValue('');
     await waitFor(() => expect(mockNeedsApi.all).toHaveBeenLastCalledWith({ search: '' }));
-    expect(screen.queryByText(/map with/)).not.toBeInTheDocument();
   });
 });
