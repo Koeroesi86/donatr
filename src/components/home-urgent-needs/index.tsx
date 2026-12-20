@@ -6,6 +6,7 @@ import useNeeds from "../../hooks/useNeeds";
 import useLocations from "../../hooks/useLocations";
 import useOrganisations from "../../hooks/useOrganisations";
 import {isUrgent} from "../../utils/urgency";
+import placeName from "../../utils/place-name";
 import NeedCard from "../need-card";
 
 const limit = 4;
@@ -19,13 +20,6 @@ const HomeUrgentNeeds: FC = () => {
   if (!urgent.length) {
     return null;
   }
-
-  const placeOf = (locationId: string) => {
-    const location = locations.find(({ id }) => id === locationId);
-    const organisation = organisations.find(({ id }) => id === location?.organisationId);
-
-    return [organisation?.name, location?.name].filter(Boolean).join(', ');
-  };
 
   return (
     <Box component="section">
@@ -43,8 +37,9 @@ const HomeUrgentNeeds: FC = () => {
             key={need.id}
             name={need.name}
             category={need.category}
-            place={placeOf(need.locationId)}
+            place={placeName(need.locationId, locations, organisations)}
             to={`/locations/${need.locationId}`}
+            urgent
           />
         ))}
       </Box>

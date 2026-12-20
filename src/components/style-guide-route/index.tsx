@@ -83,6 +83,7 @@ const StyleGuideRoute: FC = () => {
             category="food"
             place={intl.formatMessage({ id: 'page.style-guide.sample.place' })}
             to="/needs"
+            urgent
           />
         </Box>
       </Section>
