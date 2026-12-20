@@ -33,4 +33,5 @@ jobs:
           ssh-key: ${{ secrets.DEPLOY_SSH_KEY }}
           known-hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
           pre-activate: node -e "require('./serverConfig.js')"
-          health-url: https://donatr.eu/
+          # an API route, so a release that cannot load the API (e.g. without JWT_SECRET) is rolled back
+          health-url: https://donatr.eu/api/organisations
