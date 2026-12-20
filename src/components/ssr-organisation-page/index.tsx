@@ -1,10 +1,11 @@
 import React, {FC} from "react";
 import {createIntl} from "react-intl";
-import {Location, Organisation, Translations} from "../../types";
+import {Location, Need, Organisation, Translations} from "../../types";
 import SsrPage from "../ssr-page";
 import SsrMeta from "../ssr-meta";
 import en from "../../providers/translations/en";
 import toMetaDescription from "../../utils/toMetaDescription";
+import toRecordById from "../../utils/toRecordById";
 import toPlace from "../../utils/toPlace";
 
 interface SsrOrganisationPageProps {
@@ -14,6 +15,7 @@ interface SsrOrganisationPageProps {
   title: string;
   organisation: Organisation;
   locations: Location[];
+  needs: Need[];
   translationMessages: Translations;
   initialMode?: 'dark' | 'light';
 }
@@ -21,6 +23,7 @@ interface SsrOrganisationPageProps {
 const SsrOrganisationPage: FC<SsrOrganisationPageProps> = ({
   locale,
   locations,
+  needs,
   organisation,
   path,
   publicUrl,
@@ -42,6 +45,11 @@ const SsrOrganisationPage: FC<SsrOrganisationPageProps> = ({
       publicUrl={publicUrl}
       translationMessages={translationMessages}
       initialMode={initialMode}
+      initialState={{
+        organisations: toRecordById([organisation]),
+        locations: toRecordById(locations),
+        needs: toRecordById(needs),
+      }}
       headers={(
         <SsrMeta
           publicUrl={publicUrl}

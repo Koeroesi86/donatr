@@ -188,6 +188,42 @@ describe('ssr', () => {
       expect(response.body).toContain('"@type":"Place"');
     });
 
+    it('renders the organisation and its records into the page and hands them to the client', async () => {
+      mockApi.one.mockResolvedValue({ id: 'org-1', name: 'Red Cross', description: 'We collect blankets.' });
+      mockResources({
+        translations: [english],
+        locations: [{ id: 'loc-1', organisationId: 'org-1', name: 'North Branch' }],
+        needs: [{ id: 'need-1', locationId: 'loc-1', name: 'Blankets' }, { id: 'need-2', locationId: 'loc-2', name: 'Bread' }],
+      });
+
+      const { body = '' } = await call('/organisations/org-1');
+      const page = new DOMParser().parseFromString(body, 'text/html');
+      const content = page.getElementById('root')?.textContent;
+      const inline = Array.from(page.scripts).find((s) => s.textContent?.includes('window.initialState'))?.textContent ?? '';
+
+      expect(content).toContain('We collect blankets.');
+      expect(content).toContain('North Branch');
+      expect(JSON.parse(inline.split('window.initialState = ')[1])).toMatchObject({
+        organisations: { 'org-1': { name: 'Red Cross' } },
+        locations: { 'loc-1': { name: 'North Branch' } },
+        needs: { 'need-1': { name: 'Blankets' } },
+      });
+      expect(inline).not.toContain('Bread');
+    });
+
+    it('renders the needs of a location into the page', async () => {
+      mockApi.one.mockImplementation(async (resource: string) => resource === 'locations'
+        ? { id: 'loc-1', organisationId: 'org-1', name: 'North Branch' }
+        : { id: 'org-1', name: 'Red Cross' });
+      mockResources({ translations: [english], needs: [{ id: 'need-1', locationId: 'loc-1', name: 'Blankets' }] });
+
+      const { body = '' } = await call('/locations/loc-1');
+      const content = new DOMParser().parseFromString(body, 'text/html').getElementById('root')?.textContent;
+
+      expect(content).toContain('North Branch');
+      expect(content).toContain('Blankets');
+    });
+
     it('answers 404 for an organisation that does not exist', async () => {
       const response = await call('/organisations/missing');
 
@@ -217,7 +253,7 @@ describe('ssr', () => {
       const inline = scripts.find((s) => s.textContent?.includes('window.initialTranslations'))?.textContent ?? '';
 
       expect(scripts.map((s) => s.textContent)).not.toContain('alert(1)');
-      expect(JSON.parse(inline.split('window.initialTranslations = ')[1])['page.home']).toBe(text);
+      expect(JSON.parse(inline.split('window.initialTranslations = ')[1].split('\n')[0])['page.home']).toBe(text);
     });
   });
 

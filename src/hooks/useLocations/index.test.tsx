@@ -27,11 +27,12 @@ describe('useLocations', () => {
     expect(mockApi.all).toHaveBeenCalledTimes(1);
   });
 
-  it('does not fetch when the store already has locations', () => {
+  it('returns the stored locations at once and then refreshes them', async () => {
+    mockApi.all.mockResolvedValue(locations);
     const { result } = renderHookWithStore(() => useLocations(), { locations: { l1: locations[0] } });
 
     expect(result.current).toEqual([locations[0]]);
-    expect(mockApi.all).not.toHaveBeenCalled();
+    await waitFor(() => expect(result.current).toHaveLength(locations.length));
   });
 
   it('filters by organisation', () => {

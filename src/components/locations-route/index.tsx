@@ -1,4 +1,4 @@
-import React, {FC, useEffect, useState} from 'react';
+import React, {FC, useState} from 'react';
 import {LatLngExpression} from "leaflet";
 import {CircularProgress, Container, Link, List, Typography} from "@mui/material";
 import {Link as RLink} from "react-router-dom";
@@ -8,10 +8,7 @@ import {SizedMapBlock} from "../map-block";
 import LocationListItem from "../location-list-item";
 import useLocations from "../../hooks/useLocations";
 import useNeeds from "../../hooks/useNeeds";
-import useApiClient from "../../hooks/useApiClient";
-import {useAppDispatch, useAppSelector} from "../../redux";
-import {getOrganisations} from "../../redux/selectors";
-import organisationsReducer from "../../redux/organisationsReducer";
+import useOrganisations from "../../hooks/useOrganisations";
 
 const LocationsRoute: FC = () => {
   const locations = useLocations();
@@ -20,17 +17,7 @@ const LocationsRoute: FC = () => {
     lat: 47.497913,
     lng: 19.040236,
   });
-  const apiOrganisation = useApiClient<'organisations'>('organisations');
-  const organisations = useAppSelector(getOrganisations());
-  const dispatch = useAppDispatch();
-
-  useEffect(() => {
-    if (!organisations.length) {
-      apiOrganisation.all()
-        .then((o) => dispatch(organisationsReducer.actions.setOrganisations(o)))
-        .catch(console.error);
-    }
-  }, [apiOrganisation, dispatch, organisations]);
+  const organisations = useOrganisations();
 
   if (!locations.length || !organisations.length) {
     return <CircularProgress />;

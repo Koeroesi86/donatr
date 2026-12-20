@@ -5,10 +5,10 @@ import {CacheProvider} from "@emotion/react";
 import createEmotionServer from "@emotion/server/create-instance";
 import createCache from "@emotion/cache";
 import {Provider} from "react-redux";
-import {configureStore} from "@reduxjs/toolkit";
 import App from "../app";
 import {Translations} from "../../types";
 import createInitialState from "../../redux/createInitialState";
+import {AppState, createStore} from "../../redux/store";
 import toScriptJson from "../../utils/toScriptJson";
 
 interface SsrPageProps {
@@ -18,33 +18,17 @@ interface SsrPageProps {
   title: string;
   headers?: ReactNode;
   translationMessages: Translations;
+  initialState?: Partial<AppState>;
   initialMode?: 'dark' | 'light';
 }
 
-const SsrPage: FC<SsrPageProps> = ({ headers, initialMode, locale, path, publicUrl, title, translationMessages }) => {
+const SsrPage: FC<SsrPageProps> = ({ headers, initialMode, initialState = {}, locale, path, publicUrl, title, translationMessages }) => {
   const cache = createCache({ key: 'css' });
   const { extractCriticalToChunks } = createEmotionServer(cache);
   const content = renderToString(
     <CacheProvider value={cache}>
       <StaticRouter location={path}>
-        <Provider
-          store={configureStore({
-            preloadedState: createInitialState({
-              locations: {},
-              organisations: {},
-              needs: {},
-              translations: {},
-              accesses: {},
-            }),
-            reducer: {
-              locations: s => s || {},
-              organisations: s => s || {},
-              needs: s => s || {},
-              translations: s => s || {},
-              accesses: s => s || {},
-            },
-          })}
-        >
+        <Provider store={createStore(createInitialState(initialState))}>
           <App initialLocale={locale} initialTranslations={translationMessages} initialMode={initialMode} />
         </Provider>
       </StaticRouter>
@@ -72,6 +56,7 @@ const SsrPage: FC<SsrPageProps> = ({ headers, initialMode, locale, path, publicU
               gtag('config', 'G-2X3EB64WTX');
               
               window.initialTranslations = ${toScriptJson(translationMessages)}
+              window.initialState = ${toScriptJson(initialState)}
             `
       }}/>
       <script defer src={`${publicUrl}static/bundle.js`}/>

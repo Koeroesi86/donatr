@@ -5,6 +5,7 @@ import SsrPage from "../ssr-page";
 import SsrMeta from "../ssr-meta";
 import en from "../../providers/translations/en";
 import toMetaDescription from "../../utils/toMetaDescription";
+import toRecordById from "../../utils/toRecordById";
 import toPlace from "../../utils/toPlace";
 
 interface SsrLocationPagePageProps {
@@ -45,6 +46,11 @@ const SsrLocationPage: FC<SsrLocationPagePageProps> = ({
       path={path}
       publicUrl={publicUrl} translationMessages={translationMessages}
       initialMode={initialMode}
+      initialState={{
+        organisations: toRecordById([organisation]),
+        locations: toRecordById([location]),
+        needs: toRecordById(needs),
+      }}
       headers={(
         <SsrMeta
           publicUrl={publicUrl}

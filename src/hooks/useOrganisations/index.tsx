@@ -10,11 +10,12 @@ const useOrganisations = () => {
   const organisations = useAppSelector(getOrganisations());
   const dispatch = useAppDispatch();
   
+  // the store can hold only the records of the server-rendered page, so it is always refreshed
   useEffect(() => {
-    if (organisations.length === 0) {
-      api.all().then((o) => dispatch(organisationsReducer.actions.setOrganisations(o))).catch(console.error);
-    }
-  }, [api, dispatch, organisations.length]);
+    api.all()
+      .then((o) => dispatch(organisationsReducer.actions.setOrganisations(o)))
+      .catch(console.error);
+  }, [api, dispatch]);
   
   return organisations.sort(sortByNames);
 };
