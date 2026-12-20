@@ -12,6 +12,12 @@ describe('<CountryFlag />', () => {
     expect(flag).toHaveAttribute('width', '30');
   });
 
+  it('can be hidden from assistive technology', () => {
+    render(<CountryFlag code="hu" alt="" />);
+
+    expect(screen.getByRole('presentation')).toHaveAttribute('alt', '');
+  });
+
   it('accepts a custom width', () => {
     render(<CountryFlag code="us" width="60" />);
 

@@ -1,5 +1,5 @@
 import React from "react";
-import {render, screen} from "@testing-library/react";
+import {render, screen, within} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {IntlProvider} from "react-intl";
 import LocaleDropdown from "./index";
@@ -41,10 +41,24 @@ describe('<LocaleDropdown />', () => {
     });
   });
 
-  it('shows the flag of the current locale', () => {
+  it('shows the flag and code of the current language on a button naming it', () => {
     renderDropdown('hu-HU', [english, hungarian]);
 
-    expect(screen.getByRole('img', { name: 'hu flag' })).toBeInTheDocument();
+    const button = screen.getByRole('button', { name: 'language.dropdown.label: Magyar (HU)' });
+
+    expect(button).toHaveTextContent('HU');
+    expect(within(button).getByRole('presentation')).toHaveAttribute('src', 'https://flagcdn.com/hu.svg');
+  });
+
+  it('names each language in the menu and marks the current one', async () => {
+    const user = userEvent.setup();
+    renderDropdown('hu-HU', [english, hungarian]);
+
+    await user.click(screen.getByRole('button'));
+
+    expect(screen.getByRole('menuitem', { name: /English\s*EN/ })).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('menuitem', { name: /Magyar\s*HU/ })).toHaveAttribute('aria-current', 'true');
+    expect(screen.getByText('Magyar')).toHaveAttribute('lang', 'hu-HU');
   });
 
   it('lists the available languages sorted and switches to the chosen one', async () => {
@@ -53,9 +67,9 @@ describe('<LocaleDropdown />', () => {
     setLocale.mockClear();
 
     await user.click(screen.getByRole('button'));
-    expect(screen.getAllByRole('menuitem').map((item) => item.getAttribute('aria-label'))).toEqual(['de', 'en', 'hu-HU']);
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['DeutschDE', 'EnglishEN', 'MagyarHU']);
 
-    await user.click(screen.getByRole('menuitem', { name: 'de' }));
+    await user.click(screen.getByRole('menuitem', { name: /Deutsch/ }));
 
     expect(setLocale).toHaveBeenCalledWith(german);
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();

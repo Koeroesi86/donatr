@@ -68,6 +68,7 @@ const App: FC<AppProps> = ({ initialLocale, initialTranslations = {}, initialMod
     setMessages(translation.translations);
     if (typeof window !== 'undefined') {
       setCookie('language', translation.id, 7);
+      document.documentElement.lang = translation.id.split('-')[0];
     }
   }, []);
 
@@ -99,7 +100,7 @@ const App: FC<AppProps> = ({ initialLocale, initialTranslations = {}, initialMod
                       <Typography variant="h6" component={RLink} to="/" color="inherit" sx={{ textDecoration: "none"}}>
                         <FormattedMessage id="site.name" />
                       </Typography>
-                      <Box sx={{ flexGrow: 1, padding: '0 20px' }}>
+                      <Box sx={{ flexGrow: 1, px: { xs: 1, md: 2.5 } }}>
                         <Box sx={{ display: { xs: 'none', md: 'block' } }}>
                           <NavLink to="/organisations">
                             <FormattedMessage id="page.organisations" />
