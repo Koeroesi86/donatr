@@ -11,7 +11,7 @@ interface MapBlockProps {
   center?: LatLngExpression;
   className?: string;
   zoom?: number;
-  markers: { lat: number; lng: number; popup: ReactNode, key: string, highlighted?: boolean }[];
+  markers: { lat: number; lng: number; popup?: ReactNode, key: string, highlighted?: boolean, onClick?: () => void }[];
   // replaces the map's own locating, when the parent tracks the position itself
   onLocate?: () => void;
   focus?: { position: GeoPoint; nearby: GeoPoint[] };
@@ -88,6 +88,22 @@ const FocusArea: FC<Pick<MapBlockProps, 'focus'>> = ({ focus }) => {
   return null;
 };
 
+// leaflet does not notice on its own that the block around it changed size
+const FollowSize: FC = () => {
+  const map = useMap();
+
+  useEffect(() => {
+    if (typeof ResizeObserver === 'undefined') return;
+
+    const observer = new ResizeObserver(() => map.invalidateSize());
+    observer.observe(map.getContainer());
+
+    return () => observer.disconnect();
+  }, [map]);
+
+  return null;
+};
+
 const MapBlock: FC<MapBlockProps> = ({ markers, className, center: initialCenter, zoom = 6, onLocate, focus }) => {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [center] = useState(initialCenter);
@@ -104,21 +120,25 @@ const MapBlock: FC<MapBlockProps> = ({ markers, className, center: initialCenter
       />
       <LocationMarker onLocate={onLocate} />
       <FocusArea focus={focus} />
+      <FollowSize />
       {markers.map((marker) => (
         <Marker
           key={marker.key}
           position={{lat: marker.lat, lng: marker.lng}}
           icon={marker.highlighted ? highlightedIcon : defaultIcon}
           zIndexOffset={marker.highlighted ? 1000 : 0}
+          eventHandlers={marker.onClick && { click: marker.onClick }}
           ref={m => {
             if (markers.length === 1 && m && m.openPopup) {
               timer.current = setTimeout(() => m.openPopup(), 10);
             }
           }}
         >
-          <Popup>
-            {marker.popup}
-          </Popup>
+          {marker.popup && (
+            <Popup>
+              {marker.popup}
+            </Popup>
+          )}
         </Marker>
       ))}
     </MapContainer>

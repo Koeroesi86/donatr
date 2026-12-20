@@ -13,6 +13,7 @@ import {createBrandTheme} from "../../utils/brand-theme";
 import en from "../../providers/translations/en";
 import SiteHeader from "../site-header";
 import SiteFooter from "../site-footer";
+import BottomTabs from "../bottom-tabs";
 
 interface AppProps {
   initialLocale: string;
@@ -67,6 +68,7 @@ const App: FC<AppProps> = ({ initialLocale, initialTranslations = {}, initialMod
                 {routesElement}
               </Box>
               <SiteFooter />
+              <BottomTabs />
             </Box>
             <Drawer open={isSidebarOpen} onClose={() => setIsSidebarOpen(false)}>
               <SidebarContents
