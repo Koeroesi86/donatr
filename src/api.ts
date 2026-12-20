@@ -12,7 +12,7 @@ const keepAliveCallback = createKeepAliveCallback(30 * 60 * 1000);
 
 const scheduleGC = createScheduleGC(30 * 1000);
 
-const provider = createProvider('json');
+const provider = createProvider('sqlite');
 
 const getResponseHeaders = (headers: ResponseEvent["headers"] = {}) => ({
   'Content-Type': 'application/json; charset=utf-8',

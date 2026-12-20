@@ -2,12 +2,17 @@
  * @jest-environment node
  */
 import JsonProvider from "./json";
+import SqliteProvider from "./sqlite";
 import * as translations from "./translations";
+import {Provider} from "../types";
 import {createTempDir, removeDir} from "../test/createTempDir";
 
-describe('JsonProvider', () => {
+describe.each([
+  ['JsonProvider', (dir: string): Provider => new JsonProvider({ basePath: dir })],
+  ['SqliteProvider', (): Provider => new SqliteProvider({ file: ':memory:' })],
+])('%s', (_, create) => {
   let dir: string;
-  let provider: JsonProvider;
+  let provider: Provider;
 
   const seed = async () => {
     await provider.setOrganisation({ id: 'org-1', name: 'Red Cross' });
@@ -22,7 +27,7 @@ describe('JsonProvider', () => {
 
   beforeEach(() => {
     dir = createTempDir();
-    provider = new JsonProvider({ basePath: dir });
+    provider = create(dir);
   });
 
   afterEach(() => removeDir(dir));
@@ -109,6 +114,7 @@ describe('JsonProvider', () => {
 
   describe('accesses', () => {
     beforeEach(async () => {
+      await provider.setOrganisation({ id: 'org-1', name: 'Red Cross' });
       await provider.setAccess({ id: 'a1', code: 'secret-1', all: true });
       await provider.setAccess({ id: 'a2', code: 'secret-2', organisationIds: ['org-1'], translations: false });
     });
