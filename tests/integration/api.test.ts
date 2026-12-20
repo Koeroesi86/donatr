@@ -162,6 +162,17 @@ describe('api', () => {
       expect((await call('GET', '/api/needs/need-1')).json).toMatchObject({ name: 'Bread', originalName: 'Bread' });
     });
 
+    it('lists english first while no english translation is stored', async () => {
+      expect((await call('GET', '/api/translations')).json).toEqual([{ id: 'en', translations: {} }]);
+
+      await call('PUT', '/api/translations/hu', {
+        token: await tokenFor(translatorAccess),
+        body: { id: 'hu', translations: { 'site.tagline': 'Adj' } },
+      });
+
+      expect((await call('GET', '/api/translations')).json.map((t: { id: string }) => t.id)).toEqual(['en', 'hu']);
+    });
+
     it('serves translations with english defaults', async () => {
       const response = await call('GET', '/api/translations/en');
 
