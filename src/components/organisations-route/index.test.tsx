@@ -3,7 +3,7 @@ import {screen} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import OrganisationsRoute from "./index";
 import {renderWithProviders} from "../../test/renderWithProviders";
-import {Organisation} from "../../types";
+import {Need, Organisation} from "../../types";
 
 const organisations: Organisation[] = [
   { id: 'o1', name: 'Red Cross' },
@@ -11,13 +11,18 @@ const organisations: Organisation[] = [
 ];
 
 jest.mock('../../hooks/useOrganisations', () => ({ __esModule: true, default: () => organisations }));
-jest.mock('../../hooks/useLocations', () => ({ __esModule: true, default: () => [] }));
+jest.mock('../../hooks/useLocations', () => ({
+  __esModule: true,
+  default: () => [{ id: 'l1', organisationId: 'o1', name: 'North' }],
+}));
+let mockNeeds: Need[] = [];
+jest.mock('../../hooks/useNeeds', () => ({ __esModule: true, default: () => mockNeeds }));
 
 const renderOrganisations = (route = '/organisations') => renderWithProviders(<OrganisationsRoute />, {
   route,
   messages: {
     'input.organisations.search.label': 'Search organisations',
-    'input.organisations.search.clear': 'Clear search',
+    'input.search.clear': 'Clear search',
     'page.organisations.search.empty': 'Nothing found',
   },
 });
@@ -56,5 +61,20 @@ describe('<OrganisationsRoute />', () => {
 
     expect(listed()).toEqual([]);
     expect(screen.getByRole('status')).toHaveTextContent('Nothing found');
+  });
+
+  it('counts the urgent needs of each organisation', () => {
+    mockNeeds = [{ id: 'n1', name: 'Bread', originalName: 'Bread', locationId: 'l1', urgentUntil: Date.now() + 60000 }];
+    renderOrganisations();
+
+    expect(screen.getByText('page.organisations.urgent.count')).toBeInTheDocument();
+    expect(screen.getByText('page.organisations.urgent.none')).toBeInTheDocument();
+  });
+
+  it('says nothing about urgency before the needs arrive', () => {
+    mockNeeds = [];
+    renderOrganisations();
+
+    expect(screen.queryByText(/page\.organisations\.urgent/)).not.toBeInTheDocument();
   });
 });

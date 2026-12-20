@@ -1,30 +1,13 @@
 import React, {FC, useState} from "react";
-import {
-  Avatar,
-  Box,
-  Button,
-  Card,
-  CardActions,
-  CardHeader,
-  CircularProgress,
-  Container,
-  IconButton,
-  InputAdornment,
-  Link,
-  TextField,
-  Typography
-} from "@mui/material";
+import {Box, CircularProgress, Container, Typography} from "@mui/material";
 import {FormattedMessage, useIntl} from "react-intl";
-import {Link as RLink, useSearchParams} from "react-router-dom";
-import ClearIcon from "@mui/icons-material/Clear";
+import {useSearchParams} from "react-router-dom";
 import useOrganisations from "../../hooks/useOrganisations";
 import useLocations from "../../hooks/useLocations";
-
-const capitalLetters = (value: string) =>
-  value
-    .split('')
-    .filter((a) => a.toUpperCase() === a && a.trim() === a)
-    .join('')
+import useNeeds from "../../hooks/useNeeds";
+import {isUrgent} from "../../utils/urgency";
+import OrganisationCard from "../organisation-card";
+import SearchField from "../search-field";
 
 // Ignores case and accents, so that "elelmiszer" finds "Élelmiszer"
 const toSearchable = (value: string) =>
@@ -37,6 +20,7 @@ const OrganisationsRoute: FC = () => {
   const intl = useIntl();
   const organisations = useOrganisations();
   const locations = useLocations();
+  const needs = useNeeds();
   const [searchParams, setSearchParams] = useSearchParams();
   const [term, setTerm] = useState<string>(searchParams.get('s') ?? '');
   const matches = organisations.filter(({ name }) => toSearchable(name).includes(toSearchable(term.trim())));
@@ -44,66 +28,41 @@ const OrganisationsRoute: FC = () => {
     setTerm(value);
     setSearchParams(value ? { s: value } : {}, { replace: true });
   };
+  const locationIdsOf = (organisationId: string) => locations
+    .filter((location) => location.organisationId === organisationId)
+    .map(({ id }) => id);
+  // unknown until the needs have arrived, so that nothing claims there is nothing urgent
+  const urgentCountOf = (locationIds: string[]) => needs.length
+    ? needs.filter((need) => locationIds.includes(need.locationId) && isUrgent(need)).length
+    : undefined;
+
   return (
-    <Container maxWidth="lg">
-      <Typography variant="h3" sx={{ my: 2 }}>
+    <Container maxWidth="lg" sx={{ display: 'flex', flexDirection: 'column', gap: 3, py: { xs: 3, md: 5 } }}>
+      <Typography variant="h3" component="h1">
         <FormattedMessage id="page.organisations" />
       </Typography>
-      <TextField
+      <SearchField
         label={intl.formatMessage({ id: 'input.organisations.search.label' })}
         value={term}
-        variant="standard"
-        onChange={(e) => search(e.target.value)}
-        sx={{ my: 2 }}
-        fullWidth
-        slotProps={{ input: {
-          endAdornment: (
-            <InputAdornment position="end">
-              <IconButton
-                aria-label={intl.formatMessage({ id: 'input.organisations.search.clear' })}
-                onClick={() => search('')}
-                edge="end"
-              >
-                <ClearIcon />
-              </IconButton>
-            </InputAdornment>
-          )
-        } }}
+        onChange={search}
       />
       {organisations.length > 0 && matches.length === 0 && (
-        <Typography role="status" sx={{ my: 2 }}>
+        <Typography role="status">
           <FormattedMessage id="page.organisations.search.empty" />
         </Typography>
       )}
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-evenly' }}>
-        {organisations.length === 0 && (
-          <CircularProgress />
-        )}
-        {matches.map(organisation => (
-          <Card
+      {organisations.length === 0 && (
+        <CircularProgress sx={{ alignSelf: 'center' }} />
+      )}
+      <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))', md: 'repeat(3, minmax(0, 1fr))' } }}>
+        {matches.map((organisation) => (
+          <OrganisationCard
             key={`organisation-${organisation.id}`}
-            sx={{
-              maxWidth: 345,
-              my: 2,
-              display: 'flex',
-              flexDirection: 'column',
-              width: { xs: '100%', sm: '100%', md: '50%', lg: '33%', xl: '33%' },
-            }}
-          >
-            <CardHeader
-              title={<Link component={RLink} to={`/organisations/${organisation.id}`}>{organisation.name}</Link>}
-              subheader={intl.formatMessage(
-                { id: 'page.organisations.locations.count' },
-                { count: locations.filter((l) => l.organisationId === organisation.id).length }
-              )}
-              avatar={<Avatar>{capitalLetters(organisation.name).substring(0, 2)}</Avatar>}
-            />
-            <CardActions sx={{ justifyContent: 'flex-end' }}>
-              <Button component={RLink} to={`/organisations/${organisation.id}`}>
-                <FormattedMessage id="page.organisations.more" />
-              </Button>
-            </CardActions>
-          </Card>
+            organisation={organisation}
+            colorIndex={organisations.indexOf(organisation)}
+            locationCount={locationIdsOf(organisation.id).length}
+            urgentCount={urgentCountOf(locationIdsOf(organisation.id))}
+          />
         ))}
       </Box>
     </Container>

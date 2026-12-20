@@ -61,6 +61,13 @@ const createConfig = (_env: unknown, { mode = 'production' }: Argv = {}): Config
         new WebpackBar({
           name: "client"
         }),
+        // the web server guesses the charset from the file, the byte order mark keeps it from guessing us-ascii
+        new webpack.BannerPlugin({
+          banner: '\ufeff',
+          raw: true,
+          test: /\.js$/,
+          stage: webpack.Compilation.PROCESS_ASSETS_STAGE_OPTIMIZE_TRANSFER,
+        }),
         new webpack.DefinePlugin({ 'process.env.PUBLIC_URL': JSON.stringify(publicUrl) }),
         new CopyPlugin({
           patterns: [
