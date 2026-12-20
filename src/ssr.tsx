@@ -62,11 +62,15 @@ const worker: Worker = async (event, callback): Promise<void> => {
     }
 
     if (event.path === '/sitemap.xml') {
-      const sitemap = sitemapBuilder(
-        publicUrl,
-        routes
-          .flatMap((r) => r.path && r.path !== '*' && r.path !== '/edit' ? [r.path] : [])
-      );
+      const [organisations, locations] = await Promise.all([
+        apiClient.all<'organisations'>('organisations'),
+        apiClient.all<'locations'>('locations'),
+      ]);
+      const sitemap = sitemapBuilder(publicUrl, [
+        ...routes.flatMap((r) => r.path && r.path !== '*' && r.path !== '/edit' ? [r.path] : []),
+        ...organisations.map((organisation) => `/organisations/${organisation.id}`),
+        ...locations.map((location) => `/locations/${location.id}`),
+      ]);
       callback({
         statusCode: 200,
         headers: {
@@ -120,6 +124,7 @@ const worker: Worker = async (event, callback): Promise<void> => {
       if (event.pathFragments.length === 2) {
         const organisation = await apiClient.one<'organisations'>('organisations', event.pathFragments[1]);
         if (organisation) {
+          const locations = await apiClient.all<'locations'>('locations', { organisationId: organisation.id });
           callback({
             statusCode: 200,
             headers: {
@@ -132,6 +137,7 @@ const worker: Worker = async (event, callback): Promise<void> => {
                 locale={locale}
                 title={pageTitle}
                 organisation={organisation}
+                locations={locations}
                 translationMessages={translation.translations}
               />
             ),
@@ -165,7 +171,10 @@ const worker: Worker = async (event, callback): Promise<void> => {
       if (event.pathFragments.length === 2) {
         const location = await apiClient.one<'locations'>('locations', event.pathFragments[1]);
         if (location) {
-          const organisation = await apiClient.one<'organisations'>('organisations', location.organisationId);
+          const [organisation, needs] = await Promise.all([
+            apiClient.one<'organisations'>('organisations', location.organisationId),
+            apiClient.all<'needs'>('needs', { locationId: location.id }),
+          ]);
           callback({
             statusCode: 200,
             headers: {
@@ -179,6 +188,7 @@ const worker: Worker = async (event, callback): Promise<void> => {
                 title={pageTitle}
                 organisation={organisation}
                 location={location}
+                needs={needs}
                 translationMessages={translation.translations}
               />
             ),

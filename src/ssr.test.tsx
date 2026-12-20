@@ -33,12 +33,16 @@ const request = (path: string, headers: RequestEvent['headers'] = {}): RequestEv
 describe('ssr', () => {
   let call: (path: string, headers?: RequestEvent['headers']) => Promise<ResponseEvent>;
 
+  const mockResources = (resources: Record<string, object[]>) =>
+    mockApi.all.mockImplementation(async (resource: string) => resources[resource] ?? []);
+
   beforeEach(async () => {
     jest.resetModules();
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
     jest.spyOn(console, 'warn').mockImplementation(() => undefined);
     process.env.PUBLIC_URL = 'https://donatr.test/';
-    mockApi.all.mockReset().mockResolvedValue([english, hungarian]);
+    mockApi.all.mockReset();
+    mockResources({ translations: [english, hungarian] });
     mockApi.one.mockReset().mockResolvedValue(undefined);
 
     const { default: worker } = await import('./ssr');
@@ -72,6 +76,15 @@ describe('ssr', () => {
       expect(response.body).toContain('<loc>https://donatr.test/about</loc>');
       expect(response.body).not.toContain('/edit');
       expect(response.body).not.toContain('*');
+    });
+
+    it('lists every organisation and location page', async () => {
+      mockResources({ translations: [english], organisations: [{ id: 'org-1' }], locations: [{ id: 'loc-1' }] });
+
+      const response = await call('/sitemap.xml');
+
+      expect(response.body).toContain('<loc>https://donatr.test/organisations/org-1</loc>');
+      expect(response.body).toContain('<loc>https://donatr.test/locations/loc-1</loc>');
     });
   });
 
@@ -130,6 +143,49 @@ describe('ssr', () => {
       expect(mockApi.one).toHaveBeenCalledWith('organisations', 'org-1');
       expect(response.statusCode).toBe(200);
       expect(response.body).toContain('Red Cross');
+    });
+
+    it('gives an organisation page its own title, description and structured data', async () => {
+      mockApi.one.mockResolvedValue({ id: 'org-1', name: 'Red Cross', description: '**Blankets** </script> wanted' });
+      mockResources({
+        translations: [english],
+        locations: [{ id: 'loc-1', name: 'North Branch', location: { lat: 1, lng: 2, text: 'Main street 1' } }],
+      });
+
+      const { body = '' } = await call('/organisations/org-1');
+      const head = new DOMParser().parseFromString(body, 'text/html').head;
+      const structuredData = JSON.parse(head.querySelector('script[type="application/ld+json"]')?.textContent ?? '{}');
+
+      expect(head.querySelector('title')?.textContent).toBe('Red Cross | Help Ukraine');
+      expect(head.querySelector('meta[name="description"]')?.getAttribute('content')).toBe('Blankets </script> wanted');
+      expect(head.querySelector('meta[property="og:url"]')?.getAttribute('content'))
+        .toBe('https://donatr.test/organisations/org-1');
+      expect(structuredData).toMatchObject({
+        '@type': 'Organization',
+        name: 'Red Cross',
+        description: 'Blankets </script> wanted',
+        location: [{ '@type': 'Place', name: 'North Branch', address: 'Main street 1' }],
+      });
+    });
+
+    it('describes an organisation without a description by its name', async () => {
+      mockApi.one.mockResolvedValue({ id: 'org-1', name: 'Red Cross' });
+
+      const response = await call('/organisations/org-1');
+
+      expect(response.body).toContain('content="Red Cross: locations and needed donations."');
+    });
+
+    it('describes a location page by its address and needs', async () => {
+      mockApi.one.mockImplementation(async (resource: string) => resource === 'locations'
+        ? { id: 'loc-1', organisationId: 'org-1', name: 'North Branch', location: { lat: 1, lng: 2, text: 'Main street 1' } }
+        : { id: 'org-1', name: 'Red Cross' });
+      mockResources({ translations: [english], needs: [{ id: 'need-1', name: 'Blankets' }] });
+
+      const response = await call('/locations/loc-1');
+
+      expect(response.body).toContain('content="Red Cross, North Branch, Main street 1. Needs: Blankets"');
+      expect(response.body).toContain('"@type":"Place"');
     });
 
     it('answers 404 for an organisation that does not exist', async () => {
