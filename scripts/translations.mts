@@ -23,7 +23,10 @@ const getSource = async () => resourceSchema.parse(await (await request('transla
 const missing = async () => {
   const [source, languages] = await Promise.all([getSource(), getAll()]);
   const keysByLanguage = Object.fromEntries(
-    languages.map(({ id, translations }) => [id, Object.keys(source).filter((key) => !translations[key])]),
+    // english is the source, there is nothing to translate
+    languages
+      .filter(({ id }) => id !== 'en')
+      .map(({ id, translations }) => [id, Object.keys(source).filter((key) => !translations[key])]),
   );
   const keys = new Set(Object.values(keysByLanguage).flat());
 

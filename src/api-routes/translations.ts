@@ -8,8 +8,15 @@ const translationRoutes = (provider: Provider) => {
 
   const show = async ({ event, params }: Context) => cacheable(event, await provider.getTranslation(params.id));
 
+  // english is built in, so it is offered even while nothing is stored for it
+  const list = async ({ event }: Context) => {
+    const { result, modified } = await provider.getTranslations();
+    const hasEnglish = result.some(({ id }) => id === 'en');
+    return cacheable(event, { result: hasEnglish ? result : [{ id: 'en', translations: {} }, ...result], modified });
+  };
+
   return group('/translations',
-    any('/', async ({ event }) => cacheable(event, await provider.getTranslations())),
+    any('/', list),
     guard(canTranslate, put('/:id', async (context) => {
       const content = JSON.parse(context.body);
       ensureId(context.params.id, content);

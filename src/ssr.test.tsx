@@ -121,6 +121,15 @@ describe('ssr', () => {
   });
 
   describe('pages', () => {
+    it('uses the built-in english texts for a language without stored ones', async () => {
+      mockResources({ translations: [{ id: 'en', translations: {} }] });
+
+      const response = await call('/');
+
+      expect(response.statusCode).toBe(200);
+      expect(response.body).toContain('<title>donatr – Give what is needed, where it is needed.</title>');
+    });
+
     it('renders the main page as a complete html document', async () => {
       const response = await call('/');
 
