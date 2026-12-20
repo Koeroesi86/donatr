@@ -13,6 +13,7 @@ import createScheduleGC from "./utils/createScheduleGC";
 import ensureMode from "./utils/ensureMode";
 import routes from "./utils/routes";
 import SsrMainPage from "./components/ssr-main-page";
+import toRecordById from "./utils/toRecordById";
 
 const keepAliveCallback = createKeepAliveCallback(10 * 60 * 1000);
 
@@ -103,6 +104,10 @@ const worker: Worker = async (event, callback): Promise<void> => {
 
     if (event.pathFragments[0] === 'organisations') {
       if (event.pathFragments.length === 1) {
+        const [organisations, locations] = await Promise.all([
+          apiClient.all<'organisations'>('organisations'),
+          apiClient.all<'locations'>('locations'),
+        ]);
         callback({
           statusCode: 200,
           headers: {
@@ -116,6 +121,10 @@ const worker: Worker = async (event, callback): Promise<void> => {
               title={pageTitle}
               translationMessages={translation.translations}
               initialMode={ensureMode(cookies.mode)}
+              initialState={{
+                organisations: toRecordById(organisations),
+                locations: toRecordById(locations),
+              }}
             />
           ),
         });

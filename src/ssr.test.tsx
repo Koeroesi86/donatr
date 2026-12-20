@@ -224,6 +224,28 @@ describe('ssr', () => {
       expect(content).toContain('Blankets');
     });
 
+    it('renders the organisations list into the page and hands it to the client', async () => {
+      mockResources({
+        translations: [english],
+        organisations: [{ id: 'org-1', name: 'Red Cross' }, { id: 'org-2', name: 'Food Bank' }],
+        locations: [{ id: 'loc-1', organisationId: 'org-1', name: 'North Branch' }],
+      });
+
+      const response = await call('/organisations');
+      const page = new DOMParser().parseFromString(response.body ?? '', 'text/html');
+      const root = page.getElementById('root');
+      const inline = Array.from(page.scripts).find((s) => s.textContent?.includes('window.initialState'))?.textContent ?? '';
+
+      expect(response.statusCode).toBe(200);
+      expect(root?.textContent).toContain('Red Cross');
+      expect(root?.textContent).toContain('Food Bank');
+      expect(root?.querySelector('[role="progressbar"]')).toBeNull();
+      expect(JSON.parse(inline.split('window.initialState = ')[1])).toMatchObject({
+        organisations: { 'org-1': { name: 'Red Cross' }, 'org-2': { name: 'Food Bank' } },
+        locations: { 'loc-1': { organisationId: 'org-1' } },
+      });
+    });
+
     it('answers 404 for an organisation that does not exist', async () => {
       const response = await call('/organisations/missing');
 
