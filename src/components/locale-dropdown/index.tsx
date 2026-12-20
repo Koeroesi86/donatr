@@ -46,7 +46,7 @@ const LocaleDropdown: FC<LocaleDropdownProps> = ({ locale, setLocale }) => {
     setLocale(translations[0]);
   }, [locale, setLocale, translations]);
   const localeIds = translations.map((t) => t.id);
-  const buttonLabel = `${intl.formatMessage({ id: 'language.dropdown.label' })}: ${getLanguageName(locale, localeIds)} (${getLanguageCode(locale)})`;
+  const buttonLabel = `${intl.formatMessage({ id: 'language.dropdown.label' })}: ${getLanguageName(locale, localeIds)}, ${getLanguageCode(locale)}`;
   return (
     <>
       <Tooltip title={buttonLabel}>
