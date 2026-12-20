@@ -64,6 +64,35 @@ describe('<Needs />', () => {
     ]);
   });
 
+  it('filters by category, keeping the choice in the url next to the search', async () => {
+    const user = userEvent.setup();
+    mockNeedsApi.all.mockResolvedValue([blankets, { ...bread, category: 'food' }]);
+    renderNeeds('/needs?s=b');
+    await screen.findByText('Blankets');
+    expect(await screen.findByText('map with 1 markers')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'need.category.food' }));
+
+    expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual(['need.category.foodFresh breadlocation']);
+    expect(screen.getByRole('button', { name: 'need.category.food' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByLabelText('Search needs')).toHaveValue('b');
+
+    await user.click(screen.getByRole('button', { name: 'input.needs.category.all' }));
+
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+  });
+
+  it('starts with the category from the url, also without a search', async () => {
+    mockNeedsApi.all.mockResolvedValue([blankets, { ...bread, category: 'food' }]);
+    renderNeeds('/needs?category=food');
+
+    await screen.findByText('Fresh bread');
+    await waitFor(() => expect(mockNeedsApi.all).toHaveBeenCalled());
+
+    expect(screen.queryByText('Blankets')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'need.category.food' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
   it('does not show a map while no search was made', async () => {
     renderNeeds();
 
@@ -109,7 +138,7 @@ describe('<Needs />', () => {
     renderNeeds('/needs?s=flour');
     await screen.findByText('Blankets');
 
-    await user.click(screen.getByRole('button'));
+    await user.click(screen.getByRole('button', { name: 'toggle password visibility' }));
 
     expect(screen.getByLabelText('Search needs')).toHaveValue('');
     await waitFor(() => expect(mockNeedsApi.all).toHaveBeenLastCalledWith({ search: '' }));

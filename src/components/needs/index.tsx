@@ -1,10 +1,12 @@
 import React, {FC, useEffect, useMemo, useRef, useState} from "react";
 import debounce from "lodash.debounce";
 import {
+  Chip,
   Container,
   IconButton,
   InputAdornment,
   Link,
+  Stack,
   TextField,
   Typography
 } from "@mui/material";
@@ -16,8 +18,22 @@ import {GeoLocationResource, NeedResource} from "../../types";
 import {hasGeoLocation, sortByNames} from "../../utils";
 import {isUrgent} from "../../utils/urgency";
 import NeedList from "../need-list";
+import {categoryIcons} from "../need-icon";
+import {NeedCategory, needCategories} from "../../utils/need-categories";
 import {SizedMapBlock} from "../map-block";
 import useApiClient from "../../hooks/useApiClient";
+
+const withParam = (params: URLSearchParams, name: string, value?: string) => {
+  const next = new URLSearchParams(params);
+
+  if (value) {
+    next.set(name, value);
+  } else {
+    next.delete(name);
+  }
+
+  return next;
+};
 
 const Needs: FC = () => {
   const intl = useIntl();
@@ -33,8 +49,8 @@ const Needs: FC = () => {
   });
   const search = useMemo(() => debounce((search: string) => {
     const { searchParams: currentParams, setSearchParams: setCurrentParams } = routerRef.current;
-    if (currentParams.get('s') !== search) {
-      setCurrentParams(search ? { s: search } : {});
+    if ((currentParams.get('s') ?? '') !== search) {
+      setCurrentParams(withParam(currentParams, 's', search));
     }
     api.all({ search })
       .then((data) => data.sort(sortByNames))
@@ -63,8 +79,13 @@ const Needs: FC = () => {
     search(term);
   }, [term, search]);
 
-  const urgent = listing.filter(isUrgent);
-  const other = listing.filter((need) => !isUrgent(need));
+  // an unknown category in the url shows everything
+  const selected = needCategories.find((category) => category === searchParams.get('category'));
+  const visible = listing.filter((need) => !selected || need.category === selected);
+  const urgent = visible.filter(isUrgent);
+  const other = visible.filter((need) => !isUrgent(need));
+  const markedLocations = locations.filter((location) => visible.some((need) => need.locationId === location.id));
+  const selectCategory = (category?: NeedCategory) => setSearchParams(withParam(searchParams, 'category', category));
 
   return (
     <Container maxWidth="lg">
@@ -90,6 +111,28 @@ const Needs: FC = () => {
           )
         } }}
       />
+      <Stack direction="row" useFlexGap spacing={1} sx={{ flexWrap: 'wrap', mb: 2 }}>
+        <Chip
+          label={intl.formatMessage({ id: 'input.needs.category.all' })}
+          color={selected ? 'default' : 'primary'}
+          aria-pressed={!selected}
+          onClick={() => selectCategory()}
+        />
+        {needCategories.map((category) => {
+          const Icon = categoryIcons[category];
+
+          return (
+            <Chip
+              key={category}
+              icon={<Icon />}
+              label={intl.formatMessage({ id: `need.category.${category}` })}
+              color={selected === category ? 'primary' : 'default'}
+              aria-pressed={selected === category}
+              onClick={() => selectCategory(category)}
+            />
+          );
+        })}
+      </Stack>
       {urgent.length > 0 && (
         <>
           <Typography variant="h5" component="h2">
@@ -104,11 +147,11 @@ const Needs: FC = () => {
         </>
       )}
       <NeedList needs={other} />
-      {locations.length > 0 && (
+      {markedLocations.length > 0 && (
         <SizedMapBlock
           center={center}
           zoom={6}
-          markers={locations.map((loc) => ({
+          markers={markedLocations.map((loc) => ({
             lat: loc.location.lat,
             lng: loc.location.lng,
             key: `${loc.id}-marker`,

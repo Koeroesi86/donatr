@@ -2,6 +2,7 @@ import {Kysely, sql, Transaction} from "kysely";
 import {z} from "zod";
 import {Access, LocationResource, NeedResource, OrganisationResource, TranslationsResource} from "../../types";
 import {Database, tableSchemas} from "./schema.generated";
+import {needCategories} from "../../utils/need-categories";
 
 const accessBase = { id: z.string(), code: z.string(), translations: z.boolean().default(false) };
 
@@ -25,6 +26,7 @@ export const needSchema = z.object({
   locationId: z.string(),
   name: z.string(),
   urgentUntil: z.number().optional(),
+  category: z.enum(needCategories).optional(),
 });
 
 export const translationSchema = z.object({ id: z.string(), translations: z.record(z.string(), z.string()) });
@@ -50,9 +52,15 @@ export const toLocation = (row: unknown): LocationResource => {
 };
 
 export const toNeed = (row: unknown): NeedResource => {
-  const { id, location_id, name, urgent_until } = tableSchemas.need.parse(row);
+  const { id, location_id, name, urgent_until, category } = tableSchemas.need.parse(row);
 
-  return { id, locationId: location_id, name, ...(urgent_until !== null && { urgentUntil: urgent_until }) };
+  return {
+    id,
+    locationId: location_id,
+    name,
+    ...(urgent_until !== null && { urgentUntil: urgent_until }),
+    ...(category !== null && { category: needSchema.shape.category.parse(category) }),
+  };
 };
 
 export const toAccess = (row: unknown, organisationIds: string[], locationIds: string[]): Access => {
@@ -94,11 +102,13 @@ export const saveLocation = async (db: Kysely<Database>, location: LocationResou
 };
 
 export const saveNeed = async (db: Kysely<Database>, need: NeedResource, modified: number) => {
+  const { category } = needSchema.parse(need);
   const row = tableSchemas.need.parse({
     id: need.id,
     location_id: need.locationId,
     name: need.name,
     urgent_until: need.urgentUntil ?? null,
+    category: category ?? null,
     modified,
   });
 

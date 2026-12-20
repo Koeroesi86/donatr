@@ -26,12 +26,16 @@ const needRoutes = (provider: Provider) => {
   const show = async ({ event, params }: Context) =>
     found(event, await provider.getNeed(params.id, event.headers['x-target-locale']));
 
-  // without the flag the urgency stays as it is, so renaming a need neither ends nor renews it
-  const save = async ({ urgent, ...need }: NeedInput) => {
-    const current = urgent === undefined ? await provider.getNeed(need.id) : undefined;
-    const marked = urgent === true ? nextUrgencyEnd() : undefined;
+  // what is left out stays as it is, so renaming a need keeps its urgency and category
+  const save = async ({ urgent, category, ...need }: NeedInput) => {
+    const { result } = await provider.getNeed(need.id);
+    const marked = urgent ? nextUrgencyEnd() : undefined;
 
-    await provider.setNeed({ ...need, urgentUntil: current ? current.result?.urgentUntil : marked });
+    await provider.setNeed({
+      ...need,
+      urgentUntil: urgent === undefined ? result?.urgentUntil : marked,
+      category: category === undefined ? result?.category : category ?? undefined,
+    });
   };
 
   return group('/needs',

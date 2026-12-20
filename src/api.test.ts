@@ -386,6 +386,25 @@ describe('api', () => {
       expect(await record('need', 'need-1')).not.toHaveProperty('urgentUntil');
     });
 
+    it('sets a category, keeps it on rename, removes it on null and refuses unknown ones', async () => {
+      const token = await tokenFor(locationAccess);
+      const need = { id: 'need-1', locationId: 'loc-1', name: 'Bread' };
+
+      await call('PUT', '/api/needs/need-1', { token, body: { ...need, category: 'food' } });
+      await call('PUT', '/api/needs/need-1', { token, body: { ...need, name: 'Rye bread' } });
+
+      expect(await record('need', 'need-1')).toMatchObject({ name: 'Rye bread', category: 'food' });
+
+      const unknown = await call('PUT', '/api/needs/need-1', { token, body: { ...need, category: 'toys' } });
+
+      expect(unknown.statusCode).toBeGreaterThanOrEqual(400);
+      expect(await record('need', 'need-1')).toMatchObject({ category: 'food' });
+
+      await call('PUT', '/api/needs/need-1', { token, body: { ...need, category: null } });
+
+      expect(await record('need', 'need-1')).not.toHaveProperty('category');
+    });
+
     it('updates and deletes needs of the own location only', async () => {
       const token = await tokenFor(locationAccess);
 

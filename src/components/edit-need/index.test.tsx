@@ -41,6 +41,24 @@ describe('<EditNeed />', () => {
     expect(mockApi.update).toHaveBeenLastCalledWith({ ...sent, urgent: false });
   });
 
+  it('sets the category', async () => {
+    renderNeed();
+
+    await userEvent.click(screen.getByRole('combobox'));
+    await userEvent.click(screen.getByRole('option', { name: 'need.category.food' }));
+
+    expect(mockApi.update).toHaveBeenLastCalledWith({ ...sent, category: 'food' });
+  });
+
+  it('removes the category', async () => {
+    renderWithProviders(<EditNeed need={{ ...need, category: 'food' }} onUpdate={jest.fn()} onRemove={jest.fn()} />);
+
+    await userEvent.click(screen.getByRole('combobox'));
+    await userEvent.click(screen.getByRole('option', { name: 'input.need.category.none' }));
+
+    expect(mockApi.update).toHaveBeenLastCalledWith({ ...sent, category: null });
+  });
+
   it('shows a need as not urgent once the urgency ran out', () => {
     renderNeed(Date.now() - 1000);
 
