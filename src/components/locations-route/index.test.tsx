@@ -17,8 +17,9 @@ jest.mock('../../hooks/useApiClient', () => ({
 }));
 jest.mock('../map-block', () => ({
   __esModule: true,
-  FillMapBlock: ({ markers, onLocate }: { markers: { key: string; highlighted: boolean }[]; onLocate: () => void }) => (
+  FillMapBlock: ({ markers, onLocate }: { markers: { key: string; highlighted: boolean; onClick: () => void }[]; onLocate: () => void }) => (
     <>
+      {markers.map((m) => <button key={m.key} onClick={m.onClick}>{m.key}</button>)}
       <div>highlighted: {markers.filter((m) => m.highlighted).map((m) => m.key).join()}</div>
       <button onClick={onLocate}>locate</button>
     </>
@@ -42,6 +43,7 @@ const locations: Location[] = [
 
 describe('<LocationsRoute />', () => {
   beforeEach(() => {
+    Reflect.deleteProperty(window, 'matchMedia');
     Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition } });
     getCurrentPosition.mockReset();
     mockApis.locations.all.mockReset().mockResolvedValue(locations);
@@ -59,6 +61,26 @@ describe('<LocationsRoute />', () => {
       'Acorn HelpDelta Street',
       'Zebra AidAlpha Street',
     ]);
+  });
+
+  it('shows the picked place instead of the list on narrow screens', async () => {
+    const user = userEvent.setup();
+    window.matchMedia = jest.fn().mockImplementation((query) => ({
+      matches: true,
+      media: query,
+      addListener: jest.fn(),
+      removeListener: jest.fn(),
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+    }));
+    renderWithProviders(<LocationsRoute />);
+    await screen.findByText('Alpha Street');
+
+    await user.click(screen.getByRole('button', { name: 'l1-marker' }));
+    expect(names()).toEqual(['Alpha Street', 'page.location.directions']);
+
+    await user.click(screen.getByRole('button', { name: 'input.close' }));
+    expect(names()).toHaveLength(3);
   });
 
   it('highlights the pin of the hovered or focused location', async () => {

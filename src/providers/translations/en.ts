@@ -18,6 +18,7 @@ const en: Translations = {
   'page.edit.saved': 'All changes saved',
   'page.edit.save.failed': 'Could not save. Try again.',
   'input.edit.login.submit': 'Sign in',
+  'input.close': 'Close',
   'input.add': 'Add',
   'input.delete': 'Delete {name}',
   'page.contact': 'Contact',

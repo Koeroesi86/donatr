@@ -12,13 +12,13 @@ interface NeedsCategoryFilterProps {
   onSelect: (category?: NeedCategory) => void;
 }
 
-/** The categories with their number of needs: a row on small screens, a sidebar on wider ones */
+/** The categories with their number of needs: a scrolling row on small screens, a sidebar on wider ones */
 const NeedsCategoryFilter: FC<NeedsCategoryFilterProps> = ({ needs, selected, onSelect }) => (
   <Box component="section">
     <Typography variant="h6" component="h2" sx={{ mb: 1, display: { xs: 'none', md: 'block' } }}>
       <FormattedMessage id="page.needs.category.heading" />
     </Typography>
-    <Box sx={{ display: 'flex', flexDirection: { xs: 'row', md: 'column' }, flexWrap: 'wrap', gap: 0.5 }}>
+    <Box sx={{ display: 'flex', flexDirection: { xs: 'row', md: 'column' }, overflowX: 'auto', gap: 0.5 }}>
       {[undefined, ...needCategories].map((category) => {
         const Icon = category ? categoryIcons[category] : FavoriteBorderIcon;
 
@@ -30,7 +30,7 @@ const NeedsCategoryFilter: FC<NeedsCategoryFilterProps> = ({ needs, selected, on
             aria-pressed={selected === category}
             onClick={() => onSelect(category)}
             startIcon={<Icon />}
-            sx={{ minHeight: 44, px: 1.75, borderRadius: { xs: 999, md: '12px' }, justifyContent: 'flex-start' }}
+            sx={{ minHeight: 44, px: 1.75, borderRadius: { xs: 999, md: '12px' }, justifyContent: 'flex-start', flexShrink: 0, whiteSpace: 'nowrap' }}
           >
             <Box component="span" sx={{ flexGrow: 1, textAlign: 'left', mr: 1.5 }}>
               <FormattedMessage id={category ? `need.category.${category}` : 'input.needs.category.all'} />
