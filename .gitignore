@@ -30,3 +30,6 @@ yarn-error.log*
 !.data/need/.gitkeep
 !.data/organisation/.gitkeep
 .data
+
+# personal Claude Code settings
+.claude/settings.local.json
