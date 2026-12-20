@@ -21,7 +21,13 @@ const NavLink: FC<{ id: string }> = ({ id }) => {
       to={`/${id}`}
       color="inherit"
       aria-current={match ? 'page' : undefined}
-      sx={{ px: 1.75, minHeight: 40, whiteSpace: 'nowrap', bgcolor: match ? (theme) => alpha(theme.palette.primary.main, 0.14) : 'transparent' }}
+      sx={{
+        px: 1.75,
+        minHeight: 40,
+        whiteSpace: 'nowrap',
+        bgcolor: match ? (theme) => alpha(theme.palette.primary.main, 0.14) : 'transparent',
+        '&:hover': { color: 'primary.main', bgcolor: (theme) => alpha(theme.palette.primary.main, match ? 0.2 : 0.08) },
+      }}
     >
       <FormattedMessage id={`page.${id}`} />
     </Button>
