@@ -58,6 +58,17 @@ npm run build
 npm start
 ```
 
+**Configuration**
+
+`JWT_SECRET` signs the access tokens. In production it is required and must be at least 32 bytes, otherwise the API does not load. Set it as an environment variable of the server process, or in a `.env` file in the folder above `DATA_BASE_PATH` (`/var/www/donatr.eu/.env` in production, the repository root locally). Copy [.env.example](.env.example) to start. The environment variable wins over the file. Never put it in [serverConfig.js](serverConfig.js) or commit it, as the repository is public. Without it, development builds use a fixed, insecure secret.
+
+Generate one with:
+```shell script
+openssl rand -base64 48
+```
+
+Changing it invalidates all issued tokens, so everyone has to log in again.
+
 **Test** (lint, type check and unit tests)
 ```shell script
 npm test

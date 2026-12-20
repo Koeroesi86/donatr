@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
 import {deserialize, serialize} from "./token";
 import {Access} from "../types";
+import getJwtSecret from "./getJwtSecret";
 
 const access: Access = { id: '1', code: 'abc', organisationIds: ['org-1'], translations: true };
 
@@ -31,8 +32,14 @@ describe('token', () => {
     await expect(deserialize(token)).rejects.toThrow('invalid signature');
   });
 
+  it('rejects a token signed with another algorithm', async () => {
+    const token = jwt.sign({ access }, getJwtSecret(), { algorithm: 'HS512' });
+
+    await expect(deserialize(token)).rejects.toThrow('invalid algorithm');
+  });
+
   it('rejects an expired token', async () => {
-    const token = jwt.sign({ access }, 'secret', { expiresIn: -10 });
+    const token = jwt.sign({ access }, getJwtSecret(), { expiresIn: -10 });
 
     await expect(deserialize(token)).rejects.toThrow('jwt expired');
   });
