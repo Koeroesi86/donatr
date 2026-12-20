@@ -1,104 +1,64 @@
-import React, {FC, useEffect, useMemo, useState} from "react";
-import {Accordion, AccordionDetails, AccordionSummary, Box, Button, CircularProgress, TextField} from "@mui/material";
+import React, {FC, useMemo, useRef} from "react";
+import {Box, Card, CardContent, IconButton, TextField, Typography} from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 import {useIntl} from "react-intl";
 import debounce from "lodash.debounce";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import {OrganisationResource} from "../../types";
-import EditLocations from "../edit-locations";
 import useApiClient from "../../hooks/useApiClient";
-import useLocations from "../../hooks/useLocations";
 
 interface EditOrganisationProps {
-  id: string;
-  initialState?: OrganisationResource;
-  initialOpen?: boolean;
-  onRemove?: () => void | Promise<void>;
+  initialState: OrganisationResource;
+  /** called after it was saved or removed */
+  onChange: () => unknown;
 }
 
-const EditOrganisation: FC<EditOrganisationProps> = ({ id, initialState, initialOpen = true, onRemove }) => {
+const EditOrganisation: FC<EditOrganisationProps> = ({ initialState, onChange }) => {
   const intl = useIntl();
   const api = useApiClient<'organisations'>('organisations');
-  const [isExpanded, setIsExpanded] = useState(initialOpen);
-  const [organisation, setOrganisation] = useState<OrganisationResource | undefined>(initialState);
-  const filters = useMemo(() => ({ organisationId: id }), [id]);
-  const locations = useLocations(filters);
-
-  const debouncedUpdate = debounce((data: OrganisationResource) => {
-    api.update(data).then(() => api.one(data.id)).then(d => setOrganisation(d));
-  }, 2000);
-
-  useEffect(() => {
-    if (!initialState) {
-      api.one(id).then(o => setOrganisation(o))
-    }
-  }, [api, id, initialState]);
-
-  if (!organisation) return <CircularProgress />;
+  // holds the edits of every field, so that one does not undo the other
+  const draft = useRef(initialState);
+  const save = useMemo(() => debounce(() => {
+    api.update(draft.current).then(() => onChange()).catch(console.error);
+  }, 2000), [api, onChange]);
+  const edit = (changes: Partial<OrganisationResource>) => {
+    draft.current = { ...draft.current, ...changes };
+    save();
+  };
 
   return (
-    <Accordion expanded={isExpanded} onChange={(_, ex) => setIsExpanded(ex)}>
-      <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-        {organisation.name}
-      </AccordionSummary>
-      <AccordionDetails>
-        <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', py: 1 }}>
-          <Box sx={{ flexGrow: 1, px: 1 }}>
-            <TextField
-              label={intl.formatMessage({ id: 'input.organisation.name' })}
-              variant="standard"
-              defaultValue={organisation.name}
-              fullWidth
-              onChange={(e) => debouncedUpdate({
-                id: organisation.id,
-                description: organisation.description,
-                name: e.target.value,
-              })}
-              onKeyPress={(e) => {
-                if (e.key === "Enter" && e.target instanceof HTMLInputElement) {
-                  debouncedUpdate({
-                    id: organisation.id,
-                    description: organisation.description,
-                    name: e.target.value,
-                  });
-                }
-              }}
-            />
-            <TextField
-              label={intl.formatMessage({ id: 'input.organisation.description' })}
-              variant="standard"
-              defaultValue={organisation.description}
-              fullWidth
-              multiline
-              onChange={(e) => debouncedUpdate({
-                id: organisation.id,
-                name: organisation.name,
-                description: e.target.value
-              })}
-            />
-          </Box>
-          <Box>
-            <Button
-              variant="contained"
-              onClick={() => {
-                if (typeof window !== 'undefined' && !window.confirm(intl.formatMessage({ id: 'dialog.confirm.delete' }))) return;
+    <Card variant="outlined">
+      <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Typography variant="h5" component="h2" sx={{ flexGrow: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
+            {initialState.name}
+          </Typography>
+          <IconButton
+            aria-label={intl.formatMessage({ id: 'input.delete' }, { name: initialState.name })}
+            onClick={() => {
+              if (typeof window !== 'undefined' && !window.confirm(intl.formatMessage({ id: 'dialog.confirm.delete' }))) return;
 
-                api.remove(organisation).then(() => onRemove && onRemove());
-              }}
-            >
-              <DeleteIcon />
-            </Button>
-          </Box>
+              api.remove(initialState).then(() => onChange()).catch(console.error);
+            }}
+          >
+            <DeleteIcon />
+          </IconButton>
         </Box>
-        {isExpanded && (
-          <EditLocations
-            organisationId={organisation.id}
-            initialOpen={false}
-            initialState={locations}
-          />
-        )}
-      </AccordionDetails>
-    </Accordion>
+        <TextField
+          label={intl.formatMessage({ id: 'input.organisation.name' })}
+          defaultValue={initialState.name}
+          fullWidth
+          onChange={(e) => edit({ name: e.target.value })}
+        />
+        <TextField
+          label={intl.formatMessage({ id: 'input.organisation.description' })}
+          defaultValue={initialState.description}
+          fullWidth
+          multiline
+          minRows={4}
+          onChange={(e) => edit({ description: e.target.value })}
+        />
+      </CardContent>
+    </Card>
   );
 };
 

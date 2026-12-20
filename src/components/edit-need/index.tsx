@@ -1,10 +1,11 @@
 import React, {FC, useCallback, useMemo} from "react";
-import {Box, Button, Checkbox, FormControlLabel, TextField} from "@mui/material";
+import {Box, Button, Checkbox, FormControlLabel, IconButton, TextField} from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 import {Need, NeedInput} from "../../types";
 import {isUrgent} from "../../utils/urgency";
 import {NeedCategory} from "../../utils/need-categories";
 import NeedCategorySelect from "../need-category-select";
+import NeedTile from "../need-tile";
 import {useIntl} from "react-intl";
 import debounce from "lodash.debounce";
 import useApiClient from "../../hooks/useApiClient";
@@ -13,14 +14,15 @@ interface EditNeedProps {
   need: Need;
   onUpdate: () => void | Promise<void>;
   onRemove: () => void | Promise<void>;
+  onError?: (error: unknown) => void;
 }
 
-const EditNeed: FC<EditNeedProps> = ({ need, onUpdate, onRemove }) => {
+const EditNeed: FC<EditNeedProps> = ({ need, onUpdate, onRemove, onError = console.error }) => {
   const intl = useIntl();
   const api = useApiClient<'needs'>('needs');
   const update = useCallback((data: NeedInput) => {
-    api.update(data).then(() => onUpdate());
-  }, [api, onUpdate]);
+    api.update(data).then(() => onUpdate()).catch(onError);
+  }, [api, onError, onUpdate]);
   const debouncedUpdate = useMemo(() => debounce(
     (data: NeedInput) => update(data),
     2000
@@ -34,11 +36,12 @@ const EditNeed: FC<EditNeedProps> = ({ need, onUpdate, onRemove }) => {
     category: category ?? null,
   });
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', py: 1 }}>
-      <Box sx={{ flexGrow: 1, px: 1 }}>
+    <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1.5, py: 1.25, borderBottom: 1, borderColor: 'divider' }}>
+      <NeedTile category={need.category} urgent={urgent} />
+      <Box sx={{ flex: '1 1 160px' }}>
         <TextField
           label={intl.formatMessage({ id: 'input.need.name' })}
-          variant="standard"
+          size="small"
           defaultValue={need.name}
           fullWidth
           onChange={(e) => debouncedUpdate({
@@ -57,12 +60,13 @@ const EditNeed: FC<EditNeedProps> = ({ need, onUpdate, onRemove }) => {
           }}
         />
       </Box>
-      <Box sx={{ px: 1 }}>
+      {/* on phones this and the urgency come after the delete button, which stays beside the name */}
+      <Box sx={{ order: { xs: 1, sm: 0 } }}>
         <NeedCategorySelect value={need.category} onChange={setCategory} />
       </Box>
-      <Box sx={{ display: 'flex', alignItems: 'center', px: 1 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', order: { xs: 1, sm: 0 } }}>
         <FormControlLabel
-          control={<Checkbox checked={urgent} onChange={(e) => setUrgent(e.target.checked)} />}
+          control={<Checkbox color="secondary" checked={urgent} onChange={(e) => setUrgent(e.target.checked)} />}
           label={urgent
             ? intl.formatMessage({ id: 'input.need.urgent.until' }, { date: intl.formatDate(need.urgentUntil) })
             : intl.formatMessage({ id: 'input.need.urgent' })}
@@ -73,18 +77,17 @@ const EditNeed: FC<EditNeedProps> = ({ need, onUpdate, onRemove }) => {
           </Button>
         )}
       </Box>
-      <Box>
-        <Button
-          variant="contained"
-          onClick={() => {
-            if (typeof window !== 'undefined' && !window.confirm(intl.formatMessage({ id: 'dialog.confirm.delete' }))) return;
+      <IconButton
+        sx={{ order: { sm: 1 } }}
+        aria-label={intl.formatMessage({ id: 'input.delete' }, { name: need.name })}
+        onClick={() => {
+          if (typeof window !== 'undefined' && !window.confirm(intl.formatMessage({ id: 'dialog.confirm.delete' }))) return;
 
-            api.remove(need).then(() => onRemove());
-          }}
-        >
-          <DeleteIcon />
-        </Button>
-      </Box>
+          api.remove(need).then(() => onRemove()).catch(onError);
+        }}
+      >
+        <DeleteIcon />
+      </IconButton>
     </Box>
   );
 };

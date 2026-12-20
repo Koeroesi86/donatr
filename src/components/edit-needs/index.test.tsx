@@ -21,13 +21,26 @@ describe('<EditNeeds />', () => {
     renderWithProviders(<EditNeeds locationId="l1" />, { messages });
 
     await user.type(screen.getByLabelText('New need'), 'Bread');
-    await user.click(screen.getByRole('combobox'));
-    await user.click(screen.getByRole('option', { name: 'need.category.food' }));
+    await user.click(screen.getByRole('button', { name: 'need.category.food' }));
     await user.click(screen.getByRole('checkbox', { name: 'Urgent' }));
     await user.type(screen.getByLabelText('New need'), '{Enter}');
 
     expect(mockApi.create).toHaveBeenCalledWith({ name: 'Bread', locationId: 'l1', category: 'food', urgent: true });
     await waitFor(() => expect(screen.getByRole('checkbox', { name: 'Urgent' })).not.toBeChecked());
-    expect(screen.getByRole('combobox')).not.toHaveTextContent('need.category.food');
+    expect(screen.getByRole('button', { name: 'need.category.food' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('status')).toHaveTextContent('page.edit.saved');
+  });
+
+  it('tells when a need could not be saved', async () => {
+    const error = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    mockApi.create.mockRejectedValue(new Error('500'));
+    const user = userEvent.setup();
+    renderWithProviders(<EditNeeds locationId="l1" />, { messages });
+
+    await user.type(screen.getByLabelText('New need'), 'Bread{Enter}');
+
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('page.edit.save.failed'));
+    expect(screen.getByLabelText('New need')).toHaveValue('Bread');
+    error.mockRestore();
   });
 });

@@ -10,9 +10,12 @@ const mockResolveAccess = jest.fn();
 
 jest.mock('../../hooks/useResolveAccess', () => ({ __esModule: true, default: () => mockResolveAccess }));
 jest.mock('../../hooks/useApiClient', () => ({ __esModule: true, default: () => ({}) }));
-jest.mock('../edit-organisations', () => ({ __esModule: true, default: () => <div>all organisations editor</div> }));
-jest.mock('../edit-organisation', () => ({ __esModule: true, default: ({ id }: { id: string }) => <div>organisation editor {id}</div> }));
-jest.mock('../edit-location', () => ({ __esModule: true, default: ({ id }: { id: string }) => <div>location editor {id}</div> }));
+jest.mock('../edit-workspace', () => ({
+  __esModule: true,
+  default: ({ organisationIds, locationIds }: { organisationIds?: string[]; locationIds?: string[] }) => (
+    <div>editor of {organisationIds?.join() ?? locationIds?.join() ?? 'everything'}</div>
+  ),
+}));
 jest.mock('../edit-accesses', () => ({ __esModule: true, default: ({ currentCode }: { currentCode: string }) => <div>accesses editor for {currentCode}</div> }));
 jest.mock('../edit-translations', () => ({ __esModule: true, default: () => <div>translations editor</div> }));
 
@@ -61,7 +64,7 @@ describe('<EditRouteProtected />', () => {
     await screen.findAllByRole('tab');
 
     expect(tabNames()).toEqual(['page.edit.organisations.title', 'page.edit.accesses.title', 'edit.translations.title']);
-    expect(screen.getByText('all organisations editor')).toBeInTheDocument();
+    expect(screen.getByText('editor of everything')).toBeInTheDocument();
   });
 
   it('lets an organisation owner edit only its organisations', async () => {
@@ -71,9 +74,7 @@ describe('<EditRouteProtected />', () => {
     await screen.findAllByRole('tab');
 
     expect(tabNames()).toEqual(['page.edit.organisations.title']);
-    expect(screen.getByText('organisation editor org-1')).toBeInTheDocument();
-    expect(screen.getByText('organisation editor org-2')).toBeInTheDocument();
-    expect(screen.queryByText('all organisations editor')).not.toBeInTheDocument();
+    expect(screen.getByText('editor of org-1,org-2')).toBeInTheDocument();
   });
 
   it('lets a location owner edit only its locations', async () => {
@@ -83,7 +84,7 @@ describe('<EditRouteProtected />', () => {
     await screen.findAllByRole('tab');
 
     expect(tabNames()).toEqual(['page.edit.locations.title']);
-    expect(screen.getByText('location editor loc-1')).toBeInTheDocument();
+    expect(screen.getByText('editor of loc-1')).toBeInTheDocument();
   });
 
   it('lets a translator edit only the translations', async () => {
@@ -104,6 +105,6 @@ describe('<EditRouteProtected />', () => {
     await user.click(await screen.findByRole('tab', { name: 'page.edit.accesses.title' }));
 
     expect(screen.getByText('accesses editor for full')).toBeInTheDocument();
-    expect(screen.queryByText('all organisations editor')).not.toBeInTheDocument();
+    expect(screen.queryByText('editor of everything')).not.toBeInTheDocument();
   });
 });

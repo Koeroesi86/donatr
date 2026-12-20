@@ -19,8 +19,8 @@ const EditRoute: FC = () => {
   }, [code, getToken, navigate, resolveAccess]);
 
   return (
-    <Container maxWidth="lg">
-      <Typography variant="h3" sx={{ py: 2 }}>
+    <Container maxWidth="lg" sx={{ pb: 4 }}>
+      <Typography variant="h4" component="h1" sx={{ py: 3 }}>
         <FormattedMessage id="page.edit" />
       </Typography>
       {code && !getToken() ? <CircularProgress /> : outlet}
