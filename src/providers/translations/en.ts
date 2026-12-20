@@ -2,6 +2,7 @@ import {Translations} from "../../types";
 
 const en: Translations = {
   'site.name': 'Help Ukraine',
+  'seo.organisation.description': '{name}: locations and needed donations.',
   'page.home': 'Home',
   'page.organisations': 'Organisations',
   'page.needs': 'Needs',

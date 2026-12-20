@@ -1,6 +1,11 @@
 import React, {FC} from "react";
-import {Organisation, Translations} from "../../types";
+import {createIntl} from "react-intl";
+import {Location, Organisation, Translations} from "../../types";
 import SsrPage from "../ssr-page";
+import SsrMeta from "../ssr-meta";
+import en from "../../providers/translations/en";
+import toMetaDescription from "../../utils/toMetaDescription";
+import toPlace from "../../utils/toPlace";
 
 interface SsrOrganisationPageProps {
   publicUrl: string;
@@ -8,39 +13,54 @@ interface SsrOrganisationPageProps {
   locale: string;
   title: string;
   organisation: Organisation;
+  locations: Location[];
   translationMessages: Translations;
   initialMode?: 'dark' | 'light';
 }
 
 const SsrOrganisationPage: FC<SsrOrganisationPageProps> = ({
   locale,
+  locations,
   organisation,
   path,
   publicUrl,
   title,
   translationMessages,
   initialMode,
-}) => (
-  <SsrPage
-    title={`${organisation.name} | ${title}`}
-    locale={locale}
-    path={path}
-    publicUrl={publicUrl}
-    translationMessages={translationMessages}
-    initialMode={initialMode}
-    headers={<>
-      <meta property="og:url" content={`${publicUrl}/organisations/${organisation.id}`} />
-      <meta property="og:type" content="website" />
-      <meta property="og:title" content={`${organisation.name} | ${title}`} />
-      {/*<meta property="og:description" content="" />*/}
-      <meta property="og:image" content={`${publicUrl}/static/images/fb_cover.jpg`} />
-      <meta property="og:locale" content={locale.replace('-', '_')} />
-      <meta name="twitter:card" content="summary" />
-      <meta name="twitter:title" content={`${organisation.name} | ${title}`} />
-      {/*<meta name="twitter:description" content="" />*/}
-      <meta name="twitter:image" content={`${publicUrl}/static/images/fb_cover.jpg`} />
-    </>}
-  />
-);
+}) => {
+  const baseUrl = publicUrl.replace(/\/$/, '');
+  const pageTitle = `${organisation.name} | ${title}`;
+  const intl = createIntl({ locale, defaultLocale: 'en', messages: { ...en, ...translationMessages } });
+  const description = toMetaDescription(organisation.description ?? '')
+    || intl.formatMessage({ id: 'seo.organisation.description' }, { name: organisation.name });
+
+  return (
+    <SsrPage
+      title={pageTitle}
+      locale={locale}
+      path={path}
+      publicUrl={publicUrl}
+      translationMessages={translationMessages}
+      initialMode={initialMode}
+      headers={(
+        <SsrMeta
+          publicUrl={publicUrl}
+          path={`/organisations/${organisation.id}`}
+          locale={locale}
+          title={pageTitle}
+          description={description}
+          structuredData={{
+            '@context': 'https://schema.org',
+            '@type': 'Organization',
+            name: organisation.name,
+            description,
+            url: `${baseUrl}/organisations/${organisation.id}`,
+            location: locations.map((location) => toPlace(baseUrl, location)),
+          }}
+        />
+      )}
+    />
+  );
+};
 
 export default SsrOrganisationPage;
