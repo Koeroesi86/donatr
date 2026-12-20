@@ -1,7 +1,9 @@
 import {ProviderResult, RequestEvent, ResponseEvent} from "../types";
 import createEtag from "./createEtag";
+import {securityHeaders} from "./security-headers";
 
 const getResponseHeaders = (headers: ResponseEvent["headers"] = {}) => ({
+  ...securityHeaders,
   'Content-Type': 'application/json; charset=utf-8',
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'POST, PUT, GET, DELETE, OPTIONS',

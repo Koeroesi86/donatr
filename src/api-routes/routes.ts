@@ -15,8 +15,12 @@ export const {get, post, put, del, any, group, guard} = createRoutes<ApiContext>
 export const readAccess = ({ event }: ApiContext): Promise<Access> => token.deserialize(event.headers['x-access-token']);
 
 // turns a yes or no about the access of the request into a guard check
+// a missing, malformed, expired or forged token is the same as no access: the reason is not told
 export const allowIf = (isAllowed: (access: Access, context: Context) => boolean | Promise<boolean>) =>
-  async (context: Context) => await isAllowed(await readAccess(context), context) ? undefined : unauthorized();
+  async (context: Context) => {
+    const access = await readAccess(context).catch(() => undefined);
+    return access && await isAllowed(access, context) ? undefined : unauthorized();
+  };
 
 export const ensureId = (id: string, resource: { id: string }) => {
   if (id !== resource.id) {
