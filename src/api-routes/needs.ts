@@ -1,0 +1,50 @@
+import {v4 as uuid} from "uuid";
+import {NeedResource, Provider} from "../types";
+import {hasAccess} from "../utils";
+import {cacheable, createResponse} from "../utils/responses";
+import {allowIf, any, del, ensureId, group, guard, post, put, Context} from "./routes";
+
+const needRoutes = (provider: Provider) => {
+  // needs belong to a location, and through it to an organisation
+  const canManageAt = allowIf(async (access, { body }) => {
+    const { locationId } = JSON.parse(body) as NeedResource;
+    const { result } = await provider.getLocation(locationId);
+    return hasAccess({ organisationId: result?.organisationId }, access) || hasAccess({ locationId }, access);
+  });
+  const canManage = allowIf(async (access, { params }) => {
+    const need = await provider.getNeed(params.id);
+    const location = await provider.getLocation(need.result?.locationId ?? '');
+    return hasAccess({ locationId: need.result?.locationId }, access)
+      || hasAccess({ organisationId: location.result?.organisationId }, access);
+  });
+
+  const list = async ({ event }: Context) => cacheable(event, await provider.getNeeds({
+    search: event.queryStringParameters.search,
+    locationId: event.queryStringParameters.locationId,
+  }, event.headers['x-target-locale']));
+  const show = async ({ event, params }: Context) =>
+    cacheable(event, await provider.getNeed(params.id, event.headers['x-target-locale']));
+
+  return group('/needs',
+    guard(canManageAt, post('/', async (context) => {
+      await provider.setNeed({ ...JSON.parse(context.body), id: uuid() });
+      return list(context);
+    })),
+    any('/', list),
+    guard(canManage,
+      put('/:id', async (context) => {
+        const content = JSON.parse(context.body);
+        ensureId(context.params.id, content);
+        await provider.setNeed(content);
+        return show(context);
+      }),
+      del('/:id', async ({ params }) => {
+        await provider.removeNeed(params.id);
+        return createResponse(200, '');
+      }),
+    ),
+    any('/:id', show),
+  );
+};
+
+export default needRoutes;
