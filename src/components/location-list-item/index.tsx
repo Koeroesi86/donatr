@@ -10,9 +10,10 @@ import {getOrganisation} from "../../redux/selectors";
 interface LocationListItemProps {
   location: LocationResource;
   needs: Need[];
+  organisationFirst?: boolean;
 }
 
-const LocationListItem: FC<LocationListItemProps> = ({ location, needs }) => {
+const LocationListItem: FC<LocationListItemProps> = ({ location, needs, organisationFirst = false }) => {
   const organisation = useAppSelector(getOrganisation(location.organisationId));
 
   if (!organisation) {
@@ -20,6 +21,10 @@ const LocationListItem: FC<LocationListItemProps> = ({ location, needs }) => {
   }
 
   const icon = location.location ? <LocationOnIcon /> : <NotListedLocationIcon />;
+
+  const [primary, secondary] = organisationFirst
+    ? [organisation.name, location.name]
+    : [location.name, organisation.name];
 
   return (
     <ListItemButton component={RLink} to={`/locations/${location.id}`}>
@@ -32,7 +37,7 @@ const LocationListItem: FC<LocationListItemProps> = ({ location, needs }) => {
           icon
         )}
       </ListItemIcon>
-      <ListItemText primary={location.name} secondary={organisation.name} />
+      <ListItemText primary={primary} secondary={secondary} />
     </ListItemButton>
   )
 }
