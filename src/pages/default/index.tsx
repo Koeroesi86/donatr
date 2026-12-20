@@ -1,5 +1,6 @@
 import React from "react";
 import {renderToString} from "react-dom/server";
+import SsrIcons from "../../components/ssr-icons";
 
 const Default = (): string => {
   const publicUrl = process.env.PUBLIC_URL;
@@ -10,6 +11,7 @@ const Default = (): string => {
       <meta charSet="utf-8"/>
       <meta name="viewport" content="width=device-width, initial-scale=1"/>
       <link rel="manifest" href={`${publicUrl}manifest.json`}/>
+      <SsrIcons publicUrl={publicUrl ?? '/'}/>
       <title>Help Ukraine</title>
       <link
         rel="stylesheet"

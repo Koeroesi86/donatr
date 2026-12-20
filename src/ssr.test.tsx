@@ -63,6 +63,17 @@ describe('ssr', () => {
       expect(response.headers?.['content-type']).toContain('application/json');
       expect(manifest).toMatchObject({ name: 'Segítsünk Ukrajnán', short_name: 'Segítsünk Ukrajnán', start_url: '/' });
     });
+
+    it('carries the brand colour and icons', async () => {
+      const response = await call('/manifest.json');
+      const manifest = JSON.parse(response.body ?? '{}');
+
+      expect(manifest.theme_color).toBe('#0F766E');
+      expect(manifest.icons).toEqual(expect.arrayContaining([
+        expect.objectContaining({ src: '/static/images/logo/icon-192.png', sizes: '192x192' }),
+        expect.objectContaining({ src: '/static/images/logo/icon-512.png', sizes: '512x512' }),
+      ]));
+    });
   });
 
   describe('sitemap', () => {

@@ -4,7 +4,6 @@ import {
   AppBar,
   Box,
   Container,
-  createTheme,
   CssBaseline,
   Drawer,
   IconButton,
@@ -24,6 +23,7 @@ import ApiTokenProvider from "../api-token-provider";
 import TranslationsProvider from "../translations-provider";
 import {setCookie} from "../../utils/cookies";
 import routes from "../../utils/routes";
+import {createBrandTheme} from "../../utils/brand-theme";
 import en from "../../providers/translations/en";
 import Brightness7Icon from "@mui/icons-material/Brightness7";
 import Brightness4Icon from "@mui/icons-material/Brightness4";
@@ -55,9 +55,7 @@ const getInitialMode = (prefersDarkMode: boolean, storedMode?: 'dark' | 'light')
 const App: FC<AppProps> = ({ initialLocale, initialTranslations = {}, initialMode })  => {
   const prefersDarkMode = useMediaQuery('(prefers-color-scheme: dark)', { noSsr: typeof window !== 'undefined' });
   const [mode, setMode] = useState<'dark'|'light'>(getInitialMode(prefersDarkMode, initialMode));
-  const theme = useMemo(() => createTheme({
-    palette: { mode },
-  }), [mode]);
+  const theme = useMemo(() => createBrandTheme(mode), [mode]);
   const [messages, setMessages] = useState<Translations>(initialTranslations);
   const [locale, setLocale] = useState(initialLocale);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -97,10 +95,11 @@ const App: FC<AppProps> = ({ initialLocale, initialTranslations = {}, initialMod
                       >
                         <MenuIcon />
                       </IconButton>
-                      <Typography variant="h6" component={RLink} to="/" color="inherit" sx={{ textDecoration: "none"}}>
+                      <Typography variant="h6" component={RLink} to="/" sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.75, md: 1 }, color: 'inherit', textDecoration: 'none' }}>
+                        <Box component="img" src="/static/images/logo/mark-inverse.svg" alt="" sx={{ width: { xs: 28, md: 36 }, height: { xs: 28, md: 36 } }} />
                         <FormattedMessage id="site.name" />
                       </Typography>
-                      <Box sx={{ flexGrow: 1, px: { xs: 1, md: 2.5 } }}>
+                      <Box sx={{ flexGrow: 1, px: { xs: 0, md: 2.5 } }}>
                         <Box sx={{ display: { xs: 'none', md: 'block' } }}>
                           <NavLink to="/organisations">
                             <FormattedMessage id="page.organisations" />
