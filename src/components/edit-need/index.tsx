@@ -1,9 +1,10 @@
 import React, {FC, useCallback, useMemo} from "react";
-import {Box, Button, Checkbox, FormControlLabel, MenuItem, TextField} from "@mui/material";
+import {Box, Button, Checkbox, FormControlLabel, TextField} from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 import {Need, NeedInput} from "../../types";
 import {isUrgent} from "../../utils/urgency";
-import {needCategories} from "../../utils/need-categories";
+import {NeedCategory} from "../../utils/need-categories";
+import NeedCategorySelect from "../need-category-select";
 import {useIntl} from "react-intl";
 import debounce from "lodash.debounce";
 import useApiClient from "../../hooks/useApiClient";
@@ -26,11 +27,11 @@ const EditNeed: FC<EditNeedProps> = ({ need, onUpdate, onRemove }) => {
   ), [update]);
   const setUrgent = (urgent: boolean) => update({ id: need.id, locationId: need.locationId, name: need.name, urgent });
   const urgent = isUrgent(need);
-  const setCategory = (value: string) => update({
+  const setCategory = (category?: NeedCategory) => update({
     id: need.id,
     locationId: need.locationId,
     name: need.name,
-    category: needCategories.find((category) => category === value) ?? null,
+    category: category ?? null,
   });
   return (
     <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', py: 1 }}>
@@ -57,22 +58,7 @@ const EditNeed: FC<EditNeedProps> = ({ need, onUpdate, onRemove }) => {
         />
       </Box>
       <Box sx={{ px: 1 }}>
-        <TextField
-          select
-          label={intl.formatMessage({ id: 'input.need.category' })}
-          variant="standard"
-          sx={{ minWidth: 140 }}
-          value={need.category ?? ''}
-          onChange={(e) => setCategory(e.target.value)}
-          slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}
-        >
-          <MenuItem value="">{intl.formatMessage({ id: 'input.need.category.none' })}</MenuItem>
-          {needCategories.map((category) => (
-            <MenuItem key={category} value={category}>
-              {intl.formatMessage({ id: `need.category.${category}` })}
-            </MenuItem>
-          ))}
-        </TextField>
+        <NeedCategorySelect value={need.category} onChange={setCategory} />
       </Box>
       <Box sx={{ display: 'flex', alignItems: 'center', px: 1 }}>
         <FormControlLabel
