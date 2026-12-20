@@ -11,8 +11,7 @@ import ContactPageIcon from '@mui/icons-material/EmailOutlined';
 import InfoIcon from '@mui/icons-material/InfoOutlined';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import Brightness7Icon from "@mui/icons-material/Brightness7";
-import Brightness4Icon from "@mui/icons-material/Brightness4";
+import ThemeModeIcon from "../theme-mode-icon";
 
 interface RouteLinkProps {
   to: string;
@@ -67,7 +66,7 @@ const SidebarContents: FC<SidebarContentsProps> = ({ onClose, toggleThemeMode })
           color="inherit"
           aria-label={intl.formatMessage({ id: 'theme.toggle' })}
         >
-          {theme.palette.mode === 'dark' ? <Brightness7Icon /> : <Brightness4Icon />}
+          <ThemeModeIcon />
         </IconButton>
         <IconButton onClick={onClose} aria-label={intl.formatMessage({ id: 'input.close' })}>
           {theme.direction === 'ltr' ? <ChevronLeftIcon /> : <ChevronRightIcon />}

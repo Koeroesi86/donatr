@@ -5,8 +5,7 @@ import {AppBar, Box, Button, IconButton, Toolbar, useTheme} from "@mui/material"
 import {alpha} from "@mui/material/styles";
 import MenuIcon from '@mui/icons-material/Menu';
 import KeyIcon from '@mui/icons-material/VpnKeyOutlined';
-import Brightness7Icon from "@mui/icons-material/Brightness7";
-import Brightness4Icon from "@mui/icons-material/Brightness4";
+import ThemeModeIcon from "../theme-mode-icon";
 
 const navigation = ['needs', 'locations', 'organisations', 'contact', 'about'];
 
@@ -86,7 +85,7 @@ const SiteHeader: FC<SiteHeaderProps> = ({ onMenuClick, onToggleMode, localeDrop
             aria-label={intl.formatMessage({ id: 'theme.toggle' })}
             sx={{ display: { xs: 'none', lg: 'inline-flex' }, width: 32, height: 32 }}
           >
-            {theme.palette.mode === 'dark' ? <Brightness7Icon fontSize="small" /> : <Brightness4Icon fontSize="small" />}
+            <ThemeModeIcon fontSize="small" />
           </IconButton>
           {localeDropdown}
         </Box>
