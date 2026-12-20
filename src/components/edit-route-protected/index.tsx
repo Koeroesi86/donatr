@@ -3,9 +3,8 @@ import {useNavigate, useParams} from "react-router-dom";
 import {Box, CircularProgress, Tab, Tabs} from "@mui/material";
 import {useIntl} from "react-intl";
 import {Access} from "../../types";
-import EditOrganisations from "../edit-organisations";
-import EditOrganisation from "../edit-organisation";
-import EditLocation from "../edit-location";
+import EditWorkspace from "../edit-workspace";
+import AccessBanner from "../access-banner";
 import EditAccesses from "../edit-accesses";
 import EditTranslations from "../edit-translations";
 import useApiClient from "../../hooks/useApiClient";
@@ -19,7 +18,7 @@ interface TabPanelProps {
 const TabPanel: FC<PropsWithChildren<TabPanelProps>> = ({ value, current, children }) => {
   if (value !== current) return null;
   return (
-    <Box sx={{ p: 2 }}>
+    <Box sx={{ py: 3 }}>
       {children}
     </Box>
   );
@@ -86,6 +85,7 @@ const EditRouteProtected: FC = () => {
 
   return (
     <>
+      <AccessBanner access={access} />
       <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
         <Tabs value={currentTab ?? false} onChange={(e, t) => setSelectedTab(t)} aria-label="tabs">
           {tabs.map((tab) => (
@@ -94,17 +94,13 @@ const EditRouteProtected: FC = () => {
         </Tabs>
       </Box>
       <TabPanel value="edit-all-organisations" current={currentTab}>
-        <EditOrganisations />
+        <EditWorkspace />
       </TabPanel>
       <TabPanel value="edit-organisations" current={currentTab}>
-        {"organisationIds" in access && access.organisationIds.map((id) => (
-          <EditOrganisation key={`edit-organisaion-${id}`} id={id} />
-        ))}
+        {"organisationIds" in access && <EditWorkspace organisationIds={access.organisationIds} />}
       </TabPanel>
       <TabPanel value="edit-locations" current={currentTab}>
-        {"locationIds" in access && access.locationIds.map((id) => (
-          <EditLocation key={`edit-location-${id}`} id={id} />
-        ))}
+        {"locationIds" in access && <EditWorkspace locationIds={access.locationIds} />}
       </TabPanel>
       <TabPanel value="edit-accesses" current={currentTab}>
         <EditAccesses currentCode={code} />

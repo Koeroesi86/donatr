@@ -1,135 +1,80 @@
-import React, {FC, useCallback, useEffect, useState} from "react";
-import {
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
-  Box,
-  Button,
-  CircularProgress,
-  Modal,
-  TextField
-} from "@mui/material";
+import React, {FC, useMemo, useRef, useState} from "react";
+import {Box, Button, Card, CardContent, Dialog, DialogContent, IconButton, TextField, Typography} from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
-import EditNeeds from "../edit-needs";
+import PlaceIcon from "@mui/icons-material/Place";
 import {FormattedMessage, useIntl} from "react-intl";
 import debounce from "lodash.debounce";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import {LocationResource} from "../../types";
+import EditNeeds from "../edit-needs";
 import LocationPicker from "../location-picker";
 import useApiClient from "../../hooks/useApiClient";
 
 interface EditLocationProps {
-  id: string;
-  initialState?: LocationResource;
-  initialOpen?: boolean;
-  onRemove?: () => void | Promise<void>;
+  initialState: LocationResource;
+  /** called after it was saved or removed */
+  onChange: () => unknown;
 }
 
-const EditLocation: FC<EditLocationProps> = ({ id, initialState, initialOpen = true, onRemove }) => {
+const EditLocation: FC<EditLocationProps> = ({ initialState, onChange }) => {
   const intl = useIntl();
-  const [isExpanded, setIsExpanded] = useState(initialOpen);
-  const [isLocationOpen, setIsLocationOpen] = useState(false);
-  const [location, setLocation] = useState<LocationResource | undefined>(initialState);
   const api = useApiClient<'locations'>('locations');
-  const debouncedUpdate = debounce((data: LocationResource) => {
-    api.update(data).then(() => refresh());
-  }, 2000);
-
-  const refresh = useCallback(() => {
-    api.one(id).then((l) => setLocation(l));
-  }, [api, id]);
-
-  useEffect(() => {
-    if (!initialState) refresh();
-  }, [refresh, initialState]);
-
-  if (!location) {
-    return <CircularProgress />;
-  }
+  const [isPickerOpen, setIsPickerOpen] = useState(false);
+  // holds the edits of every field, so that one does not undo the other
+  const draft = useRef(initialState);
+  const save = useMemo(() => debounce(() => {
+    api.update(draft.current).then(() => onChange()).catch(console.error);
+  }, 2000), [api, onChange]);
 
   return (
-    <Accordion key={`edit-location-${location.id}`} expanded={isExpanded} onChange={(_, ex) => setIsExpanded(ex)}>
-      <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-        {location.name}
-      </AccordionSummary>
-      <AccordionDetails>
-        <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', my: 2 }}>
-          <Box sx={{ flexGrow: 1 }}>
-            <TextField
-              label={intl.formatMessage({ id: 'input.location.name' })}
-              variant="standard"
-              defaultValue={location.name}
-              fullWidth
-              onChange={(e) => debouncedUpdate({
-                id: location.id,
-                organisationId: location.organisationId,
-                location: location.location,
-                name: e.target.value,
-              })}
-              onKeyPress={(e) => {
-                if (e.key === "Enter" && e.target instanceof HTMLInputElement) {
-                  debouncedUpdate({
-                    id: location.id,
-                    organisationId: location.organisationId,
-                    location: location.location,
-                    name: e.target.value,
-                  });
-                }
-              }}
-            />
-          </Box>
-          <Box>
-            <Button
-              variant="contained"
-              onClick={() => {
-                if (typeof window !== 'undefined' && !window.confirm(intl.formatMessage({ id: 'dialog.confirm.delete' }))) return;
+    <Card variant="outlined">
+      <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <Typography variant="h5" component="h2" sx={{ overflowWrap: 'anywhere' }}>
+          <FormattedMessage id="page.edit.needs.title" values={{ name: initialState.name }} />
+        </Typography>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <TextField
+            label={intl.formatMessage({ id: 'input.location.name' })}
+            size="small"
+            defaultValue={initialState.name}
+            sx={{ flexGrow: 1, minWidth: 0 }}
+            onChange={(e) => {
+              draft.current = { ...draft.current, name: e.target.value };
+              save();
+            }}
+          />
+          <IconButton
+            aria-label={intl.formatMessage({ id: 'input.delete' }, { name: initialState.name })}
+            onClick={() => {
+              if (typeof window !== 'undefined' && !window.confirm(intl.formatMessage({ id: 'dialog.confirm.delete' }))) return;
 
-                api.remove(location).then(() => onRemove && onRemove());
-              }}
-            >
-              <DeleteIcon />
-            </Button>
-          </Box>
-        </Box>
-        <Box>
-          <Button onClick={() => setIsLocationOpen(true)}>
-            {location.location ? (
-              <small>{location.location.text}</small>
-            ) : (
-              <FormattedMessage id="input.location.pick.location.label" />
-            )}
-          </Button>
-        </Box>
-        <Modal open={isLocationOpen} onClose={() => setIsLocationOpen(false)}>
-          <Box
-            sx={{
-              position: 'absolute',
-              top: '50%',
-              left: '50%',
-              transform: 'translate(-50%, -50%)',
-              width: 400,
-              bgcolor: 'background.paper',
-              border: '2px solid #000',
-              boxShadow: 24,
-              p: 4,
+              api.remove(initialState).then(() => onChange()).catch(console.error);
             }}
           >
+            <DeleteIcon />
+          </IconButton>
+        </Box>
+        <Button startIcon={<PlaceIcon />} sx={{ alignSelf: 'flex-start', textAlign: 'left' }} onClick={() => setIsPickerOpen(true)}>
+          {initialState.location?.text ?? <FormattedMessage id="input.location.pick.location.label" />}
+        </Button>
+        <Dialog open={isPickerOpen} onClose={() => setIsPickerOpen(false)} fullWidth maxWidth="sm">
+          <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             <LocationPicker
-              picked={location.location}
+              picked={initialState.location}
               onSave={(picked) => {
-                api.update({ ...location, location: picked }).then(() => {
-                  refresh();
-                  setIsLocationOpen(false);
-                });
+                draft.current = { ...draft.current, location: picked };
+                api.update(draft.current)
+                  .then(() => {
+                    setIsPickerOpen(false);
+                    onChange();
+                  })
+                  .catch(console.error);
               }}
             />
-          </Box>
-        </Modal>
-        {isExpanded && (
-          <EditNeeds locationId={location.id} />
-        )}
-      </AccordionDetails>
-    </Accordion>
+          </DialogContent>
+        </Dialog>
+        <EditNeeds locationId={initialState.id} />
+      </CardContent>
+    </Card>
   );
 };
 
