@@ -80,7 +80,7 @@ const App: FC<AppProps> = ({ initialLocale, initialTranslations = {}, initialMod
         </ApiTokenProvider>
       </IntlProvider>
     </ThemeProvider>
-  )
+  );
 };
 
 export default App;

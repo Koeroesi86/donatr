@@ -154,7 +154,7 @@ const LocationRoute: FC = () => {
         </Box>
       </Box>
     </Box>
-  )
+  );
 }
 
 export default LocationRoute;

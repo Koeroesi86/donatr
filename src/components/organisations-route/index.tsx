@@ -66,7 +66,7 @@ const OrganisationsRoute: FC = () => {
         ))}
       </Box>
     </Container>
-  )
+  );
 }
 
 export default OrganisationsRoute;
