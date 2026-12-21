@@ -24,7 +24,7 @@
     "@eslint/js": "^9.39.5",
     "@fontsource-variable/nunito": "^5.3.1",
     "@koeroesi86/node-webserver-cli": "^26.11.41841859648-master",
-    "@mui/icons-material": "^9.4.0",
+    "@mui/icons-material": "^9.6.0",
     "@mui/material": "^9.4.0",
     "@playwright/test": "^1.66.1",
     "@reduxjs/toolkit": "^2.16.0",
