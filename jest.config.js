@@ -1,5 +1,14 @@
 const shared = {
-  preset: "ts-jest",
+  // strips the types only, `npm run typecheck` checks them
+  transform: {
+    "^.+\\.(t|j)sx?$": ["@swc/jest", {
+      jsc: {
+        parser: { syntax: "typescript", tsx: true },
+        transform: { react: { runtime: "classic" } },
+        target: "es2022"
+      }
+    }]
+  },
   modulePathIgnorePatterns: [
     "<rootDir>/build/"
   ],
