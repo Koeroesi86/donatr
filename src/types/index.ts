@@ -44,7 +44,7 @@ export interface NeedsFilters {
   search?: string;
 }
 
-export interface FullAccess {
+interface FullAccess {
   id: string;
   all: true;
   translations?: boolean;
@@ -114,10 +114,6 @@ export interface Need extends NeedResource {
 }
 
 export type Translation = TranslationsResource;
-
-export type CreateNeedResource = Omit<NeedResource, 'id'>;
-export type CreateLocationResource = Omit<LocationResource, 'id'>;
-export type CreateOrganisationResource = Omit<OrganisationResource, 'id'>;
 
 export type Resources = 'locations' | 'organisations' | 'needs' | 'access' | 'translations';
 

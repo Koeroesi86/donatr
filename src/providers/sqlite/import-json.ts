@@ -16,7 +16,7 @@ import {
 } from "./records";
 import {Database} from "./schema.generated";
 
-export interface ImportReport {
+interface ImportReport {
   imported: Record<string, number>;
   skipped: string[];
   droppedFields: Record<string, number>;

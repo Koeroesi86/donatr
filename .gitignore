@@ -33,3 +33,6 @@ yarn-error.log*
 
 # personal Claude Code settings
 .claude/settings.local.json
+
+# fallow cache
+.fallow/

@@ -6,14 +6,15 @@
     "start": "node scripts/start.mts",
     "build": "npm test && npm run bundle",
     "bundle": "webpack --config webpack.config.mts --mode production && npm ci --omit=dev --prefix build",
-    "test": "npm run lint && npm run typecheck && npm run test:unit && npm run test:integration",
+    "test": "npm run lint && npm run typecheck && npm run fallow && npm run test:unit && npm run test:integration",
     "test:unit": "npm run jest -- --selectProjects unit",
     "test:integration": "npm run jest -- --selectProjects integration",
     "test:e2e": "playwright test",
     "lint": "oxlint src scripts tests webpack.config.mts playwright.config.mts",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.node.json && tsc -p tests/e2e",
     "jest": "node --no-warnings --experimental-vm-modules node_modules/jest/bin/jest.js",
-    "db:schema": "UPDATE_DB_SCHEMA=1 npm run jest -- providers/sqlite/schema"
+    "db:schema": "UPDATE_DB_SCHEMA=1 npm run jest -- providers/sqlite/schema",
+    "fallow": "fallow"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
@@ -45,6 +46,7 @@
     "chokidar": "^6.0.1",
     "cookie": "^2.0.1",
     "copy-webpack-plugin": "^14.0.0",
+    "fallow": "^3.59.1",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
     "jsonwebtoken": "^9.0.3",

@@ -4,7 +4,8 @@ React (SSR) + MUI front end and a JSON API, both run as workers by `@koeroesi86/
 
 ## Commands
 
-- `npm test` runs lint, type check, unit and integration tests. Single suite: `npm run jest -- <path part>`.
+- `npm test` runs lint, type check, fallow, unit and integration tests. Single suite: `npm run jest -- <path part>`.
+- `npm run fallow` checks for unused code, duplication and complexity. CI fails on any finding.
 - `npm run test:e2e` runs Playwright against `./build`, so run `npm run bundle` first. First time: `npx playwright install chromium`.
 - `npm start` serves http://localhost:3000 from `./build`, with data in `./.data`.
 - `npm run db:schema` regenerates `src/providers/sqlite/schema.generated.ts` after adding a migration.

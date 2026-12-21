@@ -19,7 +19,7 @@ export const brandColors = {
 /** a proper noun, so it is not translated: translations stored for a site would override it */
 export const brandName = 'donatr';
 
-export const brandFont = "'Nunito Variable', system-ui, sans-serif";
+const brandFont = "'Nunito Variable', system-ui, sans-serif";
 
 /** copied from the fontsource package by the build, below the public url */
 export const brandFontPath = 'static/fonts/nunito/index.css';

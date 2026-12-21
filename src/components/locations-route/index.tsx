@@ -1,13 +1,12 @@
 import React, {FC, useState} from 'react';
 import {LatLngExpression} from "leaflet";
-import {Alert, Box, Chip, CircularProgress, Link, List, Typography, useMediaQuery, useTheme} from "@mui/material";
-import {Link as RLink} from "react-router-dom";
-import {FormattedMessage, useIntl} from "react-intl";
+import {Alert, Box, CircularProgress, List, Typography, useMediaQuery, useTheme} from "@mui/material";
+import {FormattedMessage} from "react-intl";
 import {LocationResource} from "../../types";
-import NearMeIcon from "@mui/icons-material/NearMe";
 import {getDistanceInKm, hasGeoLocation, matchesSearch, sortByDistance, sortByOrganisationNames} from "../../utils";
 import {isUrgent} from "../../utils/urgency";
-import SearchField from "../search-field";
+import LocationsFilters, {SortOrder} from "../locations-filters";
+import LocationPopup from "../location-popup";
 import {FillMapBlock} from "../map-block";
 import LocationListItem from "../location-list-item";
 import LocationSheet from "../location-sheet";
@@ -16,8 +15,6 @@ import useLocations from "../../hooks/useLocations";
 import useNeeds from "../../hooks/useNeeds";
 import useOrganisations from "../../hooks/useOrganisations";
 import useGeoPosition from "../../hooks/useGeoPosition";
-
-type SortOrder = 'distance' | 'name';
 
 const LocationsRoute: FC = () => {
   const locations = useLocations();
@@ -35,7 +32,6 @@ const LocationsRoute: FC = () => {
   const [term, setTerm] = useState('');
   const [urgentOnly, setUrgentOnly] = useState(false);
   const { position, isUnavailable, request } = useGeoPosition();
-  const intl = useIntl();
 
   if (!locations.length || !organisations.length) {
     return <CircularProgress />;
@@ -93,35 +89,15 @@ const LocationsRoute: FC = () => {
           <Typography variant="h4" component="h1">
             <FormattedMessage id="page.locations" />
           </Typography>
-          <SearchField
-            label={intl.formatMessage({ id: 'input.locations.search.label' })}
-            placeholder={intl.formatMessage({ id: 'input.locations.search.placeholder' })}
-            value={term}
-            onChange={setTerm}
+          <LocationsFilters
+            term={term}
+            onTermChange={setTerm}
+            order={order}
+            onSortByNearest={sortByNearest}
+            onSortByName={() => setChosenOrder('name')}
+            urgentOnly={urgentOnly}
+            onToggleUrgent={() => setUrgentOnly(!urgentOnly)}
           />
-          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-            <Box role="group" aria-label={intl.formatMessage({ id: 'input.locations.sort.label' })} sx={{ display: 'contents' }}>
-              <Chip
-                icon={<NearMeIcon />}
-                label={intl.formatMessage({ id: 'input.locations.sort.distance' })}
-                color={order === 'distance' ? 'primary' : 'default'}
-                aria-pressed={order === 'distance'}
-                onClick={sortByNearest}
-              />
-              <Chip
-                label={intl.formatMessage({ id: 'input.locations.sort.name' })}
-                color={order === 'name' ? 'primary' : 'default'}
-                aria-pressed={order === 'name'}
-                onClick={() => setChosenOrder('name')}
-              />
-            </Box>
-            <Chip
-              label={intl.formatMessage({ id: 'input.locations.filter.urgent' })}
-              color={urgentOnly ? 'primary' : 'default'}
-              aria-pressed={urgentOnly}
-              onClick={() => setUrgentOnly(!urgentOnly)}
-            />
-          </Box>
         </Box>
         {isUnavailable && !position && (
           <Alert severity="info" sx={{ mx: 2, mt: 2 }}>
@@ -162,26 +138,7 @@ const LocationsRoute: FC = () => {
             key: `${loc.id}-marker`,
             highlighted: loc.id === (selected?.id ?? highlightedId),
             onClick: () => setSelectedId(loc.id),
-            popup: isNarrow ? undefined : (
-              <>
-                <Link
-                  to={`/locations/${loc.id}`}
-                  component={RLink}
-                  color="inherit"
-                  sx={{ display: 'block' }}
-                >
-                  {loc.location.text}
-                </Link>
-                <Link
-                  href={`https://maps.google.com/maps?q=${loc.location.lat},${loc.location.lng}`}
-                  target="_blank"
-                  color="inherit"
-                  sx={{ display: 'block' }}
-                >
-                  Google
-                </Link>
-              </>
-            ),
+            popup: isNarrow ? undefined : <LocationPopup id={loc.id} location={loc.location} />,
           }))}
         />
       </Box>
