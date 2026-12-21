@@ -14,8 +14,7 @@ const shared = {
   ],
   cacheDirectory: "<rootDir>/.cache/jest",
   moduleNameMapper: {
-    "^chokidar$": "<rootDir>/src/test/mocks/chokidar.ts",
-    "^uuid$": "<rootDir>/src/test/mocks/uuid.ts"
+    "^chokidar$": "<rootDir>/src/test/mocks/chokidar.ts"
   },
 };
 

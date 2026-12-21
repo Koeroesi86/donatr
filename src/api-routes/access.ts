@@ -1,4 +1,4 @@
-import {v4 as uuid} from "uuid";
+import {randomUUID} from "node:crypto";
 import {AccessFilters, Provider} from "../types";
 import {hasAccess} from "../utils";
 import * as token from "../utils/token";
@@ -19,7 +19,7 @@ export const accessRoutes = (provider: Provider) => {
 
   return group('/access', guard(canManage,
     post('/', async (context) => {
-      await provider.setAccess({ ...JSON.parse(context.body), id: uuid() });
+      await provider.setAccess({ ...JSON.parse(context.body), id: randomUUID() });
       return list(context);
     }),
     any('/', list),

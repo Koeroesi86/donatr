@@ -1,20 +1,16 @@
 import {PathToFilters, PathToType, Resources} from "../types";
-import axios from "axios";
+import fetchOk from "./fetchOk";
+import withQuery from "./withQuery";
 
 const createApiClient = (origin: string) => {
-  const instance = axios.create({
-    baseURL: `${origin.replace(/\/$/, '')}/api/`,
-    validateStatus: (status) => status < 400,
-  });
-  
+  const baseUrl = `${origin.replace(/\/$/, '')}/api/`;
+
   return {
-    all: <P extends Resources>(resource: Resources, params?: PathToFilters[P]) =>
-      instance.get<PathToType[P][]>(resource, {params}).then((r) => r.data),
+    all: <P extends Resources>(resource: Resources, params?: PathToFilters[P]): Promise<PathToType[P][]> =>
+      fetchOk(withQuery(`${baseUrl}${resource}`, params)).then((r) => r.json()),
     // resolves to undefined when there is no such resource
-    one: <P extends Resources>(resource: Resources, id: string) =>
-      instance
-        .get<PathToType[P]>(`${resource}/${id}`, { validateStatus: (status) => status < 400 || status === 404 })
-        .then((r) => r.status === 404 ? undefined : r.data),
+    one: <P extends Resources>(resource: Resources, id: string): Promise<PathToType[P] | undefined> =>
+      fetchOk(`${baseUrl}${resource}/${id}`, undefined, [404]).then((r) => r.status === 404 ? undefined : r.json()),
   };
 };
 

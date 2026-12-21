@@ -1,34 +1,36 @@
 import {useMemo} from "react";
-import axios from "axios";
 import {PathToFilters, PathToResource, PathToType, Resources} from "../../types";
 import useApiToken from "../useApiToken";
 import {useIntl} from "react-intl";
+import fetchOk from "../../utils/fetchOk";
+import withQuery from "../../utils/withQuery";
 
 const useApiClient = <P extends Resources>(resource: Resources) => {
   const {getToken} = useApiToken();
   const intl = useIntl();
-  const instance = useMemo(() =>
-    axios.create({
-      baseURL: `/api/${resource}`,
-      headers: {
-        'x-access-token': getToken(),
-        'x-target-locale': intl.locale.split('-')[0],
-      },
-      validateStatus: (status) => status < 400,
-    }), [getToken, intl.locale, resource]);
-  
-  return useMemo(() => ({
-    all: (params?: PathToFilters[P]) =>
-      instance.get<PathToType[P][]>('/', {params}).then((r) => r.data),
-    one: (id: string) =>
-      instance.get<PathToType[P]>(`/${id}`).then((r) => r.data),
-    create: (data: Omit<PathToResource[P], 'id'>) =>
-      instance.post<PathToType[P][]>('/', data).then((r) => r.data),
-    update: (data: PathToResource[P]) =>
-      instance.put<PathToType[P]>(`/${data.id}`, data).then((r) => r.data),
-    remove: (data: PathToResource[P]): Promise<void> =>
-      instance.delete(`/${data.id}`).then(() => Promise.resolve()),
-  }), [instance]);
+
+  return useMemo(() => {
+    const url = `/api/${resource}`;
+    const headers = {
+      'x-access-token': getToken(),
+      'x-target-locale': intl.locale.split('-')[0],
+    };
+    // removals are answered with an empty body
+    const request = (path: string, method = 'GET', data?: object) =>
+      fetchOk(path, {
+        method,
+        headers: data ? { ...headers, 'content-type': 'application/json' } : headers,
+        body: data && JSON.stringify(data),
+      }).then((r) => r.text()).then((text) => text ? JSON.parse(text) : undefined);
+
+    return {
+      all: (params?: PathToFilters[P]): Promise<PathToType[P][]> => request(withQuery(`${url}/`, params)),
+      one: (id: string): Promise<PathToType[P]> => request(`${url}/${id}`),
+      create: (data: Omit<PathToResource[P], 'id'>): Promise<PathToType[P][]> => request(`${url}/`, 'POST', data),
+      update: (data: PathToResource[P]): Promise<PathToType[P]> => request(`${url}/${data.id}`, 'PUT', data),
+      remove: (data: PathToResource[P]): Promise<void> => request(`${url}/${data.id}`, 'DELETE'),
+    };
+  }, [getToken, intl.locale, resource]);
 };
 
 export default useApiClient;

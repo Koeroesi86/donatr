@@ -1,4 +1,4 @@
-import axios from "axios";
+import fetchOk from "../utils/fetchOk";
 
 const libretranslateLanguages = [
   "en",
@@ -44,17 +44,17 @@ const tryLibretranslate = async (text: string, targetLocale: string): Promise<st
 
   for (const url of urls) {
     try {
-      const { data: { translatedText } } = await axios.request<{ translatedText: string }>({
-        url,
+      const response = await fetchOk(url, {
         method: 'POST',
-        data: {
+        body: JSON.stringify({
           q: text,
           source: 'auto',
           target: targetLocale,
           format: 'text'
-        },
+        }),
         headers: { 'Content-Type': 'application/json' },
       });
+      const { translatedText }: { translatedText: string } = await response.json();
       return translatedText;
     } catch {
       // try the next endpoint
