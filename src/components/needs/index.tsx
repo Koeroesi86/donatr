@@ -164,7 +164,7 @@ const Needs: FC = () => {
         )}
       </Box>
     </Box>
-  )
+  );
 }
 
 export default Needs;

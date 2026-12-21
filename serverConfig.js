@@ -1,5 +1,3 @@
-const path = require('path');
-
 module.exports = {
   hostname: 'donatr.eu', //defines what host to provide the instance for
   protocol: 'http', //defines what protocol to use. http/https
@@ -15,6 +13,5 @@ module.exports = {
     index: [
       'index.js'
     ],
-    // staticWorker: path.resolve(__dirname, '../examples/staticWorker.js'),
   },
 };
