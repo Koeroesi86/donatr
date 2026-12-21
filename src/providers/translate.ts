@@ -1,5 +1,4 @@
 import axios from "axios";
-import https from "https";
 
 const libretranslateLanguages = [
   "en",
@@ -55,9 +54,6 @@ const tryLibretranslate = async (text: string, targetLocale: string): Promise<st
           format: 'text'
         },
         headers: { 'Content-Type': 'application/json' },
-        httpsAgent: new https.Agent({
-          rejectUnauthorized: false
-        }),
       });
       return translatedText;
     } catch {
