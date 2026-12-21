@@ -2,10 +2,14 @@ import path from 'node:path';
 import webpack, {type Configuration} from 'webpack';
 import CopyPlugin from 'copy-webpack-plugin';
 import WebpackBar from 'webpackbar';
+import MinimizerPlugin from 'minimizer-webpack-plugin';
 
 interface Argv {
   mode?: Configuration['mode'];
 }
+
+// webpack 5.114's own minifier breaks react-dom, both on the server and in the browser
+const optimization: Configuration['optimization'] = { minimizer: [new MinimizerPlugin({ minify: MinimizerPlugin.terserMinify })] };
 
 const createConfig = (_env: unknown, { mode = 'production' }: Argv = {}): Configuration[] => {
   const isProd = mode !== 'development';
@@ -21,6 +25,7 @@ const createConfig = (_env: unknown, { mode = 'production' }: Argv = {}): Config
         serviceWorker: './src/serviceWorker.tsx',
       },
       target: 'web',
+      optimization,
       output: {
         pathinfo: true,
         filename: '[name].js',
@@ -122,6 +127,7 @@ const createConfig = (_env: unknown, { mode = 'production' }: Argv = {}): Config
         'index': './src/ssr.tsx',
       },
       target: 'node',
+      optimization,
       output: {
         pathinfo: true,
         filename: '[name].js',
