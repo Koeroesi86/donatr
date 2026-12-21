@@ -54,7 +54,7 @@
     "lodash.throttle": "^4.1.1",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
-    "react-intl": "^12.1.4",
+    "react-intl": "^12.2.3",
     "react-leaflet": "^5.0.0",
     "react-markdown": "^10.1.0",
     "react-redux": "^9.3.0",
