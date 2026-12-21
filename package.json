@@ -41,10 +41,14 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "axios": "^1.22.0",
+    "accept-language": "^3.0.20",
+    "chokidar": "^6.0.1",
+    "cookie": "^2.0.1",
     "copy-webpack-plugin": "^14.0.0",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
+    "jsonwebtoken": "^9.0.3",
+    "kysely": "^0.29.10",
     "leaflet": "^1.9.4",
     "leaflet-control-geocoder": "^42.0.0",
     "lodash.debounce": "^4.0.8",
@@ -58,28 +62,16 @@
     "react-markdown": "^10.1.0",
     "react-redux": "^9.3.0",
     "react-router-dom": "^7.18.8",
-    "react-router-sitemap": "^1.2.0",
     "remark-breaks": "^4.0.0",
     "remark-gfm": "^4.0.1",
     "ts-loader": "^10.0.0",
     "typescript": "^7.1.2",
     "webpack": "^5.114.0",
     "webpack-cli": "^7.3.3",
-    "webpackbar": "^7.0.0"
-  },
-  "dependencies": {
-    "accept-language": "^3.0.20",
-    "chokidar": "^6.0.1",
-    "cookie": "^2.0.1",
-    "jsonwebtoken": "^9.0.3",
-    "kysely": "^0.29.10",
-    "uuid": "^14.0.2",
+    "webpackbar": "^7.0.0",
     "zod": "^4.6.7"
   },
   "overrides": {
-    "react-router-sitemap": {
-      "react": "$react"
-    },
     "glob": "^14.0.9",
     "test-exclude": {
       "minimatch": "^11.0.19"

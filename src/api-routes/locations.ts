@@ -1,4 +1,4 @@
-import {v4 as uuid} from "uuid";
+import {randomUUID} from "node:crypto";
 import {LocationResource, Provider} from "../types";
 import {hasAccess} from "../utils";
 import {cacheable, createResponse, found} from "../utils/responses";
@@ -20,7 +20,7 @@ const locationRoutes = (provider: Provider) => {
 
   return group('/locations',
     guard(canCreate, post('/', async (context) => {
-      await provider.setLocation({ ...JSON.parse(context.body), id: uuid() });
+      await provider.setLocation({ ...JSON.parse(context.body), id: randomUUID() });
       return list(context);
     })),
     any('/', list),

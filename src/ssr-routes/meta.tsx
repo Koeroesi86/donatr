@@ -1,7 +1,8 @@
-import {sitemapBuilder} from "react-router-sitemap";
+import React from "react";
+import SsrSitemap from "../components/ssr-sitemap";
 import createApiClient from "../utils/createApiClient";
 import routes from "../utils/routes";
-import {any, respond} from "./routes";
+import {any, respond, xml} from "./routes";
 import {brandColors} from "../utils/brand-theme";
 
 const metaRoutes = (apiClient: ReturnType<typeof createApiClient>) => [
@@ -24,12 +25,12 @@ const metaRoutes = (apiClient: ReturnType<typeof createApiClient>) => [
       apiClient.all<'organisations'>('organisations'),
       apiClient.all<'locations'>('locations'),
     ]);
-    const sitemap = sitemapBuilder(page.publicUrl, [
+    const paths = [
       ...routes.flatMap((r) => r.path && r.path !== '*' && !['/edit', '/style-guide'].includes(r.path) ? [r.path] : []),
       ...organisations.map((organisation) => `/organisations/${organisation.id}`),
       ...locations.map((location) => `/locations/${location.id}`),
-    ]);
-    return respond('application/xml', sitemap.toString());
+    ];
+    return xml(<SsrSitemap publicUrl={page.publicUrl} paths={paths} />);
   }),
 ];
 

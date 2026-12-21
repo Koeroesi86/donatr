@@ -1,4 +1,4 @@
-import {v4 as uuid} from "uuid";
+import {randomUUID} from "node:crypto";
 import {NeedInput, NeedResource, Provider} from "../types";
 import {hasAccess} from "../utils";
 import {nextUrgencyEnd} from "../utils/urgency";
@@ -40,7 +40,7 @@ const needRoutes = (provider: Provider) => {
 
   return group('/needs',
     guard(canManageAt, post('/', async (context) => {
-      await save({ ...JSON.parse(context.body), id: uuid() });
+      await save({ ...JSON.parse(context.body), id: randomUUID() });
       return list(context);
     })),
     any('/', list),

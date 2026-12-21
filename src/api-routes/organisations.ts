@@ -1,4 +1,4 @@
-import {v4 as uuid} from "uuid";
+import {randomUUID} from "node:crypto";
 import {Provider} from "../types";
 import {hasAccess} from "../utils";
 import {cacheable, createResponse, found} from "../utils/responses";
@@ -13,7 +13,7 @@ const organisationRoutes = (provider: Provider) => {
 
   return group('/organisations',
     guard(canCreate, post('/', async (context) => {
-      await provider.setOrganisation({ ...JSON.parse(context.body), id: uuid() });
+      await provider.setOrganisation({ ...JSON.parse(context.body), id: randomUUID() });
       return list(context);
     })),
     any('/', list),

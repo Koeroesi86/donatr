@@ -10,6 +10,9 @@ import {writeSeed} from "./support/seed";
 
 jest.mock('../../src/utils/createKeepAliveCallback', () => () => jest.fn());
 jest.mock('../../src/utils/createScheduleGC', () => () => jest.fn());
+// predictable ids for what the api creates: id-1, id-2, ...
+let mockIdCounter = 0;
+jest.mock('node:crypto', () => ({ ...jest.requireActual('node:crypto'), randomUUID: () => `id-${++mockIdCounter}` }));
 
 const fullAccess: Access = { id: 'a-full', code: 'full-code', all: true, translations: true };
 const orgAccess: Access = { id: 'a-org', code: 'org-code', organisationIds: ['org-1'], translations: false };
@@ -69,6 +72,7 @@ describe('api', () => {
 
   beforeEach(async () => {
     jest.resetModules();
+    mockIdCounter = 0;
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
     jest.spyOn(console, 'log').mockImplementation(() => undefined);
     dir = createTempDir();
