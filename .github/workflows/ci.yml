@@ -19,6 +19,9 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm run fallow
+        env:
+          FALLOW_UPDATE_CHECK: "off"
       - run: npm run test:unit -- --coverage --coverageReporters=text --coverageReporters=lcov --coverageDirectory=.cache/coverage/unit | tee coverage-unit.txt
         shell: bash
       - name: Coverage summary

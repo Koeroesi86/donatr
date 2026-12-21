@@ -1,0 +1,34 @@
+{
+  "$schema": "./node_modules/fallow/schema.json",
+  // loaded by webpack, the web server, Jest or by hand, so no import leads to them
+  "entry": [
+    "src/api.ts",
+    "src/ssr.tsx",
+    "src/client.tsx",
+    "src/serviceWorker.tsx",
+    "src/components/ssr-react-leaflet/index.tsx",
+    "src/test/mocks/chokidar.ts",
+    "serverConfig.js",
+    "serverConfig.local.js",
+    "tests/e2e/server.config.js",
+    "scripts/translations.mts"
+  ],
+  // local worktrees of Claude Code
+  "ignorePatterns": [".claude/**"],
+  "ignoreDependencies": [
+    // copied into the bundle by path in webpack.config.mts
+    "@fontsource-variable/nunito"
+  ],
+  "rules": {
+    // webpack bundles everything, so the packages are all devDependencies on purpose
+    "dev-dependency-in-production": "off"
+  },
+  "health": {
+    // CRAP scores change with whatever coverage files are around, so they would differ between machines
+    "maxCrap": 100000
+  },
+  "duplicates": {
+    // percentage of duplicated lines that fails the check
+    "threshold": 3
+  }
+}

@@ -8,38 +8,23 @@ interface HasAccessParam {
   all?: boolean;
 }
 
+const includes = (ids: string[], id?: string): boolean => !!id && ids.includes(id);
+
 const hasAccess = (condition: HasAccessParam, access: Access): boolean => {
-  if (condition.all && "all" in access && access.all) {
-    return true;
-  }
-
-  if (condition.accesses && "all" in access && access.all) {
-    return true;
-  }
-
   if (condition.translations && access.translations) {
     return true;
   }
 
-  if (condition.organisationId) {
-    if (("all" in access) && access.all) {
-      return true;
-    }
-    if (("organisationIds" in access) && access.organisationIds.includes(condition.organisationId)) {
-      return true;
-    }
+  // full access covers anything that is asked for
+  if ("all" in access && access.all) {
+    return Boolean(condition.all || condition.accesses || condition.organisationId || condition.locationId);
   }
 
-  if (condition.locationId) {
-    if (("all" in access) && access.all) {
-      return true;
-    }
-    if ("locationIds" in access && access.locationIds.includes(condition.locationId)) {
-      return true;
-    }
+  if ("organisationIds" in access && includes(access.organisationIds, condition.organisationId)) {
+    return true;
   }
 
-  return false;
+  return "locationIds" in access && includes(access.locationIds, condition.locationId);
 }
 
 export default hasAccess;

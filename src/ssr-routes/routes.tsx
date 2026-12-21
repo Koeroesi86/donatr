@@ -1,11 +1,11 @@
 import React from "react";
 import {renderToStaticMarkup, renderToString} from "react-dom/server";
 import {ResponseEvent} from "../types";
-import {createRoutes, Matched, RouteContext} from "../utils/router";
+import {createRoutes, RouteContext} from "../utils/router";
 import ensureMode from "../utils/ensureMode";
 import {securityHeaders} from "../utils/security-headers";
 
-export interface SsrContext extends RouteContext {
+interface SsrContext extends RouteContext {
   // the props every page takes
   page: {
     publicUrl: string;
@@ -16,8 +16,6 @@ export interface SsrContext extends RouteContext {
     initialMode: ReturnType<typeof ensureMode>;
   };
 }
-
-export type Context = Matched<SsrContext>;
 
 export const {any, group} = createRoutes<SsrContext>();
 

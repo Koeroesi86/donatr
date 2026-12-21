@@ -13,7 +13,7 @@ updates:
       testing:
         patterns: ["@testing-library/*", "@playwright/test", "@axe-core/*", "jest*", "@types/jest", "@swc/*"]
       lint:
-        patterns: ["oxlint*"]
+        patterns: ["oxlint*", "fallow"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
