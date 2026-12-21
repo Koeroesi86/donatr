@@ -60,8 +60,8 @@
     "react-router-sitemap": "^1.2.0",
     "remark-breaks": "^4.0.0",
     "remark-gfm": "^4.0.1",
-    "ts-loader": "^9.6.2",
-    "typescript": "^6.0.3",
+    "ts-loader": "^10.0.0",
+    "typescript": "^7.1.2",
     "webpack": "^5.111.1",
     "webpack-cli": "^7.3.3",
     "webpackbar": "^7.0.0"
