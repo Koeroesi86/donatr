@@ -1,9 +1,9 @@
 import React, {FC, useEffect, useMemo, useState} from "react";
-import {Link as RLink, useParams} from "react-router-dom";
-import {CircularProgress, Container, Link, List, Typography} from "@mui/material";
+import {useParams} from "react-router-dom";
+import {CircularProgress, Container, List, Typography} from "@mui/material";
 import {LatLngExpression} from "leaflet";
 import {hasGeoLocation} from "../../utils";
-import {SizedMapBlock} from "../map-block";
+import LocationsMap from "../locations-map";
 import LocationListItem from "../location-list-item";
 import useApiClient from "../../hooks/useApiClient";
 import useLocations from "../../hooks/useLocations";
@@ -44,35 +44,7 @@ const OrganisationRoute: FC = () => {
       <Typography variant="h3" sx={{ my: 2 }}>
         {organisation.name}
       </Typography>
-      <SizedMapBlock
-        center={center}
-        zoom={6}
-        markers={locationsWithGeo.map((loc) => ({
-          lat: loc.location.lat,
-          lng: loc.location.lng,
-          key: `${loc.id}-marker`,
-          popup: (
-            <>
-              <Link
-                to={`/locations/${loc.id}`}
-                component={RLink}
-                color="inherit"
-                sx={{ display: 'block' }}
-              >
-                {loc.location.text}
-              </Link>
-              <Link
-                href={`https://maps.google.com/maps?q=${loc.location.lat},${loc.location.lng}`}
-                target="_blank"
-                color="inherit"
-                sx={{ display: 'block' }}
-              >
-                Google
-              </Link>
-            </>
-          ),
-        }))}
-      />
+      <LocationsMap center={center} locations={locationsWithGeo} />
       {organisation.description && (
         <OrganisationDescription description={organisation.description} />
       )}

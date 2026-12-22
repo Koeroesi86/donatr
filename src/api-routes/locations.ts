@@ -1,8 +1,7 @@
-import {randomUUID} from "node:crypto";
 import {LocationResource, Provider} from "../types";
 import {hasAccess} from "../utils";
-import {cacheable, createResponse, found} from "../utils/responses";
-import {allowIf, any, del, ensureId, group, guard, post, put, Context} from "./routes";
+import {cacheable, found} from "../utils/responses";
+import {allowIf, resourceRoutes, Context} from "./routes";
 
 const locationRoutes = (provider: Provider) => {
   const canCreate = allowIf((access, { body }) =>
@@ -18,26 +17,10 @@ const locationRoutes = (provider: Provider) => {
   const show = async ({ event, params }: Context) =>
     found(event, await provider.getLocation(params.id, event.headers['x-target-locale']));
 
-  return group('/locations',
-    guard(canCreate, post('/', async (context) => {
-      await provider.setLocation({ ...JSON.parse(context.body), id: randomUUID() });
-      return list(context);
-    })),
-    any('/', list),
-    guard(canManage,
-      put('/:id', async (context) => {
-        const content = JSON.parse(context.body);
-        ensureId(context.params.id, content);
-        await provider.setLocation(content);
-        return show(context);
-      }),
-      del('/:id', async ({ params }) => {
-        await provider.removeLocation(params.id);
-        return createResponse(200, '');
-      }),
-    ),
-    any('/:id', show),
-  );
+  return resourceRoutes<LocationResource>({
+    path: '/locations', canCreate, canManage, list, show,
+    save: (resource) => provider.setLocation(resource), remove: (id) => provider.removeLocation(id)
+  });
 };
 
 export default locationRoutes;

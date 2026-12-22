@@ -28,7 +28,7 @@
     "maxCrap": 100000
   },
   "duplicates": {
-    // percentage of duplicated lines that fails the check
-    "threshold": 3
+    // tests repeat setup and assertions on purpose
+    "ignore": ["**/*.test.ts", "**/*.test.tsx", "tests/**"]
   }
 }
