@@ -9,7 +9,7 @@ permissions:
   contents: read
   actions: read
 jobs:
-  # A newer build replaces older deploys still waiting for approval. A deploy that already started is left to finish.
+  # A newer build replaces older deploys still waiting in the queue. A deploy that already started is left to finish.
   supersede:
     name: Cancel pending deploys
     if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
@@ -33,13 +33,38 @@ jobs:
       group: deploy-donatr
       cancel-in-progress: false
     steps:
+      # Runs once the job left the queue, so it sees the state at the moment of deploying. CI runs can finish out of order,
+      # and an older commit must never replace a newer one.
+      - id: fresh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BUILT_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          [ "$(gh api repos/$GH_REPO/commits/main --jq .sha)" = "$BUILT_SHA" ] && exit 0
+          echo "stale=true" >> "$GITHUB_OUTPUT"
+          echo "::notice::$BUILT_SHA is no longer the tip of main, skipping the deploy"
+      # A rollback is deliberate, so a deploy never overrides one that is waiting or running.
+      - id: rollback
+        if: steps.fresh.outputs.stale != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          active=$(gh run list --workflow rollback.yml --limit 20 --json status --jq '[.[] | select(.status != "completed")] | length')
+          [ "$active" = "0" ] && exit 0
+          echo "stale=true" >> "$GITHUB_OUTPUT"
+          echo "::warning::A rollback is active, skipping the deploy"
       - uses: actions/download-artifact@v8
+        if: steps.fresh.outputs.stale != 'true' && steps.rollback.outputs.stale != 'true'
         with:
           name: build
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ github.token }}
       - run: tar -xf build.tar
+        if: steps.fresh.outputs.stale != 'true' && steps.rollback.outputs.stale != 'true'
       - uses: Koeroesi86/deploy-action@v1
+        if: steps.fresh.outputs.stale != 'true' && steps.rollback.outputs.stale != 'true'
         with:
           host: ${{ vars.DEPLOY_HOST }}
           user: ${{ vars.DEPLOY_USER }}
