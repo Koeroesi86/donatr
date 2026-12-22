@@ -51,7 +51,7 @@ const EditTranslations: FC = () => {
 
   return (
     <>
-      {translations.map((translation) => (
+      {translations.filter(({ id }) => id !== fallback.id).map((translation) => (
         <Accordion key={`edit-translation-${translation.id}`}>
           <AccordionSummary expandIcon={<ExpandMoreIcon />}>
             <CountryFlag code={getCountryCode(translation.id)} width="30" />
