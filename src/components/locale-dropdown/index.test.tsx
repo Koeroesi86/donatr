@@ -1,4 +1,4 @@
-import React from "react";
+import React, {FC, useState} from "react";
 import {render, screen, within} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {IntlProvider} from "react-intl";
@@ -10,11 +10,26 @@ const english: TranslationsResource = { id: 'en', translations: {} };
 const hungarian: TranslationsResource = { id: 'hu-HU', translations: {} };
 const german: TranslationsResource = { id: 'de', translations: {} };
 
+// shows which translation the dropdown asked for
+const Chosen: FC<{ locale: string; onChoose: (translation: TranslationsResource) => void }> = ({ locale, onChoose }) => {
+  const [chosen, setChosen] = useState<TranslationsResource>();
+
+  return (
+    <>
+      <LocaleDropdown locale={locale} setLocale={(translation) => {
+        onChoose(translation);
+        setChosen(translation);
+      }} />
+      <output>{chosen?.id ?? 'none'}</output>
+    </>
+  );
+};
+
 const renderDropdown = (locale: string, translations: TranslationsResource[], setLocale = jest.fn()) => {
   render(
     <IntlProvider locale="en" onError={() => undefined}>
       <TranslationsContext.Provider value={translations}>
-        <LocaleDropdown locale={locale} setLocale={setLocale} />
+        <Chosen locale={locale} onChoose={setLocale} />
       </TranslationsContext.Provider>
     </IntlProvider>
   );
@@ -25,19 +40,27 @@ const renderDropdown = (locale: string, translations: TranslationsResource[], se
 describe('<LocaleDropdown />', () => {
   describe('selecting the initial translation', () => {
     it('does nothing while the translations are loading', () => {
-      expect(renderDropdown('en', [])).not.toHaveBeenCalled();
+      renderDropdown('en', []);
+
+      expect(screen.getByRole('status')).toHaveTextContent('none');
     });
 
     it('uses the translation matching the locale exactly', () => {
-      expect(renderDropdown('en', [hungarian, english])).toHaveBeenCalledWith(english);
+      renderDropdown('en', [hungarian, english]);
+
+      expect(screen.getByRole('status')).toHaveTextContent('en');
     });
 
     it('falls back to a translation of the same language', () => {
-      expect(renderDropdown('hu', [english, hungarian])).toHaveBeenCalledWith(hungarian);
+      renderDropdown('hu', [english, hungarian]);
+
+      expect(screen.getByRole('status')).toHaveTextContent('hu-HU');
     });
 
     it('falls back to the first translation for an unknown locale', () => {
-      expect(renderDropdown('fr', [english, hungarian])).toHaveBeenCalledWith(english);
+      renderDropdown('fr', [english, hungarian]);
+
+      expect(screen.getByRole('status')).toHaveTextContent('en');
     });
   });
 

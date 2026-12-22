@@ -2,7 +2,7 @@
  * @jest-environment node
  */
 import {Readable} from "node:stream";
-import {Access, NeedResource, Provider, RequestEvent} from "../types";
+import {Access, NeedInput, NeedResource, Provider, RequestEvent} from "../types";
 import {createRouter} from "../utils/router";
 import {serialize} from "../utils/token";
 import needRoutes from "./needs";
@@ -10,13 +10,20 @@ import needRoutes from "./needs";
 const location = { id: 'loc-1', organisationId: 'org-1', name: 'North' };
 const existing: NeedResource = { id: 'need-1', locationId: 'loc-1', name: 'Bread', urgentUntil: 5000, category: 'food' };
 
-const createProvider = () => ({
+const createProvider = () => {
+  const saved: NeedInput[] = [];
+
+  return {
+  saved,
   getLocation: jest.fn(async (id: string) => ({ result: id === 'loc-1' ? location : undefined, modified: 0 })),
   getNeed: jest.fn(async (id: string) => ({ result: id === 'need-1' ? existing : undefined, modified: 0 })),
   getNeeds: jest.fn(async () => ({ result: [existing], modified: 0 })),
-  setNeed: jest.fn(async () => undefined),
+  setNeed: jest.fn(async (need: NeedInput) => {
+    saved.push(need);
+  }),
   removeNeed: jest.fn(async () => undefined),
-});
+  };
+};
 
 const call = async (
   provider: ReturnType<typeof createProvider>,
@@ -83,7 +90,7 @@ describe('needRoutes', () => {
       const provider = createProvider();
       await call(provider, 'POST', '/needs', { body: { locationId: 'loc-1', name: 'Milk', urgent: true }, access: orgAccess });
 
-      expect(provider.setNeed).toHaveBeenCalledWith(expect.objectContaining({ urgentUntil: expect.any(Number) }));
+      expect(provider.saved[0].urgentUntil).toBeGreaterThan(Date.now());
     });
   });
 
@@ -95,9 +102,9 @@ describe('needRoutes', () => {
       const provider = createProvider();
       await call(provider, 'PUT', '/needs/need-1', { body: { id: 'need-1', locationId: 'loc-1', name: 'Renamed' }, access: orgAccess });
 
-      expect(provider.setNeed).toHaveBeenCalledWith({
+      expect(provider.saved).toEqual([{
         id: 'need-1', locationId: 'loc-1', name: 'Renamed', urgentUntil: 5000, category: 'food',
-      });
+      }]);
     });
 
     it('clears the urgency and the category when they are turned off', async () => {
@@ -107,9 +114,9 @@ describe('needRoutes', () => {
         access: orgAccess,
       });
 
-      expect(provider.setNeed).toHaveBeenCalledWith({
+      expect(provider.saved).toEqual([{
         id: 'need-1', locationId: 'loc-1', name: 'Bread', urgentUntil: undefined, category: undefined,
-      });
+      }]);
     });
 
     it('sets a category', async () => {
@@ -119,7 +126,7 @@ describe('needRoutes', () => {
         access: orgAccess,
       });
 
-      expect(provider.setNeed).toHaveBeenCalledWith(expect.objectContaining({ category: 'clothing' }));
+      expect(provider.saved[0].category).toBe('clothing');
     });
 
     it('lets access to the location manage the need', async () => {

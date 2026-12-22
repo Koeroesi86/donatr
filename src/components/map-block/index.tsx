@@ -160,5 +160,3 @@ export const FillMapBlock = styled(MapBlock)({
     filter: 'hue-rotate(140deg) saturate(2)',
   },
 });
-
-export default MapBlock;

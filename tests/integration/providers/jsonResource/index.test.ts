@@ -123,6 +123,7 @@ describe('JsonResource', () => {
       expect((await resource.one('a')).data?.name).toBe('Alpha');
     });
 
+    // fallow-ignore-next-line low-signal-test -- the call is the only sign of the warming, the cache is private
     it('warms the cache when the watcher is ready', () => {
       const all = jest.spyOn(resource, 'all').mockResolvedValue({ data: [], modified: 0 });
       watchers[0].emit('ready');

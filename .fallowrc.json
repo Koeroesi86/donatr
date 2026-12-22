@@ -22,7 +22,11 @@
   ],
   "rules": {
     // webpack bundles everything, so the packages are all devDependencies on purpose
-    "dev-dependency-in-production": "off"
+    "dev-dependency-in-production": "off",
+    // exports that only their tests use are dead code that the tests keep alive
+    "test-only-exports": "error",
+    // tests that only check that a mock was called, and not what the code did
+    "low-signal-tests": "error"
   },
   "health": {
     // the unit tests write it (`npm run test:unit`), so CRAP scores come from the same coverage on every machine

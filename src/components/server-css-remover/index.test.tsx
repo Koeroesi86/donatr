@@ -17,6 +17,10 @@ describe('ServerCssRemover', () => {
   });
 
   it('does nothing without server css', () => {
-    expect(() => render(<ServerCssRemover />)).not.toThrow();
+    document.head.innerHTML = '<style id="other"></style>';
+
+    render(<ServerCssRemover />);
+
+    expect(document.head.innerHTML).toBe('<style id="other"></style>');
   });
 });

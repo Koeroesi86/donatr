@@ -31,15 +31,13 @@ describe('cookies', () => {
     expect(getCookie('mode')).toBeUndefined();
   });
 
-  it('sets an expiry in the future when days are given', () => {
+  it('sets an expiry after the given days', () => {
+    jest.useFakeTimers().setSystemTime(new Date('2024-01-01T00:00:00Z'));
     const cookieSetter = jest.spyOn(document, 'cookie', 'set');
     setCookie('mode', 'light', 2);
 
-    const [cookie] = cookieSetter.mock.calls[0];
-    const expires = new Date(cookie.match(/expires=([^;]+)/)?.[1] ?? '').getTime();
-
-    expect(expires - Date.now()).toBeGreaterThan(47 * 60 * 60 * 1000);
-    expect(cookie).toContain('path=/');
+    expect(cookieSetter.mock.calls[0][0]).toBe('mode=light; expires=Wed, 03 Jan 2024 00:00:00 GMT; path=/');
     cookieSetter.mockRestore();
+    jest.useRealTimers();
   });
 });

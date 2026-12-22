@@ -7,8 +7,6 @@ const selectLocations = createSelector([(state: AppState) => state.locations], (
 
 const selectOrganisations = createSelector([(state: AppState) => state.organisations], (organisations) => Object.values(organisations));
 
-export const getNeed = (id: string) => (state: AppState) => state.needs[id];
-
 export const getNeeds = () => selectNeeds;
 
 export const getLocation = (id: string) => (state: AppState) => state.locations[id];

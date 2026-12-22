@@ -1,5 +1,5 @@
 import createInitialState from "./createInitialState";
-import {getLocation, getLocations, getNeed, getNeeds, getOrganisation, getOrganisations} from "./selectors";
+import {getLocation, getLocations, getNeeds, getOrganisation, getOrganisations} from "./selectors";
 import {Location, Need, Organisation} from "../types";
 
 const organisation: Organisation = { id: 'o1', name: 'Org' };
@@ -16,13 +16,11 @@ describe('selectors', () => {
   it('selects single items by id', () => {
     expect(getOrganisation('o1')(state)).toBe(organisation);
     expect(getLocation('l1')(state)).toBe(location);
-    expect(getNeed('n1')(state)).toBe(need);
   });
 
   it('returns undefined for unknown ids', () => {
     expect(getOrganisation('nope')(state)).toBeUndefined();
     expect(getLocation('nope')(state)).toBeUndefined();
-    expect(getNeed('nope')(state)).toBeUndefined();
   });
 
   it('selects whole collections as lists', () => {

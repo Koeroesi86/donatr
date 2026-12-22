@@ -67,8 +67,9 @@ describe('serviceWorker', () => {
   it('does not cache error responses', async () => {
     fetchMock.mockResolvedValue(new Response('broken', { status: 500 }));
 
-    await respond(request('/'));
+    const response = await respond(request('/'));
 
+    expect(response?.status).toBe(500);
     expect(cache.put).not.toHaveBeenCalled();
   });
 
