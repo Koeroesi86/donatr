@@ -9,10 +9,11 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
     "strict": true,
-    "types": ["node"]
+    "types": ["node", "jest"]
   },
   "include": [
     "./scripts/*.mts",
+    "./webpack.config.test.mts",
     "./webpack.config.mts"
   ]
 }

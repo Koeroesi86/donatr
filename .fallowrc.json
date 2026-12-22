@@ -11,7 +11,8 @@
     "serverConfig.js",
     "serverConfig.local.js",
     "tests/e2e/server.config.js",
-    "scripts/translations.mts"
+    "scripts/translations.mts",
+    "scripts/*.test.mts"
   ],
   // local worktrees of Claude Code
   "ignorePatterns": [".claude/**"],
@@ -24,8 +25,10 @@
     "dev-dependency-in-production": "off"
   },
   "health": {
-    // CRAP scores change with whatever coverage files are around, so they would differ between machines
-    "maxCrap": 100000
+    // the unit tests write it (`npm run test:unit`), so CRAP scores come from the same coverage on every machine
+    "coverage": ".cache/coverage/coverage-final.json",
+    // without it fallow would estimate the coverage, and the scores would not be the same
+    "failOnUnmatchedCoverage": true
   },
   "duplicates": {
     // tests repeat setup and assertions on purpose

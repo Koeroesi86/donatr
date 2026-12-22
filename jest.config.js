@@ -1,7 +1,7 @@
 const shared = {
   // strips the types only, `npm run typecheck` checks them
   transform: {
-    "^.+\\.(t|j)sx?$": ["@swc/jest", {
+    "^.+\\.(m?t|j)sx?$": ["@swc/jest", {
       jsc: {
         parser: { syntax: "typescript", tsx: true },
         transform: { react: { runtime: "classic" } },
@@ -23,7 +23,9 @@ module.exports = {
     "src/**/*.{js,jsx,ts,tsx}",
     "!src/**/*.d.ts",
     "!src/**/*.test.{ts,tsx}",
-    "!src/test/**"
+    "!src/test/**",
+    "scripts/translations-cli.mts",
+    "webpack.config.mts"
   ],
   coverageDirectory: "<rootDir>/.cache/coverage",
   projects: [
@@ -31,7 +33,9 @@ module.exports = {
       ...shared,
       displayName: "unit",
       testMatch: [
-        "<rootDir>/src/**/*.(spec|test).{ts,tsx,js,jsx}"
+        "<rootDir>/src/**/*.(spec|test).{ts,tsx,js,jsx}",
+        "<rootDir>/scripts/*.test.mts",
+        "<rootDir>/*.test.mts"
       ],
       setupFilesAfterEnv: [
         "<rootDir>/src/setupTests.ts"
