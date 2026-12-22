@@ -47,6 +47,8 @@ const LocaleDropdown: FC<LocaleDropdownProps> = ({ locale, setLocale }) => {
     setLocale(translations[0]);
   }, [locale, setLocale, translations]);
   const localeIds = translations.map((t) => t.id);
+  // a bare language such as the built-in "en" only repeats its regional variant, e.g. "en-GB"
+  const isNotCoveredByRegion = (t: TranslationsResource) => !localeIds.some((id) => id.startsWith(`${t.id}-`));
   const buttonLabel = `${intl.formatMessage({ id: 'language.dropdown.label' })}: ${getLanguageName(locale, localeIds)}, ${getLanguageCode(locale)}`;
   return (
     <>
@@ -81,7 +83,7 @@ const LocaleDropdown: FC<LocaleDropdownProps> = ({ locale, setLocale }) => {
         open={open}
         onClose={handleClose}
       >
-        {[...translations].toSorted((a, b) => a.id.localeCompare(b.id)).map((t) => (
+        {translations.filter(isNotCoveredByRegion).toSorted((a, b) => a.id.localeCompare(b.id)).map((t) => (
           <MenuItem
             key={`locale-${t.id}`}
             value={t.id}

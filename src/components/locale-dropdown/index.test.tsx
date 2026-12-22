@@ -98,4 +98,13 @@ describe('<LocaleDropdown />', () => {
     expect(setLocale).toHaveBeenCalledWith(german);
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
+
+  it('leaves out a bare language while a regional variant of it is available', async () => {
+    const user = userEvent.setup();
+    renderDropdown('en-GB', [english, { id: 'en-GB', translations: {} }, hungarian]);
+
+    await user.click(screen.getByRole('button'));
+
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['British EnglishEN', 'MagyarHU']);
+  });
 });
