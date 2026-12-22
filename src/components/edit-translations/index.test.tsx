@@ -43,18 +43,19 @@ describe('<EditTranslations />', () => {
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
   });
 
-  it('lists the keys of every language, helped by the english text', async () => {
+  it('lists the keys of every language but english, helped by the english text', async () => {
     renderWithProviders(<EditTranslations />);
 
-    expect(await screen.findAllByLabelText('page.title')).toHaveLength(2);
-    expect(screen.getAllByText('Needs')).toHaveLength(2);
+    expect(await screen.findAllByLabelText('page.title')).toHaveLength(1);
+    expect(screen.getAllByText('Needs')).toHaveLength(1);
     expect(screen.getByAltText('hu flag')).toBeInTheDocument();
+    expect(screen.queryByAltText('en flag')).not.toBeInTheDocument();
   });
 
   it('saves a text once the translator stopped typing, then reloads', async () => {
     const user = setup();
     renderWithProviders(<EditTranslations />);
-    const [, hungarianField] = await screen.findAllByLabelText('site.name');
+    const hungarianField = await screen.findByLabelText('site.name');
 
     await user.type(hungarianField, '!');
     expect(mockApi.update).not.toHaveBeenCalled();
