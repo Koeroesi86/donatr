@@ -2,6 +2,7 @@
   "name": "donatr",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "start": "node scripts/start.mts",
     "build": "npm test && npm run bundle",
