@@ -10,7 +10,7 @@ import {Translations} from "../../types";
 import createInitialState from "../../redux/createInitialState";
 import {AppState, createStore} from "../../redux/store";
 import toScriptJson from "../../utils/toScriptJson";
-import {brandFontPath} from "../../utils/brand-theme";
+import {brandFontFiles, brandFontPath} from "../../utils/brand-theme";
 import SsrIcons from "../ssr-icons";
 
 interface SsrPageProps {
@@ -45,6 +45,9 @@ const SsrPage: FC<SsrPageProps> = ({ headers, initialMode, initialState = {}, lo
       <link rel="manifest" href={`${publicUrl}manifest.json`}/>
       <SsrIcons publicUrl={publicUrl}/>
       <title>{title}</title>
+      {brandFontFiles.map((file) => (
+        <link key={file} rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href={`${publicUrl}${file}`}/>
+      ))}
       <link
         rel="stylesheet"
         href={`${publicUrl}${brandFontPath}`}
