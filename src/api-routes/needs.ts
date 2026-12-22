@@ -1,9 +1,8 @@
-import {randomUUID} from "node:crypto";
 import {NeedInput, NeedResource, Provider} from "../types";
 import {hasAccess} from "../utils";
 import {nextUrgencyEnd} from "../utils/urgency";
-import {cacheable, createResponse, found} from "../utils/responses";
-import {allowIf, any, del, ensureId, group, guard, post, put, Context} from "./routes";
+import {cacheable, found} from "../utils/responses";
+import {allowIf, resourceRoutes, Context} from "./routes";
 
 const needRoutes = (provider: Provider) => {
   // needs belong to a location, and through it to an organisation
@@ -38,26 +37,9 @@ const needRoutes = (provider: Provider) => {
     });
   };
 
-  return group('/needs',
-    guard(canManageAt, post('/', async (context) => {
-      await save({ ...JSON.parse(context.body), id: randomUUID() });
-      return list(context);
-    })),
-    any('/', list),
-    guard(canManage,
-      put('/:id', async (context) => {
-        const content = JSON.parse(context.body);
-        ensureId(context.params.id, content);
-        await save(content);
-        return show(context);
-      }),
-      del('/:id', async ({ params }) => {
-        await provider.removeNeed(params.id);
-        return createResponse(200, '');
-      }),
-    ),
-    any('/:id', show),
-  );
+  return resourceRoutes<NeedInput>({
+    path: '/needs', canCreate: canManageAt, canManage, list, show, save, remove: (id) => provider.removeNeed(id)
+  });
 };
 
 export default needRoutes;

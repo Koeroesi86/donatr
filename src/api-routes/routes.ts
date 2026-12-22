@@ -1,7 +1,8 @@
+import {randomUUID} from "node:crypto";
 import {Access} from "../types";
 import * as token from "../utils/token";
 import {createRoutes, Matched, RouteContext} from "../utils/router";
-import {unauthorized} from "../utils/responses";
+import {createResponse, unauthorized} from "../utils/responses";
 
 interface ApiContext extends RouteContext {
   // the body arrives as a stream that can only be read once
@@ -27,3 +28,40 @@ export const ensureId = (id: string, resource: { id: string }) => {
     throw new Error('Invalid ID');
   }
 };
+
+type Guard = Parameters<typeof guard>[0];
+type Handle = Parameters<typeof post>[1];
+
+interface ResourceRoutes<T extends { id: string }> {
+  path: string;
+  canCreate: Guard;
+  canManage: Guard;
+  list: Handle;
+  show: Handle;
+  save: (resource: T) => Promise<unknown>;
+  remove: (id: string) => Promise<unknown>;
+}
+
+// the create, list, update, delete and show routes that every resource shares
+export const resourceRoutes = <T extends { id: string }>(
+  { path, canCreate, canManage, list, show, save, remove }: ResourceRoutes<T>,
+) => group(path,
+  guard(canCreate, post('/', async (context) => {
+    await save({ ...JSON.parse(context.body), id: randomUUID() });
+    return list(context);
+  })),
+  any('/', list),
+  guard(canManage,
+    put('/:id', async (context) => {
+      const content = JSON.parse(context.body);
+      ensureId(context.params.id, content);
+      await save(content);
+      return show(context);
+    }),
+    del('/:id', async ({ params }) => {
+      await remove(params.id);
+      return createResponse(200, '');
+    }),
+  ),
+  any('/:id', show),
+);

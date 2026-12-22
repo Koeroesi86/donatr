@@ -1,10 +1,10 @@
-import React, {FC, useMemo, useRef} from "react";
-import {Box, Card, CardContent, IconButton, TextField, Typography} from "@mui/material";
-import DeleteIcon from "@mui/icons-material/Delete";
+import React, {FC} from "react";
+import {Box, Card, CardContent, TextField, Typography} from "@mui/material";
 import {useIntl} from "react-intl";
-import debounce from "lodash.debounce";
 import {OrganisationResource} from "../../types";
 import useApiClient from "../../hooks/useApiClient";
+import useDraft from "../../hooks/useDraft";
+import DeleteButton from "../delete-button";
 
 interface EditOrganisationProps {
   initialState: OrganisationResource;
@@ -15,15 +15,7 @@ interface EditOrganisationProps {
 const EditOrganisation: FC<EditOrganisationProps> = ({ initialState, onChange }) => {
   const intl = useIntl();
   const api = useApiClient<'organisations'>('organisations');
-  // holds the edits of every field, so that one does not undo the other
-  const draft = useRef(initialState);
-  const save = useMemo(() => debounce(() => {
-    api.update(draft.current).then(() => onChange()).catch(console.error);
-  }, 2000), [api, onChange]);
-  const edit = (changes: Partial<OrganisationResource>) => {
-    draft.current = { ...draft.current, ...changes };
-    save();
-  };
+  const { edit } = useDraft(initialState, api.update, onChange);
 
   return (
     <Card variant="outlined">
@@ -32,16 +24,7 @@ const EditOrganisation: FC<EditOrganisationProps> = ({ initialState, onChange })
           <Typography variant="h5" component="h2" sx={{ flexGrow: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
             {initialState.name}
           </Typography>
-          <IconButton
-            aria-label={intl.formatMessage({ id: 'input.delete' }, { name: initialState.name })}
-            onClick={() => {
-              if (typeof window !== 'undefined' && !window.confirm(intl.formatMessage({ id: 'dialog.confirm.delete' }))) return;
-
-              api.remove(initialState).then(() => onChange()).catch(console.error);
-            }}
-          >
-            <DeleteIcon />
-          </IconButton>
+          <DeleteButton name={initialState.name} onDelete={() => api.remove(initialState)} onChange={onChange} />
         </Box>
         <TextField
           label={intl.formatMessage({ id: 'input.organisation.name' })}

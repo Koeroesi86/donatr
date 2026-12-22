@@ -1,7 +1,7 @@
 import React, {FC, useEffect, useMemo, useRef, useState} from "react";
 import debounce from "lodash.debounce";
-import {Box, Link, Typography} from "@mui/material";
-import {Link as RLink, useSearchParams} from "react-router-dom";
+import {Box, Typography} from "@mui/material";
+import {useSearchParams} from "react-router-dom";
 import {FormattedMessage, useIntl} from "react-intl";
 import {LatLngExpression} from "leaflet";
 import {NeedResource} from "../../types";
@@ -13,7 +13,7 @@ import {NeedCategory, needCategories} from "../../utils/need-categories";
 import NeedCard from "../need-card";
 import SearchField from "../search-field";
 import NeedsCategoryFilter from "../needs-category-filter";
-import {SizedMapBlock} from "../map-block";
+import LocationsMap from "../locations-map";
 import useApiClient from "../../hooks/useApiClient";
 import useLocations from "../../hooks/useLocations";
 import useOrganisations from "../../hooks/useOrganisations";
@@ -128,35 +128,7 @@ const Needs: FC = () => {
         </Box>
         {markedLocations.length > 0 && (
           <Box component="aside" sx={{ gridColumn: { md: 2, lg: 3 } }}>
-            <SizedMapBlock
-              center={center}
-              zoom={6}
-              markers={markedLocations.map((loc) => ({
-                lat: loc.location.lat,
-                lng: loc.location.lng,
-                key: `${loc.id}-marker`,
-                popup: (
-                  <>
-                    <Link
-                      to={`/locations/${loc.id}`}
-                      component={RLink}
-                      color="inherit"
-                      sx={{ display: 'block' }}
-                    >
-                      {loc.location.text}
-                    </Link>
-                    <Link
-                      href={`https://maps.google.com/maps?q=${loc.location.lat},${loc.location.lng}`}
-                      target="_blank"
-                      color="inherit"
-                      sx={{ display: 'block' }}
-                    >
-                      Google
-                    </Link>
-                  </>
-                ),
-              }))}
-            />
+            <LocationsMap center={center} locations={markedLocations} />
             <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
               <FormattedMessage id="page.needs.map.caption" />
             </Typography>

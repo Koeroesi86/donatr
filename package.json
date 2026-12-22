@@ -14,7 +14,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.node.json && tsc -p tests/e2e",
     "jest": "node --no-warnings --experimental-vm-modules node_modules/jest/bin/jest.js",
     "db:schema": "UPDATE_DB_SCHEMA=1 npm run jest -- providers/sqlite/schema",
-    "fallow": "fallow"
+    "fallow": "fallow --fail-on-issues"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
