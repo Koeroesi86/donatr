@@ -79,3 +79,7 @@ npm test
 * **End-to-end** (`npm run test:e2e`): in `tests/e2e/`, a browser against the built app on port 3100. Build it first with `npm run bundle`, and once run `npx playwright install chromium`.
 
 Jest runs through `npm run jest`, which enables Node's `--experimental-vm-modules`. Several dependencies are ESM-only and need it, so set `NODE_OPTIONS=--experimental-vm-modules` when running jest from an IDE.
+
+## License
+
+[MIT](LICENSE)
