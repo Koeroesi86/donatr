@@ -19,11 +19,12 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm run test:unit -- --coverageReporters=text --coverageReporters=lcov | tee coverage-unit.txt
+        shell: bash
+      # reads the coverage that the unit tests wrote, for the CRAP scores
       - run: npm run fallow
         env:
           FALLOW_UPDATE_CHECK: "off"
-      - run: npm run test:unit -- --coverage --coverageReporters=text --coverageReporters=lcov --coverageDirectory=.cache/coverage/unit | tee coverage-unit.txt
-        shell: bash
       - name: Coverage summary
         if: always()
         run: |
@@ -32,7 +33,7 @@ jobs:
         if: always()
         with:
           name: coverage-unit
-          path: .cache/coverage/unit
+          path: .cache/coverage
           include-hidden-files: true
           if-no-files-found: ignore
 
