@@ -1,10 +1,10 @@
 /**
  * @jest-environment node
  */
-import {Kysely} from "kysely";
+import type {Kysely} from "kysely";
 import openDatabase from "./open-database";
 import {saveAccess, saveLocation, saveOrganisation} from "./records";
-import {Database} from "./schema.generated";
+import type {Database} from "./schema.generated";
 
 describe('records', () => {
   let db: Kysely<Database>;
@@ -47,7 +47,7 @@ describe('records', () => {
     });
 
     it('rejects a location that is not valid', async () => {
-      await expect(saveLocation(db, { id: 'loc-3', name: 'No organisation' } as never, 1)).rejects.toThrow();
+      await expect(saveLocation(db, { id: 'loc-3', name: 'No organisation' } as never, 1)).rejects.toThrow(/organisation_id/);
     });
   });
 
@@ -55,10 +55,10 @@ describe('records', () => {
     const accessRow = (id: string) => db.selectFrom('access').selectAll().where('id', '=', id).executeTakeFirstOrThrow();
     const organisationsOf = async (id: string) =>
       (await db.selectFrom('access_organisation').select('organisation_id').where('access_id', '=', id).execute())
-        .map((row) => row.organisation_id).sort();
+        .map((row) => row.organisation_id).toSorted();
     const locationsOf = async (id: string) =>
       (await db.selectFrom('access_location').select('location_id').where('access_id', '=', id).execute())
-        .map((row) => row.location_id).sort();
+        .map((row) => row.location_id).toSorted();
     const save = (access: Parameters<typeof saveAccess>[1], modified = 1) =>
       db.transaction().execute((trx) => saveAccess(trx, access, modified));
 
@@ -95,7 +95,7 @@ describe('records', () => {
     });
 
     it('rejects an access that is not valid', async () => {
-      await expect(save({ id: 'a', code: 'broken' } as never)).rejects.toThrow();
+      await expect(save({ id: 'a', code: 'broken' } as never)).rejects.toThrow(/Invalid input/);
     });
   });
 });

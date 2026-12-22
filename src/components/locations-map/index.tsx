@@ -1,8 +1,9 @@
-import React, {FC} from "react";
+import type {FC} from "react";
+import React from "react";
 import {Link as RLink} from "react-router-dom";
 import {Link} from "@mui/material";
-import {LatLngExpression} from "leaflet";
-import {GeoLocationResource} from "../../types";
+import type {LatLngExpression} from "leaflet";
+import type {GeoLocationResource} from "../../types";
 import {SizedMapBlock} from "../map-block";
 
 interface LocationsMapProps {

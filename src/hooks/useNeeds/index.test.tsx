@@ -1,7 +1,7 @@
 import {waitFor} from "@testing-library/react";
 import useNeeds from "./index";
 import {renderHookWithStore} from "../../test/renderHookWithStore";
-import {Need} from "../../types";
+import type {Need} from "../../types";
 
 const mockApi = { all: jest.fn() };
 

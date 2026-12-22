@@ -3,7 +3,7 @@ import {act, screen} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import EditOrganisation from "./index";
 import {renderWithProviders} from "../../test/renderWithProviders";
-import {OrganisationResource} from "../../types";
+import type {OrganisationResource} from "../../types";
 
 const mockApi = { update: jest.fn(), remove: jest.fn() };
 

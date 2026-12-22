@@ -1,7 +1,8 @@
-import React, {FC} from "react";
+import type {FC} from "react";
+import React from "react";
 import {Box} from "@mui/material";
 import {urgentSx} from "../../utils/brand-theme";
-import {NeedCategory} from "../../utils/need-categories";
+import type {NeedCategory} from "../../utils/need-categories";
 import IconTile from "../icon-tile";
 import NeedIcon from "../need-icon";
 

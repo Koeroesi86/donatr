@@ -1,4 +1,5 @@
-import React, {createContext, FC, PropsWithChildren, useCallback, useState} from "react";
+import type { FC, PropsWithChildren} from "react";
+import React, {createContext, useCallback, useState} from "react";
 
 interface ApiTokenProviderContext {
   setToken: (token: string) => void;

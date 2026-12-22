@@ -3,7 +3,7 @@
  */
 import path from "node:path";
 import {Readable} from "node:stream";
-import {Access, RequestEvent, ResponseEvent} from "../../src/types";
+import type {Access, RequestEvent, ResponseEvent} from "../../src/types";
 import {createTempDir, removeDir} from "../../src/test/createTempDir";
 import SqliteProvider from "../../src/providers/sqlite";
 import {writeSeed} from "./support/seed";
@@ -66,7 +66,7 @@ describe('api', () => {
     await provider.close();
     return result;
   };
-  const ids = async (kind: keyof typeof readers) => (await stored(kind)).map((r) => r.id).sort();
+  const ids = async (kind: keyof typeof readers) => (await stored(kind)).map((r) => r.id).toSorted();
   const record = async (kind: keyof typeof readers, id: string) => (await stored(kind)).find((r) => r.id === id);
   const exists = async (kind: keyof typeof readers, id: string) => Boolean(await record(kind, id));
 
@@ -110,7 +110,7 @@ describe('api', () => {
       const response = await call('GET', '/api/organisations');
 
       expect(response.statusCode).toBe(200);
-      expect(response.json.map((o: { id: string }) => o.id).sort()).toEqual(['org-1', 'org-2']);
+      expect(response.json.map((o: { id: string }) => o.id).toSorted()).toEqual(['org-1', 'org-2']);
       expect(response.headers).toMatchObject({
         'Content-Type': 'application/json; charset=utf-8',
         'Access-Control-Allow-Origin': '*',

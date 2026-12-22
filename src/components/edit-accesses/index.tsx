@@ -1,8 +1,9 @@
-import React, {FC, useCallback, useEffect, useState} from "react";
+import type {FC} from "react";
+import React, { useCallback, useEffect, useState} from "react";
 import {Accordion, AccordionDetails, AccordionSummary, Box, Button, CircularProgress} from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import {FormattedMessage} from "react-intl";
-import {Access} from "../../types";
+import type {Access} from "../../types";
 import EditAccess from "../edit-access";
 import EditAccessForm from "../edit-access-form";
 import AddIcon from "@mui/icons-material/Add";
@@ -26,7 +27,7 @@ const EditAccesses: FC<EditAccessesProps> = ({ currentCode }) => {
   const accessApi = useApiClient<'access'>('access');
 
   const refresh = useCallback(() => {
-    accessApi.all().then((a) => setAccesses(a.sort((a, b) => a.code.localeCompare(b.code))));
+    accessApi.all().then((list) => setAccesses(list.toSorted((a, b) => a.code.localeCompare(b.code))));
   }, [accessApi]);
 
   const update = useCallback((data: Access) => {

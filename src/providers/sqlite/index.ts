@@ -1,5 +1,5 @@
-import {Kysely} from "kysely";
-import {
+import type {Kysely} from "kysely";
+import type {
   Access,
   AccessFilters,
   LocationResource,
@@ -15,7 +15,8 @@ import {
 import * as translations from "../translations";
 import translate from "../translate";
 import {matchesSearch} from "../../utils";
-import openDatabase, {DatabaseOptions} from "./open-database";
+import type {DatabaseOptions} from "./open-database";
+import openDatabase from "./open-database";
 import {
   insertionOrder,
   saveAccess,
@@ -28,7 +29,8 @@ import {
   toNeed,
   toOrganisation,
 } from "./records";
-import {Database, tableSchemas} from "./schema.generated";
+import type {Database} from "./schema.generated";
+import { tableSchemas} from "./schema.generated";
 
 type Resource = 'organisation' | 'location' | 'need' | 'access' | 'translation';
 

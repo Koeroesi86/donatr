@@ -1,6 +1,7 @@
-import React, {FC} from "react";
+import type {FC} from "react";
+import React from "react";
 
-const shim: FC = () => null;
+const shim: FC = () => undefined;
 
 export const MapContainer: FC<{className: string}> = ({ className }) =>
   <div
@@ -18,7 +19,7 @@ export const useMapEvents = shim;
 // Only used in client side effects (see map-block), so they are never called on the server
 export const Control = class {};
 export const DomUtil = {
-  create: () => null,
+  create: () => undefined,
 };
 
 export const geocoders = {

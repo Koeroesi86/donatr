@@ -1,7 +1,8 @@
-import React, {FC} from "react";
+import type {FC} from "react";
+import React from "react";
 import {FormattedMessage} from "react-intl";
 import {Box, Chip} from "@mui/material";
-import {Need} from "../../types";
+import type {Need} from "../../types";
 import {urgentSx} from "../../utils/brand-theme";
 import {isUrgent} from "../../utils/urgency";
 
@@ -10,7 +11,7 @@ const NeedCounts: FC<{ needs: Need[] }> = ({ needs }) => {
   const urgentCount = needs.filter(isUrgent).length;
 
   if (!needs.length) {
-    return null;
+    return undefined;
   }
 
   return (

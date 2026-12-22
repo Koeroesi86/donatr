@@ -1,4 +1,4 @@
-import {RouteObject} from "react-router-dom";
+import type {RouteObject} from "react-router-dom";
 import Home from "../components/home";
 import OrganisationsRoute from "../components/organisations-route";
 import OrganisationRoute from "../components/organisation-route";

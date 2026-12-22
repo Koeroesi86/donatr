@@ -1,4 +1,5 @@
-import React, {FC, useEffect} from "react";
+import type {FC} from "react";
+import React, { useEffect} from "react";
 import {FormattedMessage} from "react-intl";
 import {CircularProgress, Container, Typography} from "@mui/material";
 import {useNavigate, useOutlet, useParams} from "react-router-dom";

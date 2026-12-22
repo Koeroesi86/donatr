@@ -1,9 +1,10 @@
-import React, {FC} from "react";
+import type {FC} from "react";
+import React from "react";
 import {Avatar, Box, Button, Card, CardContent, Chip, Link, Typography} from "@mui/material";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import {FormattedMessage} from "react-intl";
 import {Link as RLink} from "react-router-dom";
-import {Organisation} from "../../types";
+import type {Organisation} from "../../types";
 import {brandColors, urgentSx} from "../../utils/brand-theme";
 import toMetaDescription from "../../utils/toMetaDescription";
 

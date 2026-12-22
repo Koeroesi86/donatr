@@ -1,4 +1,5 @@
-import React, {FC, PropsWithChildren} from "react";
+import type {FC, PropsWithChildren} from "react";
+import React from "react";
 import {Box} from "@mui/material";
 import {alpha} from "@mui/material/styles";
 

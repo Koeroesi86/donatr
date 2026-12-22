@@ -1,22 +1,25 @@
-import {createSlice, PayloadAction} from "@reduxjs/toolkit";
-import {Organisation} from "../types";
+import type { PayloadAction} from "@reduxjs/toolkit";
+import {createSlice} from "@reduxjs/toolkit";
+import type {Organisation} from "../types";
 
 interface OrganisationCollection {
   [id: string]: Organisation;
 }
 
+const initialState: OrganisationCollection = {};
+
 const organisationsReducer = createSlice({
   name: 'organisations',
-  initialState: {} as OrganisationCollection,
+  initialState,
   reducers: {
     setOrganisation: (state, action: PayloadAction<Organisation>) => ({
       ...state,
       [action.payload.id]: action.payload,
     }),
     setOrganisations: (state, action: PayloadAction<Organisation[]>) =>
-      action.payload.reduce(
+      action.payload.reduce<OrganisationCollection>(
         (result, current) => ({ ...result, [current.id]: current }),
-        {} as OrganisationCollection
+        {},
       ),
   },
 });

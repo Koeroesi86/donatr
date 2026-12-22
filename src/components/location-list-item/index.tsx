@@ -1,10 +1,11 @@
-import React, {FC} from "react";
+import type {FC} from "react";
+import React from "react";
 import {Link as RLink} from "react-router-dom";
 import {Box, ListItem, ListItemButton, Typography} from "@mui/material";
 import {FormattedNumber} from "react-intl";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
 import NotListedLocationIcon from '@mui/icons-material/NotListedLocation';
-import {LocationResource, Need} from "../../types";
+import type {LocationResource, Need} from "../../types";
 import {useAppSelector} from "../../redux";
 import {getOrganisation} from "../../redux/selectors";
 import IconTile from "../icon-tile";
@@ -22,7 +23,7 @@ const LocationListItem: FC<LocationListItemProps> = ({ location, needs, organisa
   const organisation = useAppSelector(getOrganisation(location.organisationId));
 
   if (!organisation) {
-    return null;
+    return undefined;
   }
 
   const icon = location.location ? <LocationOnIcon /> : <NotListedLocationIcon />;

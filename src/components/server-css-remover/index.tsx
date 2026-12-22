@@ -1,4 +1,5 @@
-import {FC, useEffect} from "react";
+import type {FC} from "react";
+import { useEffect} from "react";
 
 /** Drops the critical CSS of the server render once the client has hydrated and injected its own styles */
 const ServerCssRemover: FC = () => {
@@ -6,7 +7,7 @@ const ServerCssRemover: FC = () => {
     document.querySelector('#server-css')?.remove();
   }, []);
 
-  return null;
+  return undefined;
 };
 
 export default ServerCssRemover;

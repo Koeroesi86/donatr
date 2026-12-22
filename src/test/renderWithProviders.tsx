@@ -1,12 +1,14 @@
-import React, {PropsWithChildren, ReactElement} from "react";
-import {render, RenderOptions} from "@testing-library/react";
+import type {PropsWithChildren, ReactElement} from "react";
+import React from "react";
+import type { RenderOptions} from "@testing-library/react";
+import {render} from "@testing-library/react";
 import {Provider} from "react-redux";
 import {MemoryRouter, Route, Routes} from "react-router-dom";
 import {IntlProvider} from "react-intl";
 import {createStore} from "../redux/store";
 import ApiTokenProvider from "../components/api-token-provider";
-import {AppState} from "../redux";
-import {Translations} from "../types";
+import type {AppState} from "../redux";
+import type {Translations} from "../types";
 
 interface Options extends Omit<RenderOptions, 'wrapper'> {
   state?: Partial<AppState>;

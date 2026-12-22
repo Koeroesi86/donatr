@@ -1,5 +1,5 @@
 import {Readable} from "node:stream";
-import {ResponseEvent} from "../../src/types";
+import type {ResponseEvent} from "../../src/types";
 import {createTempDir, removeDir} from "../../src/test/createTempDir";
 import {writeSeed} from "./support/seed";
 import {serveWorker} from "./support/serve-worker";

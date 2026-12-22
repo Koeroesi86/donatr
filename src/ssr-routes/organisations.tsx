@@ -1,5 +1,5 @@
 import React from "react";
-import createApiClient from "../utils/createApiClient";
+import type createApiClient from "../utils/createApiClient";
 import toRecordById from "../utils/toRecordById";
 import SsrPage from "../components/ssr-page";
 import SsrOrganisationPage from "../components/ssr-organisation-page";
@@ -23,7 +23,7 @@ const organisationRoutes = (apiClient: ReturnType<typeof createApiClient>) => gr
   }),
   any('/:organisationId', async ({ page, params }) => {
     const organisation = await apiClient.one<'organisations'>('organisations', params.organisationId);
-    if (!organisation) return undefined;
+    if (!organisation) {return undefined;}
 
     const [locations, needs] = await Promise.all([
       apiClient.all<'locations'>('locations', { organisationId: organisation.id }),

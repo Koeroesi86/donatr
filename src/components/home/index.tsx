@@ -1,4 +1,5 @@
-import React, {FC} from "react";
+import type {FC} from "react";
+import React from "react";
 import {FormattedMessage} from "react-intl";
 import {Link} from "react-router-dom";
 import {Box, Button, Card, CardActionArea, CardContent, Container, Divider, Typography} from "@mui/material";

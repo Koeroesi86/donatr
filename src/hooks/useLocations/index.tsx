@@ -1,6 +1,6 @@
 import useApiClient from "../useApiClient";
 import {useEffect} from "react";
-import {LocationsFilters} from "../../types";
+import type {LocationsFilters} from "../../types";
 import {sortByNames} from "../../utils";
 import {useAppDispatch, useAppSelector} from "../../redux";
 import {getLocations} from "../../redux/selectors";
@@ -20,7 +20,7 @@ const useLocations = (filter?: LocationsFilters) => {
 
   return locations
     .filter(l => filter && filter.organisationId ? l.organisationId === filter.organisationId : true)
-    .sort(sortByNames);
+    .toSorted(sortByNames);
 }
 
 export default useLocations;

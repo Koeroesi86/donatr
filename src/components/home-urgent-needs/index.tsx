@@ -1,4 +1,5 @@
-import React, {FC} from "react";
+import type {FC} from "react";
+import React from "react";
 import {Link as RLink} from "react-router-dom";
 import {FormattedMessage} from "react-intl";
 import {Box, Link, Typography} from "@mui/material";
@@ -18,7 +19,7 @@ const HomeUrgentNeeds: FC = () => {
   const urgent = needs.filter(isUrgent).slice(0, limit);
 
   if (!urgent.length) {
-    return null;
+    return undefined;
   }
 
   return (

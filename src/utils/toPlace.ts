@@ -1,4 +1,4 @@
-import {Location} from "../types";
+import type {Location} from "../types";
 
 /** schema.org Place of a location, with the address and map position when it has them. */
 const toPlace = (baseUrl: string, { id, location, name }: Location) => ({

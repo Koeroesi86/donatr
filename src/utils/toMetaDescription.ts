@@ -9,7 +9,7 @@ const toMetaDescription = (markdown: string): string => {
     .replace(/\s+/g, ' ')
     .trim());
 
-  if (characters.length <= maxLength) return characters.join('');
+  if (characters.length <= maxLength) {return characters.join('');}
 
   return `${characters.slice(0, maxLength - 1).join('').replace(/\s+\S*$/, '')}…`;
 };

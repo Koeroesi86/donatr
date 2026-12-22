@@ -5,7 +5,7 @@ import {z} from "zod";
 import importJson from "./import-json";
 import migrate from "./migrate";
 import createNodeSqliteDialect from "./node-sqlite-dialect";
-import {Database} from "./schema.generated";
+import type {Database} from "./schema.generated";
 
 export interface DatabaseOptions {
   file: string;
@@ -27,7 +27,7 @@ const publish = (source: string, target: string) => {
   try {
     fs.linkSync(source, target);
   } catch (error) {
-    if (!existsErrorSchema.safeParse(error).success) throw error;
+    if (!existsErrorSchema.safeParse(error).success) {throw error;}
   }
 };
 
@@ -40,7 +40,7 @@ const createFromJson = async (file: string, importPath: string) => {
     const db = await connect(temporary, { wal: false });
     const report = await importJson(db, importPath).finally(() => db.destroy());
 
-    fs.writeFileSync(`${file}.import.json`, JSON.stringify(report, null, 2));
+    fs.writeFileSync(`${file}.import.json`, JSON.stringify(report, undefined, 2));
     console.log('Imported JSON data', report);
     publish(temporary, file);
   } finally {

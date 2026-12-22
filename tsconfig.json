@@ -15,7 +15,7 @@
     "lib": [
       "dom",
       "dom.iterable",
-      "es2021",
+      "es2023",
       "webworker"
     ]
   },

@@ -27,8 +27,9 @@ describe('JsonResource', () => {
 
   it('creates a missing base directory', () => {
     const nested = path.join(dir, 'nested', 'deeper');
-    new JsonResource<Item>(nested);
+    const created = new JsonResource<Item>(nested);
 
+    expect(created).toBeDefined();
     expect(fs.existsSync(nested)).toBe(true);
   });
 
@@ -60,7 +61,7 @@ describe('JsonResource', () => {
 
     const { data } = await resource.all();
 
-    expect(data.map((item) => item.id).sort()).toEqual(['a', 'b']);
+    expect(data.map((item) => item.id).toSorted()).toEqual(['a', 'b']);
   });
 
   it('reports the latest modification time of all items', async () => {

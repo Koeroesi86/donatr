@@ -1,8 +1,9 @@
-import React, {FC, useCallback, useEffect, useState} from "react";
+import type {FC} from "react";
+import React, { useCallback, useEffect, useMemo, useState} from "react";
 import {Accordion, AccordionDetails, AccordionSummary, CircularProgress, TextField} from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import {FormattedMessage} from "react-intl";
-import {TranslationsResource} from "../../types";
+import type {TranslationsResource} from "../../types";
 import getCountryCode from "../../utils/getCountryCode";
 import CountryFlag from "../country-flag";
 import debounce from "lodash.debounce";
@@ -17,8 +18,7 @@ interface DebouncedTextFieldProps {
 }
 
 const DebouncedTextField: FC<DebouncedTextFieldProps> = ({ defaultValue, helperText, label, onChange }) => {
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const debouncedOnChange = useCallback(debounce(onChange, 500), [onChange]);
+  const debouncedOnChange = useMemo(() => debounce(onChange, 500), [onChange]);
 
   return (
     <TextField
@@ -57,7 +57,7 @@ const EditTranslations: FC = () => {
             <CountryFlag code={getCountryCode(translation.id)} width="30" />
           </AccordionSummary>
           <AccordionDetails>
-            {Object.keys(fallback.translations).sort().map((key) => (
+            {Object.keys(fallback.translations).toSorted().map((key) => (
               <DebouncedTextField
                 key={`edit-translation-${translation.id}-input-${key}`}
                 label={key}

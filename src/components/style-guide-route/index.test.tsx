@@ -9,9 +9,9 @@ describe('<StyleGuideRoute />', () => {
   it('lists every brand colour with its value', () => {
     renderWithProviders(<StyleGuideRoute />);
 
-    Object.entries(brandColors)
-      .filter(([name]) => name !== 'white')
-      .forEach(([, value]) => expect(screen.getByText(value)).toBeInTheDocument());
+    for (const [, value] of Object.entries(brandColors).filter(([name]) => name !== 'white')) {
+      expect(screen.getByText(value)).toBeInTheDocument();
+    }
   });
 
   it('has an English text for every message', () => {

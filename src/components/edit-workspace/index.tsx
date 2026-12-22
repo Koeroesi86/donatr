@@ -1,8 +1,9 @@
-import React, {FC, useCallback, useEffect, useState} from "react";
+import type {FC} from "react";
+import React, { useCallback, useEffect, useState} from "react";
 import {Box, Button, CircularProgress, Typography} from "@mui/material";
 import PlaceIcon from "@mui/icons-material/Place";
 import {useIntl} from "react-intl";
-import {LocationResource, OrganisationResource} from "../../types";
+import type {LocationResource, OrganisationResource} from "../../types";
 import {sortByNames} from "../../utils";
 import useApiClient from "../../hooks/useApiClient";
 import AddByName from "../add-by-name";
@@ -36,22 +37,28 @@ const EditWorkspace: FC<EditWorkspaceProps> = ({ organisationIds, locationIds })
   const [records, setRecords] = useState<Records>();
   const [selectedId, setSelectedId] = useState<string>();
 
-  const refresh = useCallback(() => Promise.all([organisationApi.all(), locationApi.all()])
-    .then(([organisations, allLocations]) => {
-      const locations = allLocations.filter(({ id }) => !locationIds || locationIds.includes(id)).sort(sortByNames);
+  const refresh = useCallback(async () => {
+    try {
+      const [organisations, allLocations] = await Promise.all([organisationApi.all(), locationApi.all()]);
+      const locations = allLocations.filter(({ id }) => !locationIds || locationIds.includes(id)).toSorted(sortByNames);
       const visibleIds = organisationIds ?? (locationIds && locations.map(({ organisationId }) => organisationId));
+
       setRecords({
-        organisations: organisations.filter(({ id }) => !visibleIds || visibleIds.includes(id)).sort(sortByNames),
+        organisations: organisations.filter(({ id }) => !visibleIds || visibleIds.includes(id)).toSorted(sortByNames),
         locations,
       });
-    })
-    .catch(console.error), [organisationApi, locationApi, organisationIds, locationIds]);
+    } catch (error) {
+      console.error(error);
+    }
+  }, [organisationApi, locationApi, organisationIds, locationIds]);
 
   useEffect(() => {
+    // fetching on mount, the state is set once the records arrived
+    // oxlint-disable-next-line react/set-state-in-effect
     refresh();
   }, [refresh]);
 
-  if (!records) return <CircularProgress />;
+  if (!records) {return <CircularProgress />;}
 
   const { organisations, locations } = records;
   // a location owner can only edit the locations, not the organisation around them
@@ -96,7 +103,7 @@ const EditWorkspace: FC<EditWorkspaceProps> = ({ organisationIds, locationIds })
                 {canEditOrganisations && (
                   <AddByName
                     label={intl.formatMessage({ id: 'input.location.name.new' })}
-                    onAdd={(name) => locationApi.create({ name, organisationId: id }).then(refresh)}
+                    onAdd={(newName) => locationApi.create({ name: newName, organisationId: id }).then(refresh)}
                   />
                 )}
               </Box>

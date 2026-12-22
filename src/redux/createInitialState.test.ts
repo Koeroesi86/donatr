@@ -1,5 +1,5 @@
 import createInitialState from "./createInitialState";
-import {Need} from "../types";
+import type {Need} from "../types";
 
 describe('createInitialState', () => {
   it('creates empty collections', () => {

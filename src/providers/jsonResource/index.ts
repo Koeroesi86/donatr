@@ -1,6 +1,7 @@
-import path from "path";
-import fs from "fs";
-import chokidar, {FSWatcher} from "chokidar";
+import path from "node:path";
+import fs from "node:fs";
+import type {FSWatcher} from "chokidar";
+import {watch} from "chokidar";
 
 interface BaseResource {
   id: string;
@@ -10,7 +11,7 @@ export default class JsonResource<T extends BaseResource> {
   private readonly basePath: string;
   private readonly cache: { [k: string]: { content: string; modified: number; } | undefined } = {};
   private watcher: FSWatcher;
-  private isCacheReady: boolean = false;
+  private isCacheReady = false;
 
   constructor(basePath: string) {
     this.basePath = basePath;
@@ -19,7 +20,7 @@ export default class JsonResource<T extends BaseResource> {
       fs.mkdirSync(basePath, { recursive: true });
     }
 
-    this.watcher = chokidar.watch(path.resolve(this.basePath), {
+    this.watcher = watch(path.resolve(this.basePath), {
       ignored: '.gitkeep',
       persistent: true,
       usePolling: false,
@@ -30,7 +31,7 @@ export default class JsonResource<T extends BaseResource> {
     });
     this.watcher
       .on('all', async (event, filePath) => {
-        if (path.extname(filePath) !== '.json') return;
+        if (path.extname(filePath) !== '.json') {return;}
 
         const id = path.basename(filePath, path.extname(filePath));
 
@@ -106,7 +107,7 @@ export default class JsonResource<T extends BaseResource> {
   remove = async (id: string): Promise<void> => {
     const fileName = path.resolve(this.basePath, `./${id}.json`);
 
-    if (!fs.existsSync(fileName)) return;
+    if (!fs.existsSync(fileName)) {return;}
 
     await fs.promises.unlink(fileName);
     delete this.cache[id];
@@ -114,7 +115,7 @@ export default class JsonResource<T extends BaseResource> {
 
   set = async (data: T): Promise<void> => {
     const fileName = path.resolve(this.basePath, `./${data.id}.json`);
-    const content = JSON.stringify(data, null, 2)
+    const content = JSON.stringify(data, undefined, 2)
     await fs.promises.writeFile(fileName, content, 'utf8');
     this.cache[data.id] = { content, modified: Date.now() };
   }

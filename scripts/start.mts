@@ -14,7 +14,7 @@ const compiler = webpack(createConfig(undefined, { mode: 'development' }));
 let instance: ChildProcess | undefined;
 
 const killInstance = () => {
-  if (!instance) return;
+  if (!instance) {return;}
 
   if (process.platform === 'win32') {
     execSync(`taskkill /PID ${instance.pid} /T /F`);

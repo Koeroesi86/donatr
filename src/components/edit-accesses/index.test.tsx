@@ -3,7 +3,7 @@ import {screen, waitFor} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import EditAccesses from "./index";
 import {renderWithProviders} from "../../test/renderWithProviders";
-import {Access, OrganisationResource} from "../../types";
+import type {Access, OrganisationResource} from "../../types";
 
 const mockApi = { all: jest.fn(), update: jest.fn(), create: jest.fn() };
 let mockOrganisations: OrganisationResource[] | undefined;

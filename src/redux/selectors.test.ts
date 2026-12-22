@@ -1,6 +1,6 @@
 import createInitialState from "./createInitialState";
 import {getLocation, getLocations, getNeeds, getOrganisation, getOrganisations} from "./selectors";
-import {Location, Need, Organisation} from "../types";
+import type {Location, Need, Organisation} from "../types";
 
 const organisation: Organisation = { id: 'o1', name: 'Org' };
 const location: Location = { id: 'l1', organisationId: 'o1', name: 'Loc' };

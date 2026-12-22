@@ -1,7 +1,12 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": [
-    "typescript"
+    "typescript",
+    "import",
+    "promise",
+    "jsx-a11y",
+    "jest",
+    "unicorn"
   ],
   "categories": {
     "correctness": "off"
@@ -91,7 +96,62 @@
     "typescript/no-wrapper-object-types": "error",
     "typescript/prefer-as-const": "error",
     "typescript/prefer-namespace-keyword": "error",
-    "typescript/triple-slash-reference": "error"
+    "typescript/triple-slash-reference": "error",
+    "jsx-a11y/prefer-tag-over-role": "error",
+    "jsx-a11y/no-autofocus": "error",
+    "jest/require-to-throw-message": "error",
+    "promise/always-return": [
+      "error",
+      {
+        "ignoreLastCallback": true
+      }
+    ],
+    "no-shadow": "error",
+    "import/no-named-as-default": "error",
+    "import/no-named-as-default-member": "error",
+    "import/no-duplicates": "error",
+    "import/no-cycle": "error",
+    "no-new": "error",
+    "typescript/consistent-type-assertions": [
+      "error",
+      {
+        "assertionStyle": "never"
+      }
+    ],
+    "unicorn/no-null": "error",
+    "max-nested-callbacks": [
+      "error",
+      {
+        "max": 3
+      }
+    ],
+    "max-depth": [
+      "error",
+      {
+        "max": 2
+      }
+    ],
+    "no-else-return": "error",
+    "no-lonely-if": "error",
+    "no-nested-ternary": "error",
+    "unicorn/no-array-for-each": "error",
+    "no-await-in-loop": "error",
+    "unicorn/prefer-node-protocol": "error",
+    "typescript/consistent-type-imports": "error",
+    "typescript/no-non-null-assertion": "error",
+    "no-param-reassign": "error",
+    "eqeqeq": "error",
+    "no-eval": "error",
+    "no-unneeded-ternary": "error",
+    "no-useless-return": "error",
+    "prefer-promise-reject-errors": "error",
+    "curly": "error",
+    "prefer-template": "error",
+    "object-shorthand": "error",
+    "typescript/no-inferrable-types": "error",
+    "typescript/array-type": "error",
+    "default-case": "error",
+    "unicorn/no-array-sort": "error"
   },
   "overrides": [
     {
@@ -158,7 +218,13 @@
         "react/no-unsafe": "off",
         "react/react-in-jsx-scope": "error",
         "react/rules-of-hooks": "error",
-        "react/exhaustive-deps": "error"
+        "react/exhaustive-deps": "error",
+        "react/set-state-in-effect": "error",
+        "react/refs": "error",
+        "react/immutability": "error",
+        "react/use-memo": "error",
+        "react/exhaustive-effect-dependencies": "error",
+        "react/no-unstable-nested-components": "error"
       },
       "plugins": [
         "react"
@@ -167,6 +233,30 @@
         "browser": true,
         "jest": true,
         "node": true
+      }
+    },
+    {
+      "files": [
+        "**/*.test.{ts,tsx,mts}",
+        "tests/**"
+      ],
+      "rules": {
+        "max-nested-callbacks": [
+          "error",
+          {
+            "max": 6
+          }
+        ],
+        "typescript/consistent-type-assertions": "off",
+        "unicorn/no-null": "off"
+      }
+    },
+    {
+      "files": [
+        "src/providers/sqlite/**"
+      ],
+      "rules": {
+        "unicorn/no-null": "off"
       }
     }
   ]

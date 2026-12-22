@@ -1,4 +1,4 @@
-import {RequestEvent, ResponseEvent} from "../types";
+import type {RequestEvent, ResponseEvent} from "../types";
 
 type Method = RequestEvent['httpMethod'];
 
@@ -17,7 +17,7 @@ interface Route<C> {
   handle: Handler<C>;
 }
 
-type Routes<C> = Array<Route<C> | Route<C>[]>;
+type Routes<C> = (Route<C> | Route<C>[])[];
 
 const joinPaths = (prefix: string, path: string) => `${prefix}${path}`.replace(/\/$/, '') || '/';
 
@@ -44,14 +44,16 @@ export const createRouter = <C extends RouteContext>(...routes: Routes<C>) => {
 
   return async (pathname: string, context: C): Promise<ResponseEvent | undefined> => {
     const matching = compiled.flatMap(({ method, pattern, handle }) => {
-      const match = !method || method === context.event.httpMethod ? pattern.exec({ pathname }) : null;
+      const match = !method || method === context.event.httpMethod ? pattern.exec({ pathname }) : undefined;
       return match ? [{ handle, groups: match.pathname.groups }] : [];
     });
 
     for (const { handle, groups } of matching) {
       const params = Object.fromEntries(Object.entries(groups).map(([name, value]) => [name, value ?? '']));
+      // the first route that answers wins, so the handlers run in order
+      // oxlint-disable-next-line no-await-in-loop
       const response = await handle({ ...context, params });
-      if (response) return response;
+      if (response) {return response;}
     }
 
     return undefined;

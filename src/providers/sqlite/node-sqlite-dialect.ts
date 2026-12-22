@@ -1,5 +1,6 @@
 import {DatabaseSync} from "node:sqlite";
-import {SqliteDatabase, SqliteDialect} from "kysely";
+import type {SqliteDatabase} from "kysely";
+import { SqliteDialect} from "kysely";
 import {z} from "zod";
 
 const parameterSchema = z.array(z.union([z.string(), z.number(), z.bigint(), z.null(), z.instanceof(Uint8Array)]));
@@ -26,7 +27,7 @@ const createNodeSqliteDialect = (file: string, { wal }: { wal: boolean }) => new
   database: async () => {
     const database = new DatabaseSync(file, { enableForeignKeyConstraints: true, timeout: 5000 });
 
-    if (wal) database.exec('PRAGMA journal_mode = WAL');
+    if (wal) {database.exec('PRAGMA journal_mode = WAL');}
 
     return toKyselyDatabase(database);
   },

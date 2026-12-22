@@ -2,7 +2,7 @@
  * @jest-environment node
  */
 import {Readable} from "node:stream";
-import {Access, NeedInput, NeedResource, Provider, RequestEvent} from "../types";
+import type {Access, NeedInput, NeedResource, Provider, RequestEvent} from "../types";
 import {createRouter} from "../utils/router";
 import {serialize} from "../utils/token";
 import needRoutes from "./needs";

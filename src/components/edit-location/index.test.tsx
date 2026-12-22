@@ -3,7 +3,7 @@ import {act, screen, waitFor} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import EditLocation from "./index";
 import {renderWithProviders} from "../../test/renderWithProviders";
-import {LocationResource, PickedLocation} from "../../types";
+import type {LocationResource, PickedLocation} from "../../types";
 
 const mockApi = { update: jest.fn(), remove: jest.fn() };
 const place: PickedLocation = { lat: 47.5, lng: 19, text: 'Budapest' };

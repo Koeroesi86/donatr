@@ -14,12 +14,8 @@ export class FakeWatcher extends EventEmitter {
 
 export const watchers: FakeWatcher[] = [];
 
-const chokidar = {
-  watch: (target: string) => {
-    const watcher = new FakeWatcher(target);
-    watchers.push(watcher);
-    return watcher;
-  },
+export const watch = (target: string) => {
+  const watcher = new FakeWatcher(target);
+  watchers.push(watcher);
+  return watcher;
 };
-
-export default chokidar;

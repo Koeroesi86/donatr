@@ -1,7 +1,8 @@
-import {OrganisationResource, Provider} from "../types";
+import type {OrganisationResource, Provider} from "../types";
 import {hasAccess} from "../utils";
 import {cacheable, found} from "../utils/responses";
-import {allowIf, resourceRoutes, Context} from "./routes";
+import type { Context} from "./routes";
+import {allowIf, resourceRoutes} from "./routes";
 
 const organisationRoutes = (provider: Provider) => {
   const canCreate = allowIf((access) => hasAccess({ all: true }, access));

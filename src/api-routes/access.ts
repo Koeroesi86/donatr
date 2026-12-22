@@ -1,15 +1,16 @@
 import {randomUUID} from "node:crypto";
-import {AccessFilters, Provider} from "../types";
+import type {Provider} from "../types";
 import {hasAccess} from "../utils";
 import * as token from "../utils/token";
 import {createResponse} from "../utils/responses";
-import {allowIf, any, del, ensureId, group, guard, post, put, Context} from "./routes";
+import type { Context} from "./routes";
+import {allowIf, any, del, ensureId, group, guard, post, put} from "./routes";
 
 export const accessRoutes = (provider: Provider) => {
   const canManage = allowIf((access) => hasAccess({ accesses: true }, access));
 
   const list = async ({ event }: Context) => {
-    const { result } = await provider.getAccesses(event.queryStringParameters as AccessFilters);
+    const { result } = await provider.getAccesses({ code: event.queryStringParameters.code });
     return createResponse(200, result);
   };
   const show = async ({ params }: Context) => {
@@ -41,6 +42,6 @@ export const accessRoutes = (provider: Provider) => {
 
 export const resolveAccessRoutes = (provider: Provider) => any('/resolve-access/:code', async ({ params }) => {
   const { result: [access] } = await provider.getAccesses({ code: decodeURIComponent(params.code) });
-  if (!access) return undefined;
+  if (!access) {return undefined;}
   return createResponse(200, access, { 'x-access-token': await token.serialize(access) });
 });

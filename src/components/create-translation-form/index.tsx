@@ -1,5 +1,6 @@
-import React, {FC, useState} from "react";
-import {Translations, TranslationsResource} from "../../types";
+import type {FC} from "react";
+import React, { useState} from "react";
+import type {Translations, TranslationsResource} from "../../types";
 import {Button, MenuItem, Select, TextField} from "@mui/material";
 import {FormattedMessage, useIntl} from "react-intl";
 import getCountryCode from "../../utils/getCountryCode";
@@ -37,7 +38,7 @@ const CreateTranslationForm: FC<CreateTranslationFormProps> = ({ existingIds, fa
           </MenuItem>
         ))}
       </Select>
-      {Object.keys(translation.translations).sort().map((key) => (
+      {Object.keys(translation.translations).toSorted().map((key) => (
         <TextField
           key={`create-translation-form-input-${key}`}
           label={key}

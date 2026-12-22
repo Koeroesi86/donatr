@@ -1,7 +1,9 @@
-import {Kysely, sql, Transaction} from "kysely";
+import type {Kysely, Transaction} from "kysely";
+import { sql} from "kysely";
 import {z} from "zod";
-import {Access, LocationResource, NeedResource, OrganisationResource, TranslationsResource} from "../../types";
-import {Database, tableSchemas} from "./schema.generated";
+import type {Access, LocationResource, NeedResource, OrganisationResource, TranslationsResource} from "../../types";
+import type {Database} from "./schema.generated";
+import { tableSchemas} from "./schema.generated";
 import {needCategories} from "../../utils/need-categories";
 
 const accessBase = { id: z.string(), code: z.string(), translations: z.boolean().default(false) };
@@ -67,8 +69,8 @@ export const toAccess = (row: unknown, organisationIds: string[], locationIds: s
   const { id, code, kind, translations } = tableSchemas.access.parse(row);
   const base = { id, code, translations: translations === 1 };
 
-  if (kind === 'full') return { ...base, all: true };
-  if (kind === 'organisations') return { ...base, organisationIds };
+  if (kind === 'full') {return { ...base, all: true };}
+  if (kind === 'organisations') {return { ...base, organisationIds };}
 
   return { ...base, locationIds };
 };

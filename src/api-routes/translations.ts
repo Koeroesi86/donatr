@@ -1,7 +1,8 @@
-import {Provider} from "../types";
+import type {Provider} from "../types";
 import {hasAccess} from "../utils";
 import {cacheable} from "../utils/responses";
-import {allowIf, any, ensureId, group, guard, put, Context} from "./routes";
+import type { Context} from "./routes";
+import {allowIf, any, ensureId, group, guard, put} from "./routes";
 
 const translationRoutes = (provider: Provider) => {
   const canTranslate = allowIf((access) => hasAccess({ translations: true }, access));

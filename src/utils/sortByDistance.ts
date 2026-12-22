@@ -1,4 +1,4 @@
-import {LocationResource, GeoPoint} from "../types";
+import type {LocationResource, GeoPoint} from "../types";
 import getDistanceInKm from "./getDistanceInKm";
 
 // nearest first; locations without coordinates come last, ordered by the fallback like any other tie

@@ -1,4 +1,5 @@
-import React, {FC, FormEvent, useState} from "react";
+import type {FC, FormEvent} from "react";
+import React, { useState} from "react";
 import {Link as RLink, useNavigate} from "react-router-dom";
 import {FormattedMessage, useIntl} from "react-intl";
 import {Box, Button, Chip, InputBase, Paper, Typography} from "@mui/material";
@@ -40,9 +41,9 @@ const HomeHero: FC = () => {
             <FormattedMessage id="page.home.hero" />
           </Typography>
           {/* action and name make the search work before the scripts have loaded */}
+          <Box component="search">
           <Paper
             component="form"
-            role="search"
             action="/needs"
             onSubmit={search}
             variant="outlined"
@@ -63,6 +64,7 @@ const HomeHero: FC = () => {
               <FormattedMessage id="page.home.donate.action.needs" />
             </Button>
           </Paper>
+          </Box>
           <Button
             component={RLink}
             to="/locations"

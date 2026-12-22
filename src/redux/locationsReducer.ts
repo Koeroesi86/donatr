@@ -1,22 +1,25 @@
-import {createSlice, PayloadAction} from "@reduxjs/toolkit";
-import {Location} from "../types";
+import type { PayloadAction} from "@reduxjs/toolkit";
+import {createSlice} from "@reduxjs/toolkit";
+import type {Location} from "../types";
 
 interface LocationCollection {
   [id: string]: Location;
 }
 
+const initialState: LocationCollection = {};
+
 const locationsReducer = createSlice({
   name: 'locations',
-  initialState: {} as LocationCollection,
+  initialState,
   reducers: {
     setLocation: (state, action: PayloadAction<Location>) => ({
       ...state,
       [action.payload.id]: action.payload,
     }),
     setLocations: (state, action: PayloadAction<Location[]>) =>
-      action.payload.reduce(
+      action.payload.reduce<LocationCollection>(
         (result, current) => ({ ...result, [current.id]: current }),
-        {} as LocationCollection
+        {},
       ),
   },
 });

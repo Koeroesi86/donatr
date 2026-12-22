@@ -1,7 +1,7 @@
 import {waitFor} from "@testing-library/react";
 import useOrganisations from "./index";
 import {renderHookWithStore} from "../../test/renderHookWithStore";
-import {Organisation} from "../../types";
+import type {Organisation} from "../../types";
 
 const mockApi = { all: jest.fn() };
 

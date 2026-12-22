@@ -1,4 +1,4 @@
-import {GeoPoint} from "../types";
+import type {GeoPoint} from "../types";
 
 const toRadians = (degrees: number) => degrees * Math.PI / 180;
 

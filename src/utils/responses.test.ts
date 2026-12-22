@@ -2,7 +2,7 @@
  * @jest-environment node
  */
 import {Readable} from "node:stream";
-import {RequestEvent} from "../types";
+import type {RequestEvent} from "../types";
 import createEtag from "./createEtag";
 import {cacheable} from "./responses";
 
@@ -19,7 +19,7 @@ const eventWith = (headers: RequestEvent['headers'] = {}): RequestEvent => ({
 });
 
 const modified = new Date('2024-01-02T03:04:05Z').getTime();
-const body = JSON.stringify([{ id: 'a' }], null, 2);
+const body = JSON.stringify([{ id: 'a' }], undefined, 2);
 const etag = createEtag(body, Buffer.byteLength(body, 'utf8'));
 
 describe('cacheable', () => {

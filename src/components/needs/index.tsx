@@ -1,15 +1,17 @@
-import React, {FC, useEffect, useMemo, useRef, useState} from "react";
+import type {FC} from "react";
+import React, { useEffect, useMemo, useRef, useState} from "react";
 import debounce from "lodash.debounce";
 import {Box, Typography} from "@mui/material";
 import {useSearchParams} from "react-router-dom";
 import {FormattedMessage, useIntl} from "react-intl";
-import {LatLngExpression} from "leaflet";
-import {NeedResource} from "../../types";
+import type {LatLngExpression} from "leaflet";
+import type {NeedResource} from "../../types";
 import {hasGeoLocation, sortByNames} from "../../utils";
 import {urgentSx} from "../../utils/brand-theme";
 import {isUrgent} from "../../utils/urgency";
 import placeName from "../../utils/place-name";
-import {NeedCategory, needCategories} from "../../utils/need-categories";
+import type {NeedCategory} from "../../utils/need-categories";
+import { needCategories} from "../../utils/need-categories";
 import NeedCard from "../need-card";
 import SearchField from "../search-field";
 import NeedsCategoryFilter from "../needs-category-filter";
@@ -43,13 +45,15 @@ const Needs: FC = () => {
   useEffect(() => {
     routerRef.current = { searchParams, setSearchParams };
   });
-  const search = useMemo(() => debounce((search: string) => {
+  // the latest router values are read when the debounce fires, not when it was called
+  // oxlint-disable-next-line react/refs
+  const search = useMemo(() => debounce((query: string) => {
     const { searchParams: currentParams, setSearchParams: setCurrentParams } = routerRef.current;
-    if ((currentParams.get('s') ?? '') !== search) {
-      setCurrentParams(withParam(currentParams, 's', search));
+    if ((currentParams.get('s') ?? '') !== query) {
+      setCurrentParams(withParam(currentParams, 's', query));
     }
-    api.all({ search })
-      .then((data) => data.sort(sortByNames))
+    api.all({ search: query })
+      .then((data) => data.toSorted(sortByNames))
       .then(setListing)
       .catch(console.error);
   }, 200), [api]);

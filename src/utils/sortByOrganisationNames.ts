@@ -1,4 +1,4 @@
-import {LocationResource, OrganisationResource} from "../types";
+import type {LocationResource, OrganisationResource} from "../types";
 import toRecordById from "./toRecordById";
 import sortByNames from "./sortByNames";
 

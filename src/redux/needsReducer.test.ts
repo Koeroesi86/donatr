@@ -1,5 +1,5 @@
 import needsReducer from "./needsReducer";
-import {Need} from "../types";
+import type {Need} from "../types";
 
 const { reducer, actions } = needsReducer;
 const need: Need = { id: 'n1', locationId: 'l1', name: 'Bread', originalName: 'Bread' };

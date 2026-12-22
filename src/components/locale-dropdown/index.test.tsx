@@ -1,10 +1,11 @@
-import React, {FC, useState} from "react";
+import type {FC} from "react";
+import React, { useState} from "react";
 import {render, screen, within} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {IntlProvider} from "react-intl";
 import LocaleDropdown from "./index";
 import {TranslationsContext} from "../translations-provider";
-import {TranslationsResource} from "../../types";
+import type {TranslationsResource} from "../../types";
 
 const english: TranslationsResource = { id: 'en', translations: {} };
 const hungarian: TranslationsResource = { id: 'hu-HU', translations: {} };

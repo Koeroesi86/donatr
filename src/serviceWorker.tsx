@@ -2,6 +2,8 @@ export {};
 
 const cacheName = 'help-koro-si-v2';
 
+// the worker scope has no global declaration of its own, so the page's `self` is narrowed
+// oxlint-disable-next-line typescript/consistent-type-assertions
 const sw = self as unknown as ServiceWorkerGlobalScope & typeof globalThis;
 
 const staticFiles = [
@@ -47,13 +49,13 @@ const networkFirst = async (request: Request): Promise<Response> => {
     return response;
   } catch (err) {
     const cacheMatch = await cache.match(request);
-    if (cacheMatch) return cacheMatch;
+    if (cacheMatch) {return cacheMatch;}
     throw err;
   }
 };
 
 sw.addEventListener('fetch', (e) => {
-  if (!shouldCache(e.request)) return;
+  if (!shouldCache(e.request)) {return;}
 
   e.respondWith(networkFirst(e.request));
 });

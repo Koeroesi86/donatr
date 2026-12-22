@@ -1,4 +1,4 @@
-import crypto from "crypto";
+import crypto from "node:crypto";
 
 const createEtag = (body: string, byteLength: number) => {
   if (body.length === 0) {

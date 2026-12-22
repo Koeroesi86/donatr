@@ -1,4 +1,4 @@
-import {Access} from "../types";
+import type {Access} from "../types";
 
 interface HasAccessParam {
   organisationId?: string;

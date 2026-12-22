@@ -1,6 +1,6 @@
 import jwt from "jsonwebtoken";
 import {deserialize, serialize} from "./token";
-import {Access} from "../types";
+import type {Access} from "../types";
 import getJwtSecret from "./getJwtSecret";
 
 const access: Access = { id: '1', code: 'abc', organisationIds: ['org-1'], translations: true };
@@ -45,6 +45,6 @@ describe('token', () => {
   });
 
   it('rejects a missing token', async () => {
-    await expect(deserialize(undefined as unknown as string)).rejects.toThrow();
+    await expect(deserialize(undefined as unknown as string)).rejects.toThrow(/jwt must be provided/);
   });
 });

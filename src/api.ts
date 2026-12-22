@@ -1,4 +1,4 @@
-import {Worker} from "./types";
+import type {Worker} from "./types";
 import createScheduleGC from "./utils/createScheduleGC";
 import createKeepAliveCallback from "./utils/createKeepAliveCallback";
 import createProvider from "./utils/createProvider";

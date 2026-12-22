@@ -1,5 +1,6 @@
-import React, {FC} from "react";
-import {Access, OrganisationResource} from "../../types";
+import type {FC} from "react";
+import React from "react";
+import type {Access, OrganisationResource} from "../../types";
 import {
   Accordion,
   AccordionDetails,

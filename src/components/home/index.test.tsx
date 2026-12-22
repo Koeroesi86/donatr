@@ -66,10 +66,10 @@ describe('Home', () => {
   it('explains how organisations, locations and needs relate', () => {
     renderWithProviders(<Home />);
 
-    ['organisation', 'location', 'need'].forEach((id) => {
+    for (const id of ['organisation', 'location', 'need']) {
       expect(screen.getByRole('heading', { name: `page.home.relation.title.${id}` })).toBeInTheDocument();
       expect(screen.getByText(`page.home.relation.intro.${id}`)).toBeInTheDocument();
-    });
+    }
   });
 
   it.each(['locations', 'organisations', 'full', 'translations'])('explains the %s access', (id) => {

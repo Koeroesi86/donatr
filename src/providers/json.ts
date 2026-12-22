@@ -1,5 +1,5 @@
-import path from 'path';
-import {
+import path from 'node:path';
+import type {
   Access,
   AccessFilters,
   LocationResource,
@@ -132,8 +132,8 @@ export default class JsonProvider implements Provider {
     return { result: data, modified };
   }
 
-  setTranslations = async (translations: TranslationsResource): Promise<void> => {
-    await this.translationResources.set(translations);
+  setTranslations = async (updated: TranslationsResource): Promise<void> => {
+    await this.translationResources.set(updated);
   };
 
   removeLocation = async (id: string): Promise<void> => {

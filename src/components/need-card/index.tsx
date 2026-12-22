@@ -1,7 +1,8 @@
-import React, {FC} from "react";
+import type {FC} from "react";
+import React from "react";
 import {Link as RLink} from "react-router-dom";
 import {Box, Card, CardActionArea, Typography} from "@mui/material";
-import {NeedCategory} from "../../utils/need-categories";
+import type {NeedCategory} from "../../utils/need-categories";
 import NeedTile from "../need-tile";
 import UrgentChip from "../urgent-chip";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";

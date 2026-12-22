@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import {Kysely, Transaction} from "kysely";
+import type {Kysely, Transaction} from "kysely";
 import {z, ZodError} from "zod";
 import {
   accessSchema,
@@ -14,7 +14,7 @@ import {
   saveTranslation,
   translationSchema,
 } from "./records";
-import {Database} from "./schema.generated";
+import type {Database} from "./schema.generated";
 
 interface ImportReport {
   imported: Record<string, number>;
@@ -96,36 +96,40 @@ const constraintErrorSchema = z.object({ errcode: z.number().refine((code) => co
 const isInvalidRecord = (error: unknown) =>
   error instanceof SyntaxError || error instanceof ZodError || constraintErrorSchema.safeParse(error).success;
 
+const countDroppedFields = (report: ImportReport, { folder, fields }: Collection, record: object) => {
+  for (const key of Object.keys(record).filter((field) => !fields.includes(field))) {
+    report.droppedFields[`${folder}.${key}`] = (report.droppedFields[`${folder}.${key}`] ?? 0) + 1;
+  }
+};
+
 const importFile = async (
   trx: Transaction<Database>,
-  { folder, fields, save }: Collection,
+  collection: Collection,
   file: string,
   report: ImportReport,
 ) => {
+  const { folder, save } = collection;
+
   try {
     const record = recordSchema.parse(JSON.parse(await fs.promises.readFile(file, 'utf8')));
     const { mtimeMs } = await fs.promises.stat(file);
     await save(trx, record, mtimeMs, report);
 
     report.imported[folder] += 1;
-    Object.keys(record)
-      .filter((key) => !fields.includes(key))
-      .forEach((key) => {
-        report.droppedFields[`${folder}.${key}`] = (report.droppedFields[`${folder}.${key}`] ?? 0) + 1;
-      });
+    countDroppedFields(report, collection, record);
   } catch (error) {
-    if (!isInvalidRecord(error)) throw error;
+    if (!isInvalidRecord(error)) {throw error;}
 
     report.skipped.push(`${folder}/${path.basename(file)}: ${error.message}`);
   }
 };
 
 const listFiles = async (folder: string) => {
-  if (!fs.existsSync(folder)) return [];
+  if (!fs.existsSync(folder)) {return [];}
 
   const names = await fs.promises.readdir(folder);
 
-  return names.filter((name) => name.endsWith('.json')).sort().map((name) => path.join(folder, name));
+  return names.filter((name) => name.endsWith('.json')).toSorted().map((name) => path.join(folder, name));
 };
 
 /** Reads the data of the former JSON file storage into an empty database */
@@ -136,9 +140,12 @@ const importJson = (db: Kysely<Database>, basePath: string): Promise<ImportRepor
     for (const collection of collections) {
       report.imported[collection.folder] = 0;
 
+      // the files are imported one after the other, inside one transaction
+      // oxlint-disable no-await-in-loop
       for (const file of await listFiles(path.join(basePath, collection.folder))) {
         await importFile(trx, collection, file, report);
       }
+      // oxlint-enable no-await-in-loop
     }
 
     return report;

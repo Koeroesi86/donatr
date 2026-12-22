@@ -1,5 +1,5 @@
 import {useMemo} from "react";
-import {PathToFilters, PathToResource, PathToType, Resources} from "../../types";
+import type {PathToFilters, PathToResource, PathToType, Resources} from "../../types";
 import useApiToken from "../useApiToken";
 import {useIntl} from "react-intl";
 import fetchOk from "../../utils/fetchOk";

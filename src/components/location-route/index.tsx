@@ -1,10 +1,11 @@
-import React, {FC, useEffect, useMemo} from "react";
+import type {FC} from "react";
+import React, { useEffect, useMemo} from "react";
 import {Link as RLink, useParams} from "react-router-dom";
 import {FormattedMessage} from "react-intl";
 import {Box, Breadcrumbs, Button, Card, Chip, CircularProgress, Link, Typography} from "@mui/material";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
-import {LocationResource, NeedsFilters} from "../../types";
+import type {LocationResource, NeedsFilters} from "../../types";
 import {SizedMapBlock} from "../map-block";
 import useApiClient from "../../hooks/useApiClient";
 import useNeeds from "../../hooks/useNeeds";
@@ -52,7 +53,7 @@ const LocationRoute: FC = () => {
   const location = useAppSelector(getLocation(locationId));
   const dispatch = useAppDispatch();
   const filter = useMemo<NeedsFilters>(() => ({
-    locationId: locationId,
+    locationId,
   }),[locationId]);
   const needs = useNeeds(filter);
 
@@ -62,8 +63,7 @@ const LocationRoute: FC = () => {
         .then((l) => dispatch(locationsReducer.actions.setLocation(l)))
         .catch(console.error);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [locationId]);
+  }, [api, dispatch, location, locationId]);
 
   if (!location) {
     return <CircularProgress />;
@@ -85,7 +85,7 @@ const LocationRoute: FC = () => {
                 <FormattedMessage id="page.location.needs.title" />
               </Typography>
               <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
-                {[...needs].sort((a, b) => Number(isUrgent(b)) - Number(isUrgent(a))).map((need) => (
+                {[...needs].toSorted((a, b) => Number(isUrgent(b)) - Number(isUrgent(a))).map((need) => (
                   <Box
                     component="li"
                     key={need.id}

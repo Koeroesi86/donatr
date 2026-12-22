@@ -1,4 +1,5 @@
-import React, {FC} from "react";
+import type {FC} from "react";
+import React from "react";
 import {FormattedMessage} from "react-intl";
 import {Box, Button, Card, CardContent, Typography} from "@mui/material";
 import CodeIcon from "@mui/icons-material/Code";

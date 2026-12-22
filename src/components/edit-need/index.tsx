@@ -1,9 +1,10 @@
-import React, {FC, useCallback, useMemo} from "react";
+import type {FC} from "react";
+import React, { useCallback, useMemo} from "react";
 import {Box, Button, Checkbox, FormControlLabel, IconButton, TextField} from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
-import {Need, NeedInput} from "../../types";
+import type {Need, NeedInput} from "../../types";
 import {isUrgent} from "../../utils/urgency";
-import {NeedCategory} from "../../utils/need-categories";
+import type {NeedCategory} from "../../utils/need-categories";
 import NeedCategorySelect from "../need-category-select";
 import NeedTile from "../need-tile";
 import {useIntl} from "react-intl";
@@ -33,6 +34,8 @@ const EditNeed: FC<EditNeedProps> = ({ need, onUpdate, onRemove, onError = conso
     id: need.id,
     locationId: need.locationId,
     name: need.name,
+    // a missing value is not sent in JSON, so clearing the category is sent as null
+    // oxlint-disable-next-line unicorn/no-null
     category: category ?? null,
   });
   return (
@@ -81,7 +84,7 @@ const EditNeed: FC<EditNeedProps> = ({ need, onUpdate, onRemove, onError = conso
         sx={{ order: { sm: 1 } }}
         aria-label={intl.formatMessage({ id: 'input.delete' }, { name: need.name })}
         onClick={() => {
-          if (typeof window !== 'undefined' && !window.confirm(intl.formatMessage({ id: 'dialog.confirm.delete' }))) return;
+          if (typeof window !== 'undefined' && !window.confirm(intl.formatMessage({ id: 'dialog.confirm.delete' }))) {return;}
 
           api.remove(need).then(() => onRemove()).catch(onError);
         }}

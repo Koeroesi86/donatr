@@ -44,6 +44,8 @@ const tryLibretranslate = async (text: string, targetLocale: string): Promise<st
 
   for (const url of urls) {
     try {
+      // the endpoints are tried in order, until one answers
+      // oxlint-disable-next-line no-await-in-loop
       const response = await fetchOk(url, {
         method: 'POST',
         body: JSON.stringify({
@@ -54,6 +56,7 @@ const tryLibretranslate = async (text: string, targetLocale: string): Promise<st
         }),
         headers: { 'Content-Type': 'application/json' },
       });
+      // oxlint-disable-next-line no-await-in-loop
       const { translatedText }: { translatedText: string } = await response.json();
       return translatedText;
     } catch {
