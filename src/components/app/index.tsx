@@ -29,7 +29,8 @@ const getInitialMode = (prefersDarkMode: boolean, storedMode?: 'dark' | 'light')
 };
 
 const App: FC<AppProps> = ({ initialLocale, initialTranslations = {}, initialMode })  => {
-  const prefersDarkMode = useMediaQuery('(prefers-color-scheme: dark)', { noSsr: typeof window !== 'undefined' });
+  // Without noSsr the first client render matches the server markup, the preference is applied right after hydrating
+  const prefersDarkMode = useMediaQuery('(prefers-color-scheme: dark)');
   const [mode, setMode] = useState<'dark'|'light'>(getInitialMode(prefersDarkMode, initialMode));
   const theme = useMemo(() => createBrandTheme(mode), [mode]);
   const [messages, setMessages] = useState<Translations>(initialTranslations);
@@ -45,6 +46,11 @@ const App: FC<AppProps> = ({ initialLocale, initialTranslations = {}, initialMod
       document.documentElement.lang = translation.id.split('-')[0];
     }
   }, []);
+
+  useEffect(() => {
+    if (initialMode === 'dark' || initialMode === 'light') return;
+    setMode(getInitialMode(prefersDarkMode));
+  }, [initialMode, prefersDarkMode]);
 
   useEffect(() => {
     if (typeof window !== 'undefined') setCookie('mode', mode, 14);
