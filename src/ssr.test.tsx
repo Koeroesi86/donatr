@@ -141,6 +141,13 @@ describe('ssr', () => {
       expect(response.body).not.toContain('fonts.googleapis.com');
     });
 
+    it('preloads the font files so the text does not swap fonts after the first paint', async () => {
+      const response = await call('/');
+
+      expect(response.body).toMatch(/<link rel="preload" as="font" type="font\/woff2" crossorigin="anonymous" href="[^"]*nunito-latin-wght-normal\.woff2"\/>/);
+      expect(response.body).toContain('nunito-latin-ext-wght-normal.woff2');
+    });
+
     it('renders known routes with 200 and unknown routes with 404', async () => {
       expect((await call('/needs')).statusCode).toBe(200);
       expect((await call('/contact')).statusCode).toBe(200);

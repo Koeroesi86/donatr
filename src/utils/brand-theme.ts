@@ -24,6 +24,9 @@ const brandFont = "'Nunito Variable', system-ui, sans-serif";
 /** copied from the fontsource package by the build, below the public url */
 export const brandFontPath = 'static/fonts/nunito/index.css';
 
+/** the subsets the pages need, preloaded so the text does not visibly swap from the fallback font */
+export const brandFontFiles = ['latin', 'latin-ext'].map((subset) => `static/fonts/nunito/files/nunito-${subset}-wght-normal.woff2`);
+
 const primaryByMode: Record<PaletteMode, string> = {
   light: brandColors.teal,
   dark: brandColors.tealLight,
