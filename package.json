@@ -75,6 +75,7 @@
   },
   "overrides": {
     "glob": "^14.0.9",
+    "parse5": "^8.1.1",
     "test-exclude": {
       "minimatch": "^11.0.19"
     }
