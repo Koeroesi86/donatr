@@ -1,7 +1,8 @@
 import React from 'react';
-import {createRoot} from 'react-dom/client';
+import {hydrateRoot} from 'react-dom/client';
 import {BrowserRouter} from "react-router-dom";
 import App from './components/app';
+import ServerCssRemover from "./components/server-css-remover";
 import {getCookie} from "./utils/cookies";
 import {Translations} from "./types";
 import {AppState, createStore} from "./redux";
@@ -22,7 +23,9 @@ if (typeof window !== 'undefined') {
     window.location.replace(target);
   }
   const initialMode = getCookie('mode');
-  createRoot(document.getElementById('root') ?? document.body).render(
+  // Hydrate the server markup, so it stays styled and on screen until the client has taken over
+  hydrateRoot(
+    document.getElementById('root') ?? document.body,
     <BrowserRouter>
       <Provider store={createStore(window.initialState)}>
         <App
@@ -30,10 +33,10 @@ if (typeof window !== 'undefined') {
           initialTranslations={window.initialTranslations}
           initialMode={('dark' === initialMode || 'light' === initialMode) ? initialMode : undefined}
         />
+        <ServerCssRemover />
       </Provider>
     </BrowserRouter>
   );
-  document.querySelector('#server-css')?.remove();
 
   if('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/serviceWorker.js')
