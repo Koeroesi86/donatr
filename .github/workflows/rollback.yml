@@ -5,15 +5,26 @@ on:
       release:
         description: Release folder to activate, e.g. build.1794236607897 (empty = the previous release)
         required: false
+permissions:
+  contents: read
+  actions: read
 jobs:
   rollback:
     name: Roll back
     runs-on: ubuntu-latest
     environment: production
+    # Its own group: sharing the deploy group let a newer queued deploy replace a queued rollback.
     concurrency:
-      group: deploy-donatr
+      group: rollback-donatr
       cancel-in-progress: false
     steps:
+      # Deploys and rollbacks must not touch the server at the same time, so wait for a running deploy to finish.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        timeout-minutes: 15
+        run: |
+          while [ "$(gh run list --workflow deploy.yml --status in_progress --json databaseId --jq length)" != "0" ]; do sleep 15; done
       - uses: Koeroesi86/deploy-action/rollback@v1
         with:
           host: ${{ vars.DEPLOY_HOST }}
