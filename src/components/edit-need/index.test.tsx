@@ -3,7 +3,7 @@ import {screen, waitFor} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import EditNeed from "./index";
 import {renderWithProviders} from "../../test/renderWithProviders";
-import {Need} from "../../types";
+import type {Need} from "../../types";
 
 const mockApi = { update: jest.fn(), remove: jest.fn() };
 

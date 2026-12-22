@@ -17,7 +17,7 @@ const useOrganisations = () => {
       .catch(console.error);
   }, [api, dispatch]);
   
-  return organisations.sort(sortByNames);
+  return organisations.toSorted(sortByNames);
 };
 
 export default useOrganisations;

@@ -16,7 +16,7 @@ const readEnvFile = (): NodeJS.Dict<string> => {
 const getJwtSecret = (): string => {
   const secret = process.env.JWT_SECRET || readEnvFile().JWT_SECRET || '';
 
-  if (Buffer.byteLength(secret) >= minimumBytes) return secret;
+  if (Buffer.byteLength(secret) >= minimumBytes) {return secret;}
 
   // webpack replaces NODE_ENV with 'production' in production builds
   if (process.env.NODE_ENV === 'production') {

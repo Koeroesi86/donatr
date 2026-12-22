@@ -1,5 +1,5 @@
 import {useCallback, useEffect, useState} from "react";
-import {GeoPoint} from "../../types";
+import type {GeoPoint} from "../../types";
 
 // asks the browser for the visitor's position on mount, and again whenever `request` is called
 const useGeoPosition = () => {
@@ -22,6 +22,8 @@ const useGeoPosition = () => {
     );
   }, []);
 
+  // asking the browser is a sync with an outside system, which may answer straight away
+  // oxlint-disable-next-line react/set-state-in-effect
   useEffect(() => request(), [request]);
 
   return { position, isUnavailable, request };

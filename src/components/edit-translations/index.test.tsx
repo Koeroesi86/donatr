@@ -3,7 +3,7 @@ import {act, screen, waitFor} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import EditTranslations from "./index";
 import {renderWithProviders} from "../../test/renderWithProviders";
-import {TranslationsResource} from "../../types";
+import type {TranslationsResource} from "../../types";
 
 const mockApi = { all: jest.fn(), one: jest.fn(), update: jest.fn() };
 

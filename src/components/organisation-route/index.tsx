@@ -1,7 +1,8 @@
-import React, {FC, useEffect, useMemo, useState} from "react";
+import type {FC} from "react";
+import React, { useEffect, useMemo, useState} from "react";
 import {useParams} from "react-router-dom";
 import {CircularProgress, Container, List, Typography} from "@mui/material";
-import {LatLngExpression} from "leaflet";
+import type {LatLngExpression} from "leaflet";
 import {hasGeoLocation} from "../../utils";
 import LocationsMap from "../locations-map";
 import LocationListItem from "../location-list-item";
@@ -22,7 +23,7 @@ const OrganisationRoute: FC = () => {
     lat: 47.497913,
     lng: 19.040236,
   });
-  const filter = useMemo(() => ({ organisationId: organisationId }), [organisationId]);
+  const filter = useMemo(() => ({ organisationId }), [organisationId]);
   const locations = useLocations(filter);
   const needs = useNeeds();
 
@@ -32,10 +33,9 @@ const OrganisationRoute: FC = () => {
         .then((o) => dispatch(organisationsReducer.actions.setOrganisation(o)))
         .catch(console.error);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [organisationId]);
+  }, [api, dispatch, organisation, organisationId]);
 
-  if (!organisation) return <CircularProgress />;
+  if (!organisation) {return <CircularProgress />;}
 
   const locationsWithGeo = locations.filter(hasGeoLocation);
 

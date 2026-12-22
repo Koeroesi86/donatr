@@ -1,7 +1,9 @@
-import React, {FC} from "react";
+import type {FC} from "react";
+import React from "react";
 import {MenuItem, TextField} from "@mui/material";
 import {useIntl} from "react-intl";
-import {NeedCategory, needCategories} from "../../utils/need-categories";
+import type {NeedCategory} from "../../utils/need-categories";
+import { needCategories} from "../../utils/need-categories";
 
 interface NeedCategorySelectProps {
   value?: NeedCategory;

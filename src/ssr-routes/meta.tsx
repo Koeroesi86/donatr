@@ -1,6 +1,6 @@
 import React from "react";
 import SsrSitemap from "../components/ssr-sitemap";
-import createApiClient from "../utils/createApiClient";
+import type createApiClient from "../utils/createApiClient";
 import routes from "../utils/routes";
 import {any, respond, xml} from "./routes";
 import {brandColors} from "../utils/brand-theme";
@@ -19,7 +19,7 @@ const metaRoutes = (apiClient: ReturnType<typeof createApiClient>) => [
       { src: '/static/images/logo/icon-512.png', sizes: '512x512', type: 'image/png' },
       { src: '/static/images/logo/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
-  }, null, 2))),
+  }, undefined, 2))),
   any('/sitemap.xml', async ({ page }) => {
     const [organisations, locations] = await Promise.all([
       apiClient.all<'organisations'>('organisations'),

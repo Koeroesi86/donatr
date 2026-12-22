@@ -1,6 +1,7 @@
-import React, {FC} from "react";
+import type {FC} from "react";
+import React from "react";
 import {Box, Card, CardContent, Checkbox, FormControlLabel, TextField} from "@mui/material";
-import {Access, LocationsAccess, OrganisationResource, OrganisationsAccess} from "../../types";
+import type {Access, LocationsAccess, OrganisationResource, OrganisationsAccess} from "../../types";
 import {useIntl} from "react-intl";
 import useLocations from "../../hooks/useLocations";
 

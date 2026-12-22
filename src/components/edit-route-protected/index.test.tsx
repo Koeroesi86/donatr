@@ -4,7 +4,7 @@ import {screen} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import EditRouteProtected from "./index";
 import {renderWithProviders} from "../../test/renderWithProviders";
-import {Access} from "../../types";
+import type {Access} from "../../types";
 
 const mockResolveAccess = jest.fn();
 

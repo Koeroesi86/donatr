@@ -10,11 +10,12 @@ const dataPath = path.join(root, '.cache/e2e-data');
 const records = { ...seed, translation: { en: { id: 'en', translations: en } } };
 
 fs.rmSync(dataPath, { recursive: true, force: true });
-Object.entries(records).forEach(([kind, items]) => {
+for (const [kind, items] of Object.entries(records)) {
   fs.mkdirSync(path.join(dataPath, kind), { recursive: true });
-  Object.entries(items).forEach(([id, item]) =>
-    fs.writeFileSync(path.join(dataPath, kind, `${id}.json`), JSON.stringify(item)));
-});
+  for (const [id, item] of Object.entries(items)) {
+    fs.writeFileSync(path.join(dataPath, kind, `${id}.json`), JSON.stringify(item));
+  }
+}
 
 spawn(path.join(root, 'node_modules/.bin/nws-cli'), ['--config', path.join(import.meta.dirname, 'server.config.js')], {
   stdio: 'inherit',

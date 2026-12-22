@@ -1,11 +1,13 @@
-import React, {FC, useState} from 'react';
-import {LatLngExpression} from "leaflet";
+import type {FC} from 'react';
+import React, { useState} from 'react';
+import type {LatLngExpression} from "leaflet";
 import {Alert, Box, CircularProgress, List, Typography, useMediaQuery, useTheme} from "@mui/material";
 import {FormattedMessage} from "react-intl";
-import {LocationResource} from "../../types";
+import type {LocationResource} from "../../types";
 import {getDistanceInKm, hasGeoLocation, matchesSearch, sortByDistance, sortByOrganisationNames} from "../../utils";
 import {isUrgent} from "../../utils/urgency";
-import LocationsFilters, {SortOrder} from "../locations-filters";
+import type {SortOrder} from "../locations-filters";
+import LocationsFilters from "../locations-filters";
 import LocationPopup from "../location-popup";
 import {FillMapBlock} from "../map-block";
 import LocationListItem from "../location-list-item";
@@ -110,7 +112,7 @@ const LocationsRoute: FC = () => {
           </Typography>
         )}
         <List disablePadding>
-          {[...visible].sort(position && order === 'distance' ? sortByDistance(position, byName) : byName).map((loc) => (
+          {[...visible].toSorted(position && order === 'distance' ? sortByDistance(position, byName) : byName).map((loc) => (
             <LocationListItem
               key={`location-list-item-${loc.id}`}
               location={loc}
@@ -130,7 +132,7 @@ const LocationsRoute: FC = () => {
           onLocate={sortByNearest}
           focus={position && {
             position,
-            nearby: [...locationsWithGeo].sort(sortByDistance(position, byName)).slice(0, 5).map((loc) => loc.location),
+            nearby: [...locationsWithGeo].toSorted(sortByDistance(position, byName)).slice(0, 5).map((loc) => loc.location),
           }}
           markers={locationsWithGeo.map((loc) => ({
             lat: loc.location.lat,

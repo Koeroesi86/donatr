@@ -2,8 +2,9 @@
  * @jest-environment node
  */
 import {Readable} from "node:stream";
-import {RequestEvent} from "../types";
-import {createRouter, createRoutes, RouteContext} from "./router";
+import type {RequestEvent} from "../types";
+import type { RouteContext} from "./router";
+import {createRouter, createRoutes} from "./router";
 
 const {get, post, any, group, guard} = createRoutes<RouteContext>();
 

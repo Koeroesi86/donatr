@@ -1,5 +1,6 @@
-import {Kysely, sql} from "kysely";
-import {Migration} from "kysely/migration";
+import type {Kysely} from "kysely";
+import { sql} from "kysely";
+import type {Migration} from "kysely/migration";
 
 const strict = sql`strict`;
 

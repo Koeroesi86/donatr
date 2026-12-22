@@ -1,4 +1,5 @@
-import React, {FC} from 'react';
+import type {FC} from 'react';
+import React from 'react';
 import {Box, Chip} from "@mui/material";
 import {useIntl} from "react-intl";
 import NearMeIcon from "@mui/icons-material/NearMe";
@@ -28,7 +29,7 @@ const LocationsFilters: FC<Props> = ({ term, onTermChange, order, onSortByNeares
         onChange={onTermChange}
       />
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-        <Box role="group" aria-label={intl.formatMessage({ id: 'input.locations.sort.label' })} sx={{ display: 'contents' }}>
+        <Box component="fieldset" aria-label={intl.formatMessage({ id: 'input.locations.sort.label' })} sx={{ display: 'contents', border: 0, m: 0, p: 0, minInlineSize: 0 }}>
           <Chip
             icon={<NearMeIcon />}
             label={intl.formatMessage({ id: 'input.locations.sort.distance' })}

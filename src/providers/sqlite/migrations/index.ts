@@ -1,4 +1,4 @@
-import {Migration} from "kysely/migration";
+import type {Migration} from "kysely/migration";
 import initial from "./001-initial";
 import urgentNeed from "./002-urgent-need";
 import needCategory from "./003-need-category";

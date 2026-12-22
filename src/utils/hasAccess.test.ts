@@ -1,5 +1,5 @@
 import hasAccess from "./hasAccess";
-import {Access} from "../types";
+import type {Access} from "../types";
 
 const fullAccess: Access = { id: '1', code: 'full', all: true, translations: false };
 const organisationAccess: Access = { id: '2', code: 'org', organisationIds: ['org-1'], translations: false };

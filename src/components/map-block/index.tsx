@@ -1,11 +1,13 @@
-import React, {FC, ReactNode, useEffect, useRef, useState} from "react";
+import type {FC, ReactNode} from "react";
+import React, { useEffect, useRef, useState} from "react";
 import {createRoot} from "react-dom/client";
 import {MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents} from "react-leaflet";
-import {LatLngExpression, DomUtil, Control, Icon} from "leaflet";
+import type {LatLngExpression} from "leaflet";
+import { DomUtil, Control, Icon} from "leaflet";
 import {Box} from "@mui/material";
 import {styled} from "@mui/material/styles";
 import LocationIcon from '@mui/icons-material/GpsFixed';
-import {GeoPoint} from "../../types";
+import type {GeoPoint} from "../../types";
 
 interface MapBlockProps {
   center?: LatLngExpression;
@@ -67,7 +69,7 @@ const LocationMarker: FC<Pick<MapBlockProps, 'onLocate'>> = ({ onLocate }) => {
 
     map.addControl(centerControl);
   }, [map]);
-  return null;
+  return undefined;
 };
 
 // zooms to the visitor and the places near them, once for each new position
@@ -76,7 +78,7 @@ const FocusArea: FC<Pick<MapBlockProps, 'focus'>> = ({ focus }) => {
   const focused = useRef<GeoPoint>(undefined);
 
   useEffect(() => {
-    if (!focus || focused.current === focus.position) return;
+    if (!focus || focused.current === focus.position) {return;}
 
     focused.current = focus.position;
     map.fitBounds(
@@ -85,7 +87,7 @@ const FocusArea: FC<Pick<MapBlockProps, 'focus'>> = ({ focus }) => {
     );
   }, [focus, map]);
 
-  return null;
+  return undefined;
 };
 
 // leaflet does not notice on its own that the block around it changed size
@@ -93,7 +95,7 @@ const FollowSize: FC = () => {
   const map = useMap();
 
   useEffect(() => {
-    if (typeof ResizeObserver === 'undefined') return;
+    if (typeof ResizeObserver === 'undefined') {return;}
 
     const observer = new ResizeObserver(() => map.invalidateSize());
     observer.observe(map.getContainer());
@@ -101,7 +103,7 @@ const FollowSize: FC = () => {
     return () => observer.disconnect();
   }, [map]);
 
-  return null;
+  return undefined;
 };
 
 const MapBlock: FC<MapBlockProps> = ({ markers, className, center: initialCenter, zoom = 6, onLocate, focus }) => {
@@ -109,7 +111,9 @@ const MapBlock: FC<MapBlockProps> = ({ markers, className, center: initialCenter
   const [center] = useState(initialCenter);
 
   useEffect(() => {
-    if (timer.current) clearTimeout(timer.current);
+    if (timer.current) {clearTimeout(timer.current);}
+    // the markers are the trigger, not a value that is read
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies
   }, [markers]);
 
   return (

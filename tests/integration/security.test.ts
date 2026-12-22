@@ -3,7 +3,7 @@
  */
 import jwt from "jsonwebtoken";
 import {Readable} from "node:stream";
-import {Access, RequestEvent, ResponseEvent} from "../../src/types";
+import type {Access, RequestEvent, ResponseEvent} from "../../src/types";
 import {createTempDir, removeDir} from "../../src/test/createTempDir";
 import {writeSeed} from "./support/seed";
 

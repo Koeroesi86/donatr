@@ -1,5 +1,6 @@
-import React, {FC, useCallback, useEffect, useState} from "react";
-import {Need} from "../../types";
+import type {FC} from "react";
+import React, { useCallback, useEffect, useState} from "react";
+import type {Need} from "../../types";
 import {Box, Button, Checkbox, Chip, FormControlLabel, TextField, Typography} from "@mui/material";
 import AddIcon from '@mui/icons-material/Add';
 import {FormattedMessage, useIntl} from "react-intl";
@@ -7,7 +8,8 @@ import {sortByNames} from "../../utils";
 import useApiClient from "../../hooks/useApiClient";
 import EditNeed from "../edit-need";
 import {categoryIcons} from "../need-icon";
-import {NeedCategory, needCategories} from "../../utils/need-categories";
+import type {NeedCategory} from "../../utils/need-categories";
+import { needCategories} from "../../utils/need-categories";
 
 interface EditNeedsProps {
   locationId: string;
@@ -16,7 +18,7 @@ interface EditNeedsProps {
 
 const EditNeeds: FC<EditNeedsProps> = ({ locationId, initialState = [] }) => {
   const intl = useIntl();
-  const [needs, setNeeds] = useState<Need[]>(initialState.sort(sortByNames));
+  const [needs, setNeeds] = useState<Need[]>(initialState.toSorted(sortByNames));
   const [enteredText, setEnteredText] = useState('');
   const [category, setCategory] = useState<NeedCategory>();
   const [urgent, setUrgent] = useState(false);
@@ -28,7 +30,7 @@ const EditNeeds: FC<EditNeedsProps> = ({ locationId, initialState = [] }) => {
   }, []);
   const refresh = useCallback(() => {
     api.all({ locationId })
-      .then((l) => l.sort(sortByNames))
+      .then((l) => l.toSorted(sortByNames))
       .then(o => setNeeds(o))
       .catch(console.error);
   }, [api, locationId]);
@@ -37,7 +39,7 @@ const EditNeeds: FC<EditNeedsProps> = ({ locationId, initialState = [] }) => {
     refresh();
   }, [refresh]);
   const create = useCallback(() => {
-    if (!enteredText) return;
+    if (!enteredText) {return;}
 
     api.create({name: enteredText, locationId, category, urgent}).then(() => {
       setEnteredText('');
@@ -78,7 +80,7 @@ const EditNeeds: FC<EditNeedsProps> = ({ locationId, initialState = [] }) => {
           <AddIcon />
         </Button>
       </Box>
-      <Box role="group" aria-label={intl.formatMessage({ id: 'input.need.category' })} sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+      <Box component="fieldset" aria-label={intl.formatMessage({ id: 'input.need.category' })} sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, border: 0, m: 0, p: 0, minInlineSize: 0 }}>
         {needCategories.map((option) => {
           const Icon = categoryIcons[option];
           return (
@@ -98,7 +100,7 @@ const EditNeeds: FC<EditNeedsProps> = ({ locationId, initialState = [] }) => {
           <EditNeed key={need.id} need={need} onRemove={refreshSaved} onUpdate={refreshSaved} onError={reportFailure} />
         ))}
       </Box>
-      <Typography role="status" sx={{ fontWeight: 700 }} color={isSaved === false ? 'error' : 'primary'}>
+      <Typography component="output" sx={{ fontWeight: 700 }} color={isSaved === false ? 'error' : 'primary'}>
         {isSaved !== undefined && <FormattedMessage id={isSaved ? 'page.edit.saved' : 'page.edit.save.failed'} />}
       </Typography>
     </Box>

@@ -1,4 +1,5 @@
-import React, {FC, PropsWithChildren} from "react";
+import type {FC, PropsWithChildren} from "react";
+import React from "react";
 import {useIntl} from "react-intl";
 import {Box, Divider, IconButton, List, ListItemButton, ListItemIcon, ListItemText, useTheme} from "@mui/material";
 import {Link, useMatch, useResolvedPath} from "react-router-dom";

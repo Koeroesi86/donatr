@@ -1,7 +1,8 @@
 import {randomUUID} from "node:crypto";
-import {Access} from "../types";
+import type {Access} from "../types";
 import * as token from "../utils/token";
-import {createRoutes, Matched, RouteContext} from "../utils/router";
+import type { Matched, RouteContext} from "../utils/router";
+import {createRoutes} from "../utils/router";
 import {createResponse, unauthorized} from "../utils/responses";
 
 interface ApiContext extends RouteContext {

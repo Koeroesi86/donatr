@@ -1,9 +1,11 @@
-import React, {FC} from "react";
+import type {FC} from "react";
+import React from "react";
 import {FormattedMessage} from "react-intl";
 import {Box, Button, Typography} from "@mui/material";
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
-import {NeedCategory, needCategories} from "../../utils/need-categories";
-import {NeedResource} from "../../types";
+import type {NeedCategory} from "../../utils/need-categories";
+import { needCategories} from "../../utils/need-categories";
+import type {NeedResource} from "../../types";
 import {categoryIcons} from "../need-icon";
 
 interface NeedsCategoryFilterProps {

@@ -1,4 +1,5 @@
-import React, {FC, FormEvent, useState} from "react";
+import type {FC, FormEvent} from "react";
+import React, { useCallback, useState} from "react";
 import {Box, Button, TextField} from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import {useIntl} from "react-intl";
@@ -13,9 +14,10 @@ const AddByName: FC<AddByNameProps> = ({ label, onAdd }) => {
   const intl = useIntl();
   const [isOpen, setIsOpen] = useState(false);
   const [name, setName] = useState('');
+  const focus = useCallback((input: HTMLInputElement | null) => input?.focus(), []);
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (!name) return;
+    if (!name) {return;}
 
     onAdd(name)
       .then(() => {
@@ -38,7 +40,7 @@ const AddByName: FC<AddByNameProps> = ({ label, onAdd }) => {
       <TextField
         label={label}
         size="small"
-        autoFocus
+        inputRef={focus}
         value={name}
         onChange={(e) => setName(e.target.value)}
         sx={{ flexGrow: 1, minWidth: 0 }}

@@ -1,4 +1,5 @@
-import React, {FC, ReactNode} from "react";
+import type {FC, ReactNode} from "react";
+import React from "react";
 import {Link as RLink, useMatch, useResolvedPath} from "react-router-dom";
 import {FormattedMessage, useIntl} from "react-intl";
 import {AppBar, Box, Button, IconButton, Toolbar, useTheme} from "@mui/material";

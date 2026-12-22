@@ -1,5 +1,5 @@
 import accessesReducer from "./accessesReducer";
-import {Access} from "../types";
+import type {Access} from "../types";
 
 const { reducer, actions } = accessesReducer;
 const access: Access = { id: 'a1', code: 'c', all: true };

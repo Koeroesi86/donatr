@@ -1,13 +1,14 @@
-import {NeedInput, NeedResource, Provider} from "../types";
+import type {NeedInput, NeedResource, Provider} from "../types";
 import {hasAccess} from "../utils";
 import {nextUrgencyEnd} from "../utils/urgency";
 import {cacheable, found} from "../utils/responses";
-import {allowIf, resourceRoutes, Context} from "./routes";
+import type { Context} from "./routes";
+import {allowIf, resourceRoutes} from "./routes";
 
 const needRoutes = (provider: Provider) => {
   // needs belong to a location, and through it to an organisation
   const canManageAt = allowIf(async (access, { body }) => {
-    const { locationId } = JSON.parse(body) as NeedResource;
+    const { locationId }: NeedResource = JSON.parse(body);
     const { result } = await provider.getLocation(locationId);
     return hasAccess({ organisationId: result?.organisationId }, access) || hasAccess({ locationId }, access);
   });

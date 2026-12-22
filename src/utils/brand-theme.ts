@@ -1,4 +1,5 @@
-import {createTheme, PaletteMode, Theme} from "@mui/material";
+import type { PaletteMode, Theme} from "@mui/material";
+import {createTheme} from "@mui/material";
 import {alpha} from "@mui/material/styles";
 
 export const brandColors = {

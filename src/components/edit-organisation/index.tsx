@@ -1,7 +1,8 @@
-import React, {FC} from "react";
+import type {FC} from "react";
+import React from "react";
 import {Box, Card, CardContent, TextField, Typography} from "@mui/material";
 import {useIntl} from "react-intl";
-import {OrganisationResource} from "../../types";
+import type {OrganisationResource} from "../../types";
 import useApiClient from "../../hooks/useApiClient";
 import useDraft from "../../hooks/useDraft";
 import DeleteButton from "../delete-button";

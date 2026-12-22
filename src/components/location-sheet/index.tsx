@@ -1,10 +1,11 @@
-import React, {FC} from "react";
+import type {FC} from "react";
+import React from "react";
 import {Link as RLink} from "react-router-dom";
 import {FormattedMessage, FormattedNumber, useIntl} from "react-intl";
 import {Box, Button, IconButton, Link, Typography} from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
-import {LocationResource, Need} from "../../types";
+import type {LocationResource, Need} from "../../types";
 import NeedCounts from "../need-counts";
 
 interface LocationSheetProps {

@@ -130,7 +130,7 @@ describe('SqliteProvider', () => {
     it('handles concurrent writes', async () => {
       await Promise.all(['hu', 'de', 'fr'].map((id) => provider.setTranslations({ id, translations: { a: id } })));
 
-      expect((await provider.getTranslations()).result.map((t) => t.id).sort()).toEqual(['de', 'fr', 'hu']);
+      expect((await provider.getTranslations()).result.map((t) => t.id).toSorted()).toEqual(['de', 'fr', 'hu']);
     });
   });
 });

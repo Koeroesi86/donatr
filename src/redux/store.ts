@@ -1,4 +1,5 @@
-import {configureStore, StateFromReducersMapObject} from "@reduxjs/toolkit";
+import type { StateFromReducersMapObject} from "@reduxjs/toolkit";
+import {configureStore} from "@reduxjs/toolkit";
 import organisationsReducer from "./organisationsReducer";
 import locationsReducer from "./locationsReducer";
 import needsReducer from "./needsReducer";

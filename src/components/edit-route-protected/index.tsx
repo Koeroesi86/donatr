@@ -1,13 +1,13 @@
-import React, {FC, PropsWithChildren, useEffect, useMemo, useState} from "react";
+import type {FC, PropsWithChildren} from "react";
+import React, { useEffect, useMemo, useState} from "react";
 import {useNavigate, useParams} from "react-router-dom";
 import {Box, CircularProgress, Tab, Tabs} from "@mui/material";
 import {useIntl} from "react-intl";
-import {Access} from "../../types";
+import type {Access} from "../../types";
 import EditWorkspace from "../edit-workspace";
 import AccessBanner from "../access-banner";
 import EditAccesses from "../edit-accesses";
 import EditTranslations from "../edit-translations";
-import useApiClient from "../../hooks/useApiClient";
 import useResolveAccess from "../../hooks/useResolveAccess";
 
 interface TabPanelProps {
@@ -16,7 +16,7 @@ interface TabPanelProps {
 }
 
 const TabPanel: FC<PropsWithChildren<TabPanelProps>> = ({ value, current, children }) => {
-  if (value !== current) return null;
+  if (value !== current) {return undefined;}
   return (
     <Box sx={{ py: 3 }}>
       {children}
@@ -27,12 +27,11 @@ const TabPanel: FC<PropsWithChildren<TabPanelProps>> = ({ value, current, childr
 const EditRouteProtected: FC = () => {
   const {code = ''} = useParams();
   const intl = useIntl();
-  const apiClient = useApiClient<'access'>('access');
   const resolveAccess = useResolveAccess();
   const [access, setAccess] = useState<Access>();
   const navigate = useNavigate();
   const tabs = useMemo(() => {
-    if (!access) return [];
+    if (!access) {return [];}
 
     const hasAll = "all" in access && !!access.all;
     const hasOrganisations = "organisationIds" in access && access.organisationIds.length > 0;
@@ -67,17 +66,13 @@ const EditRouteProtected: FC = () => {
     ].filter((tab) => tab.visible);
   }, [access, intl]);
   const [selectedTab, setSelectedTab] = useState<string>();
-  const currentTab = selectedTab ?? tabs[0]?.key;
+  const currentTab = tabs.some(({ key }) => key === selectedTab) ? selectedTab : tabs[0]?.key;
   
   useEffect(() => {
     resolveAccess(code)
       .then(setAccess)
       .catch(() => navigate('/edit'));
-  }, [apiClient, code, navigate, resolveAccess]);
-
-  useEffect(() => {
-    if (tabs.length > 0) setSelectedTab(tabs[0].key);
-  }, [tabs]);
+  }, [code, navigate, resolveAccess]);
   
   if (!access) {
     return <CircularProgress />;

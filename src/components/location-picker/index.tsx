@@ -1,11 +1,12 @@
-import React, {FC, useEffect, useMemo, useState} from "react";
-import {LatLngExpression} from "leaflet";
+import type {FC} from "react";
+import React, { useEffect, useMemo, useState} from "react";
+import type {LatLngExpression} from "leaflet";
 import {MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents} from "react-leaflet";
 import {geocoders} from "leaflet-control-geocoder";
 import {Autocomplete, Button, TextField} from "@mui/material";
 import {FormattedMessage, useIntl} from "react-intl";
 import debounce from "lodash.debounce";
-import {PickedLocation} from "../../types";
+import type {PickedLocation} from "../../types";
 
 const geocoder = new geocoders.Nominatim();
 
@@ -20,25 +21,27 @@ const Picker: FC<PickerProps> = ({ onPick }) => {
     },
   });
 
-  return null;
+  return undefined;
 };
 
 interface SearchProps {
   picked?: PickedLocation;
   onSelect: (picked: PickedLocation) => void | Promise<void>;
 }
+type GeocodingResult = Awaited<ReturnType<typeof geocoder.geocode>>[number];
+
+const toPickedLocation = (result: GeocodingResult): PickedLocation => ({
+  lat: result.center.lat,
+  lng: result.center.lng,
+  text: result.name,
+});
+
 const Search: FC<SearchProps> = ({ picked, onSelect }) => {
   const intl = useIntl();
   const [term, setTerm] = useState(picked?.text || '');
   const [options, setOptions] = useState<PickedLocation[]>([]);
   const search = useMemo(() => debounce((t: string) => {
-    geocoder.geocode(t).then((results) => {
-      setOptions(results.map<PickedLocation>((r) => ({
-        lat: r.center.lat,
-        lng: r.center.lng,
-        text: r.name,
-      })));
-    });
+    geocoder.geocode(t).then((results) => setOptions(results.map(toPickedLocation)));
   }, 1000), []);
 
   useEffect(() => {
@@ -93,7 +96,7 @@ const LocationPicker: FC<LocationPickerProps> = ({ onSave, picked }) => {
         <Picker
           onPick={(p, zoom) => {
             geocoder.reverse(p, zoom).then((results) => {
-              if (!results[0]) return;
+              if (!results[0]) {return;}
               const current = results[0];
 
               setPickedLocation({

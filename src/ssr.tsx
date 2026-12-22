@@ -1,7 +1,7 @@
 import React from "react";
 import {parseCookie} from "cookie";
 import acceptLanguage from "accept-language";
-import {Worker} from "./types";
+import type {Worker} from "./types";
 import SsrPage from "./components/ssr-page";
 import SsrMainPage from "./components/ssr-main-page";
 import createApiClient from "./utils/createApiClient";

@@ -1,5 +1,5 @@
 import {createSelector} from "@reduxjs/toolkit";
-import {AppState} from "./store";
+import type {AppState} from "./store";
 
 const selectNeeds = createSelector([(state: AppState) => state.needs], (needs) => Object.values(needs));
 

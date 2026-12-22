@@ -1,4 +1,4 @@
-import {Location, Need, Organisation} from "../../types";
+import type {Location, Need, Organisation} from "../../types";
 
 export const needs: Need[] = [
   {

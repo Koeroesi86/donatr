@@ -1,4 +1,5 @@
-import React, {FC} from "react";
+import type {FC} from "react";
+import React from "react";
 import {useIntl} from "react-intl";
 import {IconButton, InputBase, Paper} from "@mui/material";
 import ClearIcon from "@mui/icons-material/Clear";

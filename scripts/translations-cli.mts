@@ -33,7 +33,7 @@ const missing = async () => {
   console.log(JSON.stringify({
     source: Object.fromEntries([...keys].map((key) => [key, source[key]])),
     missing: keysByLanguage,
-  }, null, 2));
+  }, undefined, 2));
 };
 
 const add = async (file: string) => {
@@ -56,7 +56,7 @@ const add = async (file: string) => {
 
   const current = await getAll();
   const backup = path.join(await mkdtemp(path.join(tmpdir(), 'donatr-translations-')), 'backup.json');
-  await writeFile(backup, JSON.stringify(current, null, 2));
+  await writeFile(backup, JSON.stringify(current, undefined, 2));
   console.log(`backup: ${backup}`);
 
   // saving replaces every text of a language, so the existing ones are sent along and win
@@ -65,6 +65,8 @@ const add = async (file: string) => {
     const added = Object.keys(texts).filter((key) => !existing[key]);
     const filled = Object.fromEntries(added.map((key) => [key, texts[key]]));
 
+    // one language at a time, so a failure stops before the next one is replaced
+    // oxlint-disable-next-line no-await-in-loop
     await request(`translations/${encodeURIComponent(id)}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json', 'x-access-token': token },

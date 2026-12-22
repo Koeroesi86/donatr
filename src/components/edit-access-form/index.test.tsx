@@ -3,7 +3,7 @@ import {screen} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import EditAccessForm from "./index";
 import {renderWithProviders} from "../../test/renderWithProviders";
-import {Access, OrganisationResource} from "../../types";
+import type {Access, OrganisationResource} from "../../types";
 
 const mockLocations = [
   { id: 'l1', organisationId: 'o1', name: 'North' },

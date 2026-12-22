@@ -1,6 +1,7 @@
-import React, {FC} from "react";
+import type {FC} from "react";
+import React from "react";
 import {createIntl} from "react-intl";
-import {Location, Need, Organisation, Translations} from "../../types";
+import type {Location, Need, Organisation, Translations} from "../../types";
 import SsrPage from "../ssr-page";
 import SsrMeta from "../ssr-meta";
 import en from "../../providers/translations/en";

@@ -1,8 +1,9 @@
 import React from "react";
 import {renderToStaticMarkup, renderToString} from "react-dom/server";
-import {ResponseEvent} from "../types";
-import {createRoutes, RouteContext} from "../utils/router";
-import ensureMode from "../utils/ensureMode";
+import type {ResponseEvent} from "../types";
+import type { RouteContext} from "../utils/router";
+import {createRoutes} from "../utils/router";
+import type ensureMode from "../utils/ensureMode";
 import {securityHeaders} from "../utils/security-headers";
 
 interface SsrContext extends RouteContext {
@@ -29,7 +30,7 @@ export const respond = (contentType: string, body: string, statusCode = 200): Re
 });
 
 export const html = (page: React.ReactElement, statusCode = 200): ResponseEvent =>
-  respond('text/html', '<!DOCTYPE html>' + renderToString(page), statusCode);
+  respond('text/html', `<!DOCTYPE html>${  renderToString(page)}`, statusCode);
 
 export const xml = (document: React.ReactElement): ResponseEvent =>
-  respond('application/xml', '<?xml version="1.0" encoding="UTF-8"?>' + renderToStaticMarkup(document));
+  respond('application/xml', `<?xml version="1.0" encoding="UTF-8"?>${  renderToStaticMarkup(document)}`);

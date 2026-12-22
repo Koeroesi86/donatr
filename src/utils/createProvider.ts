@@ -1,6 +1,6 @@
 import path from "node:path";
 import {JsonProvider, MockProvider, SqliteProvider} from "../providers";
-import {Provider} from "../types";
+import type {Provider} from "../types";
 
 const createProvider = (variant: 'json'|'sqlite'|'mock'): Provider => {
   const basePath = process.env.DATA_BASE_PATH ?? '';

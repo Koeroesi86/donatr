@@ -1,4 +1,5 @@
-import React, {FC, useState} from "react";
+import type {FC} from "react";
+import React, { useState} from "react";
 import {Box, CircularProgress, Container, Typography} from "@mui/material";
 import {FormattedMessage, useIntl} from "react-intl";
 import {useSearchParams} from "react-router-dom";
@@ -47,7 +48,7 @@ const OrganisationsRoute: FC = () => {
         onChange={search}
       />
       {organisations.length > 0 && matches.length === 0 && (
-        <Typography role="status">
+        <Typography component="output">
           <FormattedMessage id="page.organisations.search.empty" />
         </Typography>
       )}

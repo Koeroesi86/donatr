@@ -3,7 +3,7 @@ import {screen, waitFor} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Needs from "./index";
 import {renderWithProviders} from "../../test/renderWithProviders";
-import {Location, Need} from "../../types";
+import type {Location, Need} from "../../types";
 
 const mockNeedsApi = { all: jest.fn() };
 const mockLocationsApi = { all: jest.fn() };

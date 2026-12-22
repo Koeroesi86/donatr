@@ -1,5 +1,5 @@
-import {Kysely} from "kysely";
-import {Migration} from "kysely/migration";
+import type {Kysely} from "kysely";
+import type {Migration} from "kysely/migration";
 
 const urgentNeed: Migration = {
   up: async (db: Kysely<unknown>) => {

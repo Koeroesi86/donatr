@@ -1,8 +1,9 @@
-import React, {FC, useState} from "react";
+import type {FC} from "react";
+import React, { useState} from "react";
 import {Box, Button, Card, CardContent, Dialog, DialogContent, TextField, Typography} from "@mui/material";
 import PlaceIcon from "@mui/icons-material/Place";
 import {FormattedMessage, useIntl} from "react-intl";
-import {LocationResource} from "../../types";
+import type {LocationResource} from "../../types";
 import EditNeeds from "../edit-needs";
 import LocationPicker from "../location-picker";
 import useApiClient from "../../hooks/useApiClient";
@@ -19,7 +20,7 @@ const EditLocation: FC<EditLocationProps> = ({ initialState, onChange }) => {
   const intl = useIntl();
   const api = useApiClient<'locations'>('locations');
   const [isPickerOpen, setIsPickerOpen] = useState(false);
-  const { draft, edit } = useDraft(initialState, api.update, onChange);
+  const { edit, commit } = useDraft(initialState, api.update, onChange);
 
   return (
     <Card variant="outlined">
@@ -45,8 +46,7 @@ const EditLocation: FC<EditLocationProps> = ({ initialState, onChange }) => {
             <LocationPicker
               picked={initialState.location}
               onSave={(picked) => {
-                draft.current = { ...draft.current, location: picked };
-                api.update(draft.current)
+                commit({ location: picked })
                   .then(() => {
                     setIsPickerOpen(false);
                     onChange();

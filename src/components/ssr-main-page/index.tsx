@@ -1,5 +1,6 @@
-import React, {FC} from "react";
-import {Translations} from "../../types";
+import type {FC} from "react";
+import React from "react";
+import type {Translations} from "../../types";
 import SsrPage from "../ssr-page";
 import SsrMeta from "../ssr-meta";
 import en from "../../providers/translations/en";

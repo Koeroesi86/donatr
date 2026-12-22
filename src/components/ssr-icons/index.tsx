@@ -1,4 +1,5 @@
-import React, {FC} from "react";
+import type {FC} from "react";
+import React from "react";
 import {brandColors} from "../../utils/brand-theme";
 
 const SsrIcons: FC<{ publicUrl: string }> = ({ publicUrl }) => (

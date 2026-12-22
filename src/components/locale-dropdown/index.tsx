@@ -1,4 +1,5 @@
-import React, {FC, useCallback, useContext, useEffect, useState} from "react";
+import type {FC} from "react";
+import React, { useCallback, useContext, useEffect, useState} from "react";
 import {Box, Button, Menu, MenuItem, Tooltip} from "@mui/material";
 import {useIntl} from "react-intl";
 import getCountryCode from "../../utils/getCountryCode";
@@ -6,7 +7,7 @@ import getLanguageName from "../../utils/get-language-name";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import CountryFlag from "../country-flag";
 import {TranslationsContext} from "../translations-provider";
-import {TranslationsResource} from "../../types";
+import type {TranslationsResource} from "../../types";
 
 const getLanguageCode = (locale: string): string => locale.split('-')[0].toUpperCase();
 
@@ -18,13 +19,13 @@ interface LocaleDropdownProps {
 const LocaleDropdown: FC<LocaleDropdownProps> = ({ locale, setLocale }) => {
   const intl = useIntl();
   const translations = useContext(TranslationsContext);
-  const [anchorElement, setAnchorElement] = useState<Element | null>(null);
+  const [anchorElement, setAnchorElement] = useState<Element>();
   const open = Boolean(anchorElement);
   const handleClick = useCallback((event: React.SyntheticEvent) => {
     setAnchorElement(event.currentTarget);
   }, []);
   const handleClose = useCallback(() => {
-    setAnchorElement(null);
+    setAnchorElement(undefined);
   }, []);
   useEffect(() => {
     if (translations.length === 0) {
@@ -80,7 +81,7 @@ const LocaleDropdown: FC<LocaleDropdownProps> = ({ locale, setLocale }) => {
         open={open}
         onClose={handleClose}
       >
-        {[...translations].sort((a, b) => a.id.localeCompare(b.id)).map((t) => (
+        {[...translations].toSorted((a, b) => a.id.localeCompare(b.id)).map((t) => (
           <MenuItem
             key={`locale-${t.id}`}
             value={t.id}

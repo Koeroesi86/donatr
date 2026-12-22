@@ -1,4 +1,5 @@
-import React, {PropsWithChildren} from "react";
+import type {PropsWithChildren} from "react";
+import React from "react";
 import {Provider} from "react-redux";
 import {renderHook} from "@testing-library/react";
 import {createStore} from "../redux/store";

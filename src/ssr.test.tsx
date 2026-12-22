@@ -1,5 +1,5 @@
 import {Readable} from "node:stream";
-import {RequestEvent, ResponseEvent, TranslationsResource} from "./types";
+import type {RequestEvent, ResponseEvent, TranslationsResource} from "./types";
 
 const mockApi = {
   all: jest.fn(),

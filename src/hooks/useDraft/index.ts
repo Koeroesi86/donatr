@@ -7,15 +7,21 @@ import debounce from "lodash.debounce";
  */
 const useDraft = <T>(initialState: T, update: (draft: T) => Promise<unknown>, onChange: () => unknown) => {
   const draft = useRef(initialState);
-  const save = useMemo(() => debounce(() => {
-    update(draft.current).then(() => onChange()).catch(console.error);
+  const save = useMemo(() => debounce((value: T) => {
+    update(value).then(() => onChange()).catch(console.error);
   }, 2000), [update, onChange]);
   const edit = (changes: Partial<T>) => {
     draft.current = { ...draft.current, ...changes };
-    save();
+    save(draft.current);
+  };
+  // saves right away, with the edits that are still waiting
+  const commit = (changes: Partial<T>) => {
+    draft.current = { ...draft.current, ...changes };
+
+    return update(draft.current);
   };
 
-  return { draft, edit };
+  return { edit, commit };
 };
 
 export default useDraft;

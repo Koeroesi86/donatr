@@ -1,4 +1,5 @@
-import React, {FC, useState} from "react";
+import type {FC} from "react";
+import React, { useState} from "react";
 import {FormattedMessage} from "react-intl";
 import {Button} from "@mui/material";
 import ShareIcon from "@mui/icons-material/Share";
@@ -20,9 +21,9 @@ const ShareButton: FC<{ title: string }> = ({ title }) => {
 
   return (
     <Button variant="outlined" startIcon={<ShareIcon />} onClick={() => share().catch(console.error)} sx={{ minHeight: 44 }}>
-      <span role="status">
+      <output>
         <FormattedMessage id={isCopied ? 'page.location.share.copied' : 'page.location.share'} />
-      </span>
+      </output>
     </Button>
   );
 };

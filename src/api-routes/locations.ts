@@ -1,11 +1,15 @@
-import {LocationResource, Provider} from "../types";
+import type {LocationResource, Provider} from "../types";
 import {hasAccess} from "../utils";
 import {cacheable, found} from "../utils/responses";
-import {allowIf, resourceRoutes, Context} from "./routes";
+import type { Context} from "./routes";
+import {allowIf, resourceRoutes} from "./routes";
 
 const locationRoutes = (provider: Provider) => {
-  const canCreate = allowIf((access, { body }) =>
-    hasAccess({ organisationId: (JSON.parse(body) as LocationResource).organisationId }, access));
+  const canCreate = allowIf((access, { body }) => {
+    const { organisationId }: LocationResource = JSON.parse(body);
+
+    return hasAccess({ organisationId }, access);
+  });
   const canManage = allowIf(async (access, { params }) => {
     const { result } = await provider.getLocation(params.id);
     return hasAccess({ locationId: params.id }, access) || hasAccess({ organisationId: result?.organisationId }, access);

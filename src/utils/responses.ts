@@ -1,4 +1,4 @@
-import {ProviderResult, RequestEvent, ResponseEvent} from "../types";
+import type {ProviderResult, RequestEvent, ResponseEvent} from "../types";
 import createEtag from "./createEtag";
 import {securityHeaders} from "./security-headers";
 
@@ -14,16 +14,16 @@ export const createResponse = (statusCode: number, data: unknown, headers: Respo
   return ({
     statusCode,
     headers: getResponseHeaders(headers),
-    body: typeof data === 'string' ? data : JSON.stringify(data, null, 2),
+    body: typeof data === 'string' ? data : JSON.stringify(data, undefined, 2),
     isBase64Encoded: false,
   });
 };
 
 // an ETag, when sent, decides alone: the modification date can stay the same while the content changes
 const isNotModified = (currentEtag: string, ifModifiedSince: Date, lastEtag?: string, lastModified?: string) => {
-  if (lastEtag) return lastEtag === currentEtag;
+  if (lastEtag) {return lastEtag === currentEtag;}
 
-  if (!lastModified) return false;
+  if (!lastModified) {return false;}
 
   return ifModifiedSince.toUTCString() === new Date(lastModified).toUTCString();
 };
@@ -34,7 +34,7 @@ const createCacheableResponse = (
   data: unknown,
   ifModifiedSince: Date,
 ): ResponseEvent => {
-  const body = [201, 304].includes(statusCode) ? '' : JSON.stringify(data, null, 2);
+  const body = [201, 304].includes(statusCode) ? '' : JSON.stringify(data, undefined, 2);
   const byteLength = Buffer.byteLength(body, 'utf8');
 
   const currentEtag = createEtag(body, byteLength);

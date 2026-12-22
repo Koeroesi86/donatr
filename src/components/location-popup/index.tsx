@@ -1,7 +1,8 @@
-import React, {FC} from 'react';
+import type {FC} from 'react';
+import React from 'react';
 import {Link} from "@mui/material";
 import {Link as RLink} from "react-router-dom";
-import {PickedLocation} from "../../types";
+import type {PickedLocation} from "../../types";
 
 interface Props {
   id: string;

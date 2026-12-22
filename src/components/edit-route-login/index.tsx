@@ -1,4 +1,5 @@
-import React, {FC, FormEvent, useEffect, useState} from "react";
+import type {FC, FormEvent} from "react";
+import React, { useEffect, useState} from "react";
 import {FormattedMessage, useIntl} from "react-intl";
 import {useLocation, useNavigate} from "react-router-dom";
 import {Box, Button, Card, CardContent, TextField} from "@mui/material";
@@ -18,7 +19,7 @@ const EditRouteLogin: FC = () => {
 
   const signIn = (event: FormEvent) => {
     event.preventDefault();
-    if (!code) return;
+    if (!code) {return;}
 
     resolveAccess(code)
       .then(() => navigate(`/edit/${code}`))
@@ -27,7 +28,7 @@ const EditRouteLogin: FC = () => {
 
   // signing out ends here, clearing the token earlier would have signed in again
   useEffect(() => {
-    if (state?.signedOut) setToken('');
+    if (state?.signedOut) {setToken('');}
   }, [state, setToken]);
 
   return (

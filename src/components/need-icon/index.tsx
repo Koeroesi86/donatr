@@ -1,4 +1,5 @@
-import React, {FC} from "react";
+import type {FC} from "react";
+import React from "react";
 import {useIntl} from "react-intl";
 import CategoryIcon from "@mui/icons-material/Category";
 import CheckroomIcon from "@mui/icons-material/Checkroom";
@@ -7,7 +8,7 @@ import MedicalServicesIcon from "@mui/icons-material/MedicalServices";
 import RestaurantIcon from "@mui/icons-material/Restaurant";
 import ShoppingBagIcon from "@mui/icons-material/ShoppingBag";
 import SoapIcon from "@mui/icons-material/Soap";
-import {NeedCategory} from "../../utils/need-categories";
+import type {NeedCategory} from "../../utils/need-categories";
 
 export const categoryIcons: Record<NeedCategory, typeof CategoryIcon> = {
   food: RestaurantIcon,
@@ -21,7 +22,7 @@ export const categoryIcons: Record<NeedCategory, typeof CategoryIcon> = {
 const NeedIcon: FC<{ category?: NeedCategory }> = ({ category }) => {
   const intl = useIntl();
 
-  if (!category) return <ShoppingBagIcon />;
+  if (!category) {return <ShoppingBagIcon />;}
 
   const Icon = categoryIcons[category];
 

@@ -1,4 +1,5 @@
-import React, {FC} from "react";
+import type {FC} from "react";
+import React from "react";
 import {Link as RLink, useLocation} from "react-router-dom";
 import {useIntl} from "react-intl";
 import {BottomNavigation, BottomNavigationAction, Paper} from "@mui/material";

@@ -3,7 +3,7 @@ import {act, screen} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import LocationsRoute from "./index";
 import {renderWithProviders} from "../../test/renderWithProviders";
-import {Location, Organisation} from "../../types";
+import type {Location, Organisation} from "../../types";
 
 const mockApis = {
   locations: { all: jest.fn() },

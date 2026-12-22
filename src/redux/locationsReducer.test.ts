@@ -1,5 +1,5 @@
 import locationsReducer from "./locationsReducer";
-import {Location} from "../types";
+import type {Location} from "../types";
 
 const { reducer, actions } = locationsReducer;
 const location: Location = { id: 'l1', organisationId: 'o1', name: 'Loc' };

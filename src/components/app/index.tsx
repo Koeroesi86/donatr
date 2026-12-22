@@ -1,8 +1,9 @@
-import React, {FC, useCallback, useEffect, useMemo, useState} from "react";
+import type {FC} from "react";
+import React, { useCallback, useEffect, useMemo, useState} from "react";
 import {useRoutes} from "react-router-dom";
 import {Box, CssBaseline, Drawer, ThemeProvider, useMediaQuery} from "@mui/material";
 import {IntlProvider} from "react-intl";
-import {Translations, TranslationsResource} from "../../types";
+import type {Translations, TranslationsResource} from "../../types";
 import LocaleDropdown from "../locale-dropdown";
 import SidebarContents from "../sidebar-contents";
 import ApiTokenProvider from "../api-token-provider";
@@ -48,12 +49,14 @@ const App: FC<AppProps> = ({ initialLocale, initialTranslations = {}, initialMod
   }, []);
 
   useEffect(() => {
-    if (initialMode === 'dark' || initialMode === 'light') return;
+    if (initialMode === 'dark' || initialMode === 'light') {return;}
+    // the preference is only known in the browser, so it is applied after the server markup was hydrated
+    // oxlint-disable-next-line react/set-state-in-effect
     setMode(getInitialMode(prefersDarkMode));
   }, [initialMode, prefersDarkMode]);
 
   useEffect(() => {
-    if (typeof window !== 'undefined') setCookie('mode', mode, 14);
+    if (typeof window !== 'undefined') {setCookie('mode', mode, 14);}
   }, [mode]);
 
   const toggleMode = () => setMode(mode === 'dark' ? 'light' : 'dark');

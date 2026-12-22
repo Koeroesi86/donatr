@@ -1,6 +1,6 @@
 import {useCallback} from "react";
 import useApiToken from "../useApiToken";
-import {Access} from "../../types";
+import type {Access} from "../../types";
 import fetchOk from "../../utils/fetchOk";
 
 const useResolveAccess = () => {

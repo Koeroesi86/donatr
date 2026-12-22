@@ -1,5 +1,7 @@
-import React, {FC, useId} from "react";
-import {Box, SvgIcon, SvgIconProps, useTheme} from "@mui/material";
+import type {FC} from "react";
+import React, { useId} from "react";
+import type { SvgIconProps} from "@mui/material";
+import {Box, SvgIcon, useTheme} from "@mui/material";
 
 const rayAngles = [0, 45, 90, 135, 180, 225, 270, 315];
 

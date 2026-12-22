@@ -3,7 +3,7 @@ import {screen} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import OrganisationsRoute from "./index";
 import {renderWithProviders} from "../../test/renderWithProviders";
-import {Need, Organisation} from "../../types";
+import type {Need, Organisation} from "../../types";
 
 const organisations: Organisation[] = [
   { id: 'o1', name: 'Red Cross' },

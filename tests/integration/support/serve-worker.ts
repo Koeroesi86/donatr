@@ -1,6 +1,6 @@
 import http from "node:http";
 import type {AddressInfo} from "node:net";
-import {RequestEvent, Worker} from "../../../src/types";
+import type {RequestEvent, Worker} from "../../../src/types";
 
 // stands in for the web server: hands real HTTP requests to a worker
 export const serveWorker = async (worker: Worker) => {

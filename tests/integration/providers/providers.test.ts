@@ -4,7 +4,7 @@
 import JsonProvider from "../../../src/providers/json";
 import SqliteProvider from "../../../src/providers/sqlite";
 import * as translations from "../../../src/providers/translations";
-import {Provider} from "../../../src/types";
+import type {Provider} from "../../../src/types";
 import {createTempDir, removeDir} from "../../../src/test/createTempDir";
 
 describe.each([
@@ -42,7 +42,7 @@ describe.each([
     it('filters locations by organisation', async () => {
       const { result } = await provider.getLocations({ organisationId: 'org-1' });
 
-      expect(result.map((l) => l.id).sort()).toEqual(['loc-1', 'loc-2']);
+      expect(result.map((l) => l.id).toSorted()).toEqual(['loc-1', 'loc-2']);
     });
 
     it('returns no data for an unknown location', async () => {
@@ -67,7 +67,7 @@ describe.each([
     });
 
     it('searches needs regardless of letter case', async () => {
-      expect((await provider.getNeeds({ search: 'BREAD' })).result.map((n) => n.id).sort()).toEqual(['need-1', 'need-3']);
+      expect((await provider.getNeeds({ search: 'BREAD' })).result.map((n) => n.id).toSorted()).toEqual(['need-1', 'need-3']);
 
       await provider.setNeed({ id: 'need-4', locationId: 'loc-1', name: 'Ковдри' });
 
@@ -94,15 +94,15 @@ describe.each([
     it('removes a need only', async () => {
       await provider.removeNeed('need-1');
 
-      expect((await provider.getNeeds()).result.map((n) => n.id).sort()).toEqual(['need-2', 'need-3']);
+      expect((await provider.getNeeds()).result.map((n) => n.id).toSorted()).toEqual(['need-2', 'need-3']);
       expect((await provider.getLocations()).result).toHaveLength(3);
     });
 
     it('removes the needs of a removed location', async () => {
       await provider.removeLocation('loc-1');
 
-      expect((await provider.getLocations()).result.map((l) => l.id).sort()).toEqual(['loc-2', 'loc-3']);
-      expect((await provider.getNeeds()).result.map((n) => n.id).sort()).toEqual(['need-2', 'need-3']);
+      expect((await provider.getLocations()).result.map((l) => l.id).toSorted()).toEqual(['loc-2', 'loc-3']);
+      expect((await provider.getNeeds()).result.map((n) => n.id).toSorted()).toEqual(['need-2', 'need-3']);
     });
 
     it('removes the locations and needs of a removed organisation', async () => {

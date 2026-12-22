@@ -1,4 +1,4 @@
-import {PathToFilters, PathToType, Resources} from "../types";
+import type {PathToFilters, PathToType, Resources} from "../types";
 import fetchOk from "./fetchOk";
 import withQuery from "./withQuery";
 

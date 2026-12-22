@@ -4,8 +4,9 @@ import {BrowserRouter} from "react-router-dom";
 import App from './components/app';
 import ServerCssRemover from "./components/server-css-remover";
 import {getCookie} from "./utils/cookies";
-import {Translations} from "./types";
-import {AppState, createStore} from "./redux";
+import type {Translations} from "./types";
+import type {AppState} from "./redux";
+import { createStore} from "./redux";
 import {Provider} from "react-redux";
 
 declare global {
@@ -46,12 +47,8 @@ if (typeof window !== 'undefined') {
           const newWorker = registration.installing;
           // Listen for when the new worker is ready:
           newWorker?.addEventListener('statechange', () => {
-            switch (newWorker.state) {
-              case 'installed':
-                if (navigator.serviceWorker.controller) {
-                  console.log('Updated service worker.');
-                }
-                break;
+            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+              console.log('Updated service worker.');
             }
           });
         });

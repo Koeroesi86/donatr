@@ -1,5 +1,5 @@
 import organisationsReducer from "./organisationsReducer";
-import {Organisation} from "../types";
+import type {Organisation} from "../types";
 
 const { reducer, actions } = organisationsReducer;
 const organisation: Organisation = { id: 'o1', name: 'Org' };
