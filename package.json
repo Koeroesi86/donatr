@@ -63,7 +63,7 @@
     "react-intl": "^12.2.4",
     "react-leaflet": "^5.0.0",
     "react-markdown": "^10.1.0",
-    "react-redux": "^9.3.0",
+    "react-redux": "^9.3.2",
     "react-router-dom": "^7.18.8",
     "remark-breaks": "^4.0.0",
     "remark-gfm": "^4.0.1",
