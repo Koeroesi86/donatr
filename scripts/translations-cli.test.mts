@@ -108,8 +108,7 @@ describe('translations script', () => {
       const put = calls.find(({ init }) => init?.method === 'PUT');
       const backup = logs[0].replace('backup: ', '');
 
-      expect(put?.url).toBe('translations/hu-HU');
-      expect(put?.init?.headers).toMatchObject({ 'x-access-token': 'token' });
+      expect(put).toMatchObject({ url: 'translations/hu-HU', init: { headers: { 'x-access-token': 'token' } } });
       expect(JSON.parse(String(put?.init?.body))).toEqual({
         id: 'hu-HU',
         translations: { 'a.title': 'Cím', 'a.text': 'Szöveg' },

@@ -23,10 +23,22 @@
   "rules": {
     // webpack bundles everything, so the packages are all devDependencies on purpose
     "dev-dependency-in-production": "off",
+    // warnings by default since fallow 4, and a warning does not fail CI
+    "duplicate-export": "error",
+    "dynamic-segment-name-conflict": "error",
+    "high-cognitive-complexity": "error",
+    "high-crap-score": "error",
+    "high-cyclomatic-complexity": "error",
+    "misconfigured-dependency-override": "error",
+    "route-collision": "error",
+    "unresolved-catalog-reference": "error",
+    "unresolved-import": "error",
+    "unused-class-member": "error",
+    "unused-enum-member": "error",
     // exports that only their tests use are dead code that the tests keep alive
-    "test-only-exports": "error",
+    "test-only-export": "error",
     // tests that only check that a mock was called, and not what the code did
-    "low-signal-tests": "error"
+    "low-signal-test": "error"
   },
   "health": {
     // the unit tests write it (`npm run test:unit`), so CRAP scores come from the same coverage on every machine
@@ -34,7 +46,7 @@
     // without it fallow would estimate the coverage, and the scores would not be the same
     "failOnUnmatchedCoverage": true
   },
-  "duplicates": {
+  "duplication": {
     // tests repeat setup and assertions on purpose
     "ignore": ["**/*.test.ts", "**/*.test.tsx", "tests/**"]
   }
